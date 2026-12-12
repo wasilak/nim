@@ -516,8 +516,13 @@ func (e *Engine) runHandlers(ctx context.Context, result *PlanResult, changed []
 	if len(triggers) == 0 {
 		return 0
 	}
+	profile := ""
+	if e.TemplateContext != nil {
+		profile = e.TemplateContext.Profile
+	}
 	results := result.Handlers.Run(ctx, triggers, handlers.RunOptions{
 		Namespace: result.Namespace,
+		Profile:   profile,
 		OnStart: func(name string) {
 			if opts.OnMessage != nil {
 				opts.OnMessage(MessageLevelInfo, "Running handler "+name)

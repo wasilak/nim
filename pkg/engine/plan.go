@@ -8,9 +8,11 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/wasilak/nim/pkg/facts"
 	"github.com/wasilak/nim/pkg/graph"
 	"github.com/wasilak/nim/pkg/handlers"
 	"github.com/wasilak/nim/pkg/planctx"
+	"github.com/wasilak/nim/pkg/profiles"
 	"github.com/wasilak/nim/pkg/provider"
 	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/state"
@@ -69,7 +71,7 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 	activeNS := opts.Namespace
 	var filtered []resource.Resource
 	for _, res := range resources {
-		if resource.MatchesNamespaceFilter(res, activeNS) {
+		if e.isActive(res, activeNS) {
 			filtered = append(filtered, res)
 		}
 	}
@@ -320,11 +322,60 @@ func (e *Engine) LoadActiveResources(activeNS string) ([]resource.Resource, erro
 	}
 	var out []resource.Resource
 	for _, res := range resources {
-		if resource.MatchesNamespaceFilter(res, activeNS) {
+		if e.isActive(res, activeNS) {
 			out = append(out, res)
 		}
 	}
 	return out, nil
+}
+
+// isActive reports whether res matches the namespace filter and its
+// metadata.when condition (evaluated against machine facts).
+func (e *Engine) isActive(res resource.Resource, activeNS string) bool {
+	if !resource.MatchesNamespaceFilter(res, activeNS) {
+		return false
+	}
+	when := res.GetMetadata().When
+	if when == nil {
+		return true
+	}
+	var fs facts.Facts
+	if e.TemplateContext != nil {
+		fs = e.TemplateContext.Facts
+	}
+	ok, err := profiles.Match(when, fs)
+	if err != nil { // validated at load; treat a late error as "not active"
+		slog.Warn("metadata.when failed", "resource", res.GetKind()+"/"+res.GetMetadata().Name, "err", err)
+		return false
+	}
+	return ok
+}
+
+// ActiveNamespace returns the namespace filter for this run: an explicit
+// --namespace/NIM_NAMESPACE wins, then the active profiles (plus "default"),
+// then "default".
+func (e *Engine) ActiveNamespace(explicit string) string {
+	if explicit != "" {
+		return explicit
+	}
+	if e.TemplateContext != nil {
+		if f := e.TemplateContext.ProfileInfo.NamespaceFilter(); f != "" {
+			return f
+		}
+	}
+	return "default"
+}
+
+// TemplateNamespace is the value templates see as .Namespace: the explicit
+// namespace, else the primary profile, else "default".
+func (e *Engine) TemplateNamespace(explicit string) string {
+	if explicit != "" {
+		return explicit
+	}
+	if e.TemplateContext != nil && e.TemplateContext.Profile != "" {
+		return e.TemplateContext.Profile
+	}
+	return "default"
 }
 
 // LoadHandlers returns the handler set for the active namespace.
@@ -335,7 +386,7 @@ func (e *Engine) LoadHandlers(activeNS string) (*handlers.Set, error) {
 	}
 	var active []resource.Resource
 	for _, res := range all {
-		if resource.MatchesNamespaceFilter(res, activeNS) {
+		if e.isActive(res, activeNS) {
 			active = append(active, res)
 		}
 	}

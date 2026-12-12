@@ -7,7 +7,6 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/Masterminds/sprig/v3"
 	"github.com/wasilak/nim/pkg/config"
 	"gopkg.in/yaml.v3"
 )
@@ -22,6 +21,9 @@ type generatorContext struct {
 	Env    map[string]string
 	OS     config.OSInfo
 	Facts  map[string]any
+	// Profile and Profiles mirror TemplateContext.
+	Profile  string
+	Profiles []string
 }
 
 // renderGeneratorTemplate renders a template string with the given per-item context.
@@ -40,7 +42,7 @@ func renderGeneratorTemplate(name, tmplStr string, ctx generatorContext, dir str
 	}
 
 	tmpl, err := template.New(name).
-		Funcs(sprig.TxtFuncMap()).
+		Funcs(config.FuncMapForProfiles(ctx.Profiles)).
 		Funcs(template.FuncMap{"readFile": readFile}).
 		Parse(tmplStr)
 	if err != nil {
@@ -75,12 +77,14 @@ func expandGenerator(mf *ManagedFile, ctx *config.TemplateContext, dir string) e
 
 	for i, item := range items {
 		tctx := generatorContext{
-			Item:   item,
-			Index:  i,
-			Values: ctx.Values,
-			Env:    ctx.Env,
-			OS:     ctx.OS,
-			Facts:  ctx.Facts,
+			Item:     item,
+			Index:    i,
+			Values:   ctx.Values,
+			Env:      ctx.Env,
+			OS:       ctx.OS,
+			Facts:    ctx.Facts,
+			Profile:  ctx.Profile,
+			Profiles: ctx.Profiles,
 		}
 
 		content, from, err := resolveGeneratorContent(mf.Metadata.Name, i, gen, tctx, dir)

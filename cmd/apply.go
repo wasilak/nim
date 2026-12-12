@@ -36,7 +36,7 @@ func runApply(ctx context.Context) error {
 		ShowDiff:     applyDiffFlag,
 		Interactive:  applyInteractiveFlag,
 		NoHandlers:   applyNoHandlersFlag,
-		Namespace:    config.GetActiveNamespace(applyNamespaceFlag),
+		Namespace:    config.ExplicitNamespace(applyNamespaceFlag),
 	})
 }
 

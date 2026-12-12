@@ -14,7 +14,15 @@ import (
 	"path/filepath"
 
 	"github.com/wasilak/nim/pkg/facts"
+	"github.com/wasilak/nim/pkg/profiles"
 )
+
+// profileFlag is the --profile value set by the CLI (see SetProfileFlag).
+var profileFlag string
+
+// SetProfileFlag records the --profile flag for the next Load. The CLI calls
+// it once at start-up; the flag beats NIM_PROFILE and profiles.yaml rules.
+func SetProfileFlag(name string) { profileFlag = name }
 
 // Loader orchestrates the loading of all configuration files and preparation
 // of the TemplateContext for resource rendering.
@@ -65,9 +73,23 @@ func (l *Loader) Load(goctx context.Context) (*Config, *TemplateContext, error) 
 		dotfilesRoot = l.DotfilesRoot
 	}
 
-	// Step 2: Create initial template context (Env + OS + Facts)
+	// Step 2: Create initial template context (Env + OS + Facts + Profile).
+	// profiles.yaml is read first: it defines custom facts.
+	pf, err := profiles.Load(dotfilesRoot)
+	if err != nil {
+		return nil, nil, err
+	}
+	var custom []facts.Custom
+	if pf != nil {
+		custom = pf.Facts.Custom
+	}
 	ctx := NewTemplateContext()
-	ctx.Facts = facts.Collect(goctx, facts.Options{Collect: cfg.Facts.Collect})
+	ctx.Facts = facts.Collect(goctx, facts.Options{Collect: cfg.Facts.Collect, Custom: custom})
+	profile, err := profiles.Resolve(pf, ctx.Facts, profileFlag, os.Getenv("NIM_PROFILE"))
+	if err != nil {
+		return nil, nil, fmt.Errorf("resolving profile: %w", err)
+	}
+	ctx.SetProfile(profile)
 
 	// Step 3: Load and render values.yaml (first pass)
 	valuesPath := filepath.Join(dotfilesRoot, "values.yaml")

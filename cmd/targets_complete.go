@@ -90,7 +90,7 @@ func completionNamespace(cmd *cobra.Command) string {
 	if f := cmd.Flags().Lookup("namespace"); f != nil {
 		flag = f.Value.String()
 	}
-	return config.GetActiveNamespace(flag)
+	return config.ExplicitNamespace(flag)
 }
 
 // completeTargetFlag is a cobra completion function for --target values and

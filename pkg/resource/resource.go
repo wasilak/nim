@@ -124,6 +124,10 @@ type Metadata struct {
 	// named "<Kind>/<name>#onChange".
 	OnChange string `yaml:"onChange,omitempty"`
 
+	// When is a fact condition (profiles.yaml matcher syntax); the resource
+	// is left out when it does not match, like a namespace mismatch.
+	When any `yaml:"when,omitempty"`
+
 	// namespaceRe is the compiled regex for /pattern/ namespace values.
 	// It is nil for bare strings or when Namespace is empty.
 	namespaceRe *regexp.Regexp

@@ -12,7 +12,6 @@ import (
 	"os"
 	"text/template"
 
-	"github.com/Masterminds/sprig/v3"
 	"github.com/wasilak/nim/pkg/facts"
 	"gopkg.in/yaml.v3"
 )
@@ -36,7 +35,7 @@ func (e *TemplateEngine) Context() *TemplateContext {
 func (e *TemplateEngine) RenderTemplate(name, content string) (string, error) {
 	// Create template with Sprig functions
 	tmpl, err := template.New(name).
-		Funcs(sprig.TxtFuncMap()).
+		Funcs(e.ctx.FuncMap()).
 		Parse(content)
 	if err != nil {
 		return "", fmt.Errorf("failed to parse template %s: %w", name, err)
@@ -59,6 +58,8 @@ type templateContextWithVars struct {
 	OS        OSInfo
 	Namespace string
 	Facts     facts.Facts
+	Profile   string
+	Profiles  []string
 	Vars      map[string]any
 }
 
@@ -72,11 +73,13 @@ func (e *TemplateEngine) RenderTemplateWithVars(name, content string, vars map[s
 		OS:        e.ctx.OS,
 		Namespace: e.ctx.Namespace,
 		Facts:     e.ctx.Facts,
+		Profile:   e.ctx.Profile,
+		Profiles:  e.ctx.Profiles,
 		Vars:      vars,
 	}
 
 	tmpl, err := template.New(name).
-		Funcs(sprig.TxtFuncMap()).
+		Funcs(e.ctx.FuncMap()).
 		Parse(content)
 	if err != nil {
 		return "", fmt.Errorf("failed to parse template %s: %w", name, err)

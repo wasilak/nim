@@ -8,8 +8,12 @@ package config
 import (
 	"os"
 	"runtime"
+	"slices"
+	"text/template"
 
+	"github.com/Masterminds/sprig/v3"
 	"github.com/wasilak/nim/pkg/facts"
+	"github.com/wasilak/nim/pkg/profiles"
 )
 
 // OSInfo holds operating system information available in templates.
@@ -38,6 +42,33 @@ type TemplateContext struct {
 
 	// Facts are machine facts collected once per invocation ({{ .Facts.os.name }}).
 	Facts facts.Facts `yaml:"facts"`
+
+	// Profile is the primary active profile ("" without profiles);
+	// Profiles is the active set including also-profiles.
+	Profile  string   `yaml:"profile"`
+	Profiles []string `yaml:"profiles"`
+
+	// ProfileInfo is the full resolution result (source, matching rule).
+	ProfileInfo profiles.Result `yaml:"-"`
+}
+
+// SetProfile stores the resolved profile in the context.
+func (c *TemplateContext) SetProfile(r profiles.Result) {
+	c.ProfileInfo = r
+	c.Profile = r.Primary
+	c.Profiles = r.Active
+}
+
+// FuncMap returns the template functions: Sprig plus hasProfile.
+func (c *TemplateContext) FuncMap() template.FuncMap {
+	return FuncMapForProfiles(c.Profiles)
+}
+
+// FuncMapForProfiles returns Sprig plus hasProfile for the given active profiles.
+func FuncMapForProfiles(active []string) template.FuncMap {
+	fm := sprig.TxtFuncMap()
+	fm["hasProfile"] = func(name string) bool { return slices.Contains(active, name) }
+	return fm
 }
 
 // NewTemplateContext creates a new TemplateContext with Env and OS pre-populated.

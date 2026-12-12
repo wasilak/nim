@@ -43,6 +43,6 @@ func runPlan(ctx context.Context) error {
 		Targets:      planTargetFlags,
 		ShowDiff:     planDiffFlag,
 		Interactive:  planInteractiveFlag,
-		Namespace:    config.GetActiveNamespace(planNamespaceFlag),
+		Namespace:    config.ExplicitNamespace(planNamespaceFlag),
 	})
 }

@@ -73,6 +73,7 @@ func init() {
 
 	// Add persistent flag for log level which overrides config
 	rootCmd.PersistentFlags().String("log-level", "", "Log level (debug, info, warn, error)")
+	rootCmd.PersistentFlags().String("profile", "", "Active profile (overrides NIM_PROFILE and profiles.yaml rules)")
 
 	// Register plan command (restored)
 	rootCmd.AddCommand(planCmd)
@@ -81,6 +82,11 @@ func init() {
 	rootCmd.PersistentPreRun = func(cmd *cobra.Command, args []string) {
 		// Determine log level from flag
 		lvlFlag, _ := cmd.Flags().GetString("log-level")
+
+		// --profile beats NIM_PROFILE and profiles.yaml rules.
+		if p, _ := cmd.Flags().GetString("profile"); p != "" {
+			config.SetProfileFlag(p)
+		}
 
 		// Load config to read configured log_level (if present)
 		cfg, cfgErr := config.LoadConfigFromDefaultPath()

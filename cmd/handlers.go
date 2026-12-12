@@ -35,7 +35,7 @@ var handlersListCmd = &cobra.Command{
 	Example: `  nim handlers list
   nim handlers list --output json`,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return runHandlersList(cmd.Context(), config.GetActiveNamespace(handlersNamespaceFlag), handlersOutputFlag)
+		return runHandlersList(cmd.Context(), config.ExplicitNamespace(handlersNamespaceFlag), handlersOutputFlag)
 	},
 }
 
@@ -49,7 +49,7 @@ var handlersRunCmd = &cobra.Command{
 		if len(args) > 0 {
 			return nil, cobra.ShellCompDirectiveNoFileComp
 		}
-		set, err := loadHandlerSet(cmd.Context(), config.GetActiveNamespace(handlersNamespaceFlag))
+		set, _, err := loadHandlerSet(cmd.Context(), config.ExplicitNamespace(handlersNamespaceFlag))
 		if err != nil {
 			return nil, cobra.ShellCompDirectiveNoFileComp
 		}
@@ -62,7 +62,7 @@ var handlersRunCmd = &cobra.Command{
 		return out, cobra.ShellCompDirectiveNoFileComp
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return runHandlerNow(cmd.Context(), config.GetActiveNamespace(handlersNamespaceFlag), args[0])
+		return runHandlerNow(cmd.Context(), config.ExplicitNamespace(handlersNamespaceFlag), args[0])
 	},
 }
 
@@ -73,14 +73,17 @@ func init() {
 	rootCmd.AddCommand(handlersCmd)
 }
 
-// loadHandlerSet loads manifests and builds the handler set for namespace.
-func loadHandlerSet(ctx context.Context, namespace string) (*handlers.Set, error) {
+// loadHandlerSet loads manifests and builds the handler set. explicitNS is
+// the --namespace/NIM_NAMESPACE value ("" lets profiles decide).
+func loadHandlerSet(ctx context.Context, explicitNS string) (*handlers.Set, handlers.RunOptions, error) {
 	eng, err := engine.NewEngine(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to initialize: %w", err)
+		return nil, handlers.RunOptions{}, fmt.Errorf("failed to initialize: %w", err)
 	}
-	eng.TemplateContext.Namespace = namespace
-	return eng.LoadHandlers(namespace)
+	eng.TemplateContext.Namespace = eng.TemplateNamespace(explicitNS)
+	ns := eng.ActiveNamespace(explicitNS)
+	set, err := eng.LoadHandlers(ns)
+	return set, handlers.RunOptions{Namespace: ns, Profile: eng.TemplateContext.Profile}, err
 }
 
 // handlerCommand renders a handler's command for display.
@@ -102,7 +105,7 @@ type handlerListEntry struct {
 }
 
 func runHandlersList(ctx context.Context, namespace, format string) error {
-	set, err := loadHandlerSet(ctx, namespace)
+	set, _, err := loadHandlerSet(ctx, namespace)
 	if err != nil {
 		return err
 	}
@@ -156,14 +159,14 @@ func runHandlersList(ctx context.Context, namespace, format string) error {
 }
 
 func runHandlerNow(ctx context.Context, namespace, name string) error {
-	set, err := loadHandlerSet(ctx, namespace)
+	set, runOpts, err := loadHandlerSet(ctx, namespace)
 	if err != nil {
 		return err
 	}
 	if _, ok := set.Handlers[name]; !ok {
 		return fmt.Errorf("unknown handler %q (see 'nim handlers list')", name)
 	}
-	res := set.Run(ctx, []handlers.Trigger{{Name: name}}, handlers.RunOptions{Namespace: namespace})[0]
+	res := set.Run(ctx, []handlers.Trigger{{Name: name}}, runOpts)[0]
 	if res.Exec.Stdout != "" {
 		fmt.Print(res.Exec.Stdout)
 	}

@@ -73,5 +73,9 @@ func previewArgv(namespace string) []string {
 	if err != nil {
 		exe = "nim"
 	}
-	return []string{exe, "plan", "--diff", "--output", "plain", "--namespace", namespace, "--target"}
+	argv := []string{exe, "plan", "--diff", "--output", "plain"}
+	if namespace != "" {
+		argv = append(argv, "--namespace", namespace)
+	}
+	return append(argv, "--target")
 }

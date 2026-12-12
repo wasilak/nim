@@ -42,6 +42,6 @@ func runDiff(ctx context.Context) error {
 		Targets:      diffTargetFlags,
 		ShowDiff:     true,
 		Interactive:  diffInteractiveFlag,
-		Namespace:    config.GetActiveNamespace(diffNamespaceFlag),
+		Namespace:    config.ExplicitNamespace(diffNamespaceFlag),
 	})
 }

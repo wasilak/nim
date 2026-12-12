@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/wasilak/nim/pkg/config"
+	"github.com/wasilak/nim/pkg/profiles"
 )
 
 // Loader handles loading resources from YAML files in the dotfiles directory.
@@ -176,6 +177,12 @@ func (l *Loader) loadResourceFile(path string) (Resource, error) {
 	}
 
 	resource.SetOrigin(Origin{File: path, Line: findNameLine(data, resource.GetMetadata().Name)})
+
+	if when := resource.GetMetadata().When; when != nil {
+		if err := profiles.Check(when); err != nil {
+			return nil, fmt.Errorf("metadata.when: %w", err)
+		}
+	}
 
 	// Validate the resource
 	if err := resource.Validate(); err != nil {

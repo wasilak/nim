@@ -163,6 +163,15 @@ func GetActiveNamespace(flagValue string) string {
 	return "default"
 }
 
+// ExplicitNamespace returns the namespace set with --namespace or
+// NIM_NAMESPACE, or "" when neither is set (profiles may then decide).
+func ExplicitNamespace(flagValue string) string {
+	if flagValue != "" {
+		return flagValue
+	}
+	return os.Getenv("NIM_NAMESPACE")
+}
+
 // LoadValues loads values from a YAML file (like ~/.config/nim/values.yaml).
 // It returns the parsed values as a map[string]any.
 func LoadValues(path string) (map[string]any, error) {

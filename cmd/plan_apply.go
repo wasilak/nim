@@ -22,7 +22,7 @@ type PlanApplyOptions struct {
 	OutputFormat string
 	Targets      []string
 	ShowDiff     bool   // If true, print contextual (syntax) diffs in output
-	Namespace    string // Namespace is the active namespace for this invocation (resolved by config.GetActiveNamespace).
+	Namespace    string // Namespace is the explicit --namespace/NIM_NAMESPACE value ("" = decided by profiles or "default").
 	Interactive  bool   // Interactive opens the target picker before planning.
 	NoHandlers   bool   // NoHandlers skips onChange handlers after apply.
 }
@@ -77,8 +77,10 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 		return fmt.Errorf("failed to initialize: %w", err)
 	}
 
-	// Inject active namespace into template context for rendering
-	eng.TemplateContext.Namespace = opts.Namespace
+	// Explicit namespace > active profiles > "default".
+	explicitNS := opts.Namespace
+	opts.Namespace = eng.ActiveNamespace(explicitNS)
+	eng.TemplateContext.Namespace = eng.TemplateNamespace(explicitNS)
 
 	// Run plan (show spinner while planning)
 	var result *engine.PlanResult

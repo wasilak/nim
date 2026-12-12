@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"os"
 
 	"github.com/wasilak/nim/pkg/config"
 	"github.com/wasilak/nim/pkg/engine"
@@ -11,10 +12,11 @@ import (
 	"github.com/wasilak/nim/pkg/targetindex"
 )
 
-// loadTargetIndex returns the target index for the active namespace. A warm
-// cache needs only stat calls; a cold cache loads config, state and manifests
-// (no provider runs, no network except an S3 state backend).
-func loadTargetIndex(ctx context.Context, namespace string) (*targetindex.Index, error) {
+// loadTargetIndex returns the target index. explicitNS is the
+// --namespace/NIM_NAMESPACE value ("" lets profiles decide). A warm cache
+// needs only stat calls; a cold cache loads config, facts, state and
+// manifests (no provider runs, no network except an S3 state backend).
+func loadTargetIndex(ctx context.Context, explicitNS string) (*targetindex.Index, error) {
 	cfg, err := config.LoadConfigFromDefaultPath()
 	if err != nil {
 		return nil, fmt.Errorf("loading config: %w", err)
@@ -23,7 +25,13 @@ func loadTargetIndex(ctx context.Context, namespace string) (*targetindex.Index,
 	if err != nil {
 		return nil, err
 	}
-	key, err := targetindex.ComputeKey(cfg.DotfilesRoot, namespace, Version)
+	// Without an explicit namespace the profile decides; it depends on facts,
+	// NIM_PROFILE and profiles.yaml (part of the key).
+	keyNS := explicitNS
+	if keyNS == "" {
+		keyNS = "auto:" + os.Getenv("NIM_PROFILE")
+	}
+	key, err := targetindex.ComputeKey(cfg.DotfilesRoot, keyNS, Version)
 	if err != nil {
 		return nil, err
 	}
@@ -36,8 +44,8 @@ func loadTargetIndex(ctx context.Context, namespace string) (*targetindex.Index,
 		if err != nil {
 			return nil, fmt.Errorf("initializing engine: %w", err)
 		}
-		eng.TemplateContext.Namespace = namespace
-		resources, err := eng.LoadActiveResources(namespace)
+		eng.TemplateContext.Namespace = eng.TemplateNamespace(explicitNS)
+		resources, err := eng.LoadActiveResources(eng.ActiveNamespace(explicitNS))
 		if err != nil {
 			return nil, fmt.Errorf("loading resources: %w", err)
 		}
