@@ -2,9 +2,9 @@ package diff
 
 import (
 	"bytes"
-	"github.com/alecthomas/chroma/v2/formatters"
-	"github.com/alecthomas/chroma/v2/lexers"
-	"github.com/alecthomas/chroma/v2/styles"
+	"github.com/alecthomas/chroma/v3/formatters"
+	"github.com/alecthomas/chroma/v3/lexers"
+	"github.com/alecthomas/chroma/v3/styles"
 	"strings"
 )
 
@@ -33,7 +33,7 @@ func HighlightUnifiedDiff(diffText, theme string) (string, error) {
 	for _, line := range lines {
 		// Tokenise the single line and format it. We ignore tokenise errors
 		// for single lines as the lexer should handle diff tokens gracefully.
-		it, _ := lexer.Tokenise(nil, line)
+		it, _ := lexer.Tokenise(line)
 		if err := formatter.Format(&buf, style, it); err != nil {
 			return "", err
 		}

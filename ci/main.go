@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	goImage    = "golang:1.26.2"
+	goImage    = "golang:1.27.5"
 	binaryName = "nim"
 )
 
