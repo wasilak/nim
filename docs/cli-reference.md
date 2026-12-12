@@ -25,6 +25,23 @@ nim apply --diff            # Show diffs during apply
 nim apply --no-handlers     # Apply without running onChange handlers
 ```
 
+## Why
+
+```bash
+nim why ~/.zshrc                       # by destination path (~ and symlinks resolved)
+nim why ripgrep                        # by name, across every kind
+nim why 'HomeBrewPackages/cli[ripgrep]'
+nim why ripgrep --output json
+```
+
+For each match: whether it is active here (and why not), the manifest and line
+that declare it, the generator values entry, the template or source file,
+`dependsOn` and the resources that depend on it, notified handlers, state
+(version, checksum, last apply), the lock entry, and the git commit that added
+it plus the last commit touching the manifest (skipped outside a git repo).
+Items only in state are reported as orphans. An unmanaged path gets the closest
+managed directory as a hint.
+
 ## Discover
 
 `nim discover` lists what is installed but not managed: not in state and not
