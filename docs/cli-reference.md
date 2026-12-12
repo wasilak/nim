@@ -25,6 +25,32 @@ nim apply --diff            # Show diffs during apply
 nim apply --no-handlers     # Apply without running onChange handlers
 ```
 
+## Capture
+
+`nim capture` is the reverse of apply: it copies local edits of a managed file
+back into the dotfiles repo.
+
+```bash
+nim capture ~/.zshrc                       # show the diff, ask, write
+nim capture 'ManagedFile/git' --dry-run     # every file of a resource, no writes
+nim capture ~/.zshrc --yes --git-add --commit -m "zsh: add alias"
+```
+
+| Source | What capture writes |
+|---|---|
+| `sourceFile`, `template: false` | the source file |
+| `source: \|` (inline) | the block in the manifest, in place; the rest of the file is byte-identical |
+| `template: true`, generators | literal template text; parts from `{{ ... }}` are reported (see below) |
+
+- Ignored regions and lines (`nim:ignore-*`) are never copied into the repo;
+  the source keeps its own region bodies.
+- If an inline block contains template expressions, capture shows the change
+  and asks you to edit the manifest by hand.
+- After writing, capture runs a plan for the item and warns if it is not in sync.
+- `--git-add` stages and `--commit -m` commits the written files in the
+  dotfiles repo. Capture never pushes.
+- Capture refuses binary files, missing destinations and non-`ManagedFile` items.
+
 ## Why
 
 ```bash
