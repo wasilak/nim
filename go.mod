@@ -11,7 +11,7 @@ require (
 	github.com/briandowns/spinner v1.23.2
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/martinohmann/go-difflib v1.1.0
-	github.com/mattn/go-runewidth v0.0.32
+	github.com/mattn/go-runewidth v0.0.33
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/sergi/go-diff v1.4.5
 	github.com/spf13/cobra v1.10.2
