@@ -51,6 +51,8 @@ func UnmarshalYAML(data []byte) (Resource, error) {
 		resource = &ManagedFilePartial{}
 	case KindHandler:
 		resource = &Handler{}
+	case KindMacOSDefaults:
+		resource = &MacOSDefaults{}
 	case KindEditorExtensions:
 		resource = &EditorExtensions{}
 	case KindUvTools:
@@ -88,6 +90,7 @@ func ValidResourceKinds() []string {
 		KindAppStoreApps,
 		KindManagedFilePartial,
 		KindGitRepositories,
+		KindMacOSDefaults,
 		KindEditorExtensions,
 		KindUvTools,
 	}

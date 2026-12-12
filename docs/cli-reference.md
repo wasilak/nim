@@ -128,6 +128,8 @@ nim discover --write resources/90-discovered  # discovered-<kind>.yaml + copied 
 | ManagedFile | text files ≤ 256 KiB matching `discover.paths` (default `~/.config/*/`, `~/.*rc`, `~/.*profile`, `~/.gitconfig`) |
 
 `AISkillPackages` is not supported: the skills CLI does not report source repos.
+`MacOSDefaults` has its own mode: `nim discover --domain com.apple.dock` prints a
+manifest with every current key of that domain.
 
 `--write` refuses to overwrite existing files unless `--force`. For files it
 copies each one into `DIR/files/<path relative to home>` and writes a

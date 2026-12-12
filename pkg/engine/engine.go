@@ -92,6 +92,10 @@ func NewEngine(ctx context.Context) (*Engine, error) {
 	providerMap[providerEditor] = editorProvider
 	provider.Register(providerEditor, editorProvider, resource.KindEditorExtensions)
 
+	defaultsProvider := providers.NewDefaultsProvider()
+	providerMap[providerDefaults] = defaultsProvider
+	provider.Register(providerDefaults, defaultsProvider, resource.KindMacOSDefaults)
+
 	return &Engine{
 		Config:          cfg,
 		TemplateContext: tctx,

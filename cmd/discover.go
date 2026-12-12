@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,8 +16,10 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/wasilak/nim/pkg/discover"
 	"github.com/wasilak/nim/pkg/engine"
+	"github.com/wasilak/nim/pkg/providers"
 	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/style"
+	"gopkg.in/yaml.v3"
 )
 
 var (
@@ -25,6 +28,7 @@ var (
 	discoverWriteDir  string
 	discoverForce     bool
 	discoverSince     string
+	discoverDomain    string
 )
 
 var discoverCmd = &cobra.Command{
@@ -41,8 +45,12 @@ keys or access keys in the content) are listed with a warning and never copied.`
   nim discover --kind HomeBrewPackages --kind HomeBrewCasks
   nim discover --kind ManagedFile --since 30d
   nim discover --format yaml
-  nim discover --write resources/90-discovered`,
+  nim discover --write resources/90-discovered
+  nim discover --kind MacOSDefaults --domain com.apple.dock`,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if discoverDomain != "" {
+			return dumpDefaultsDomain(cmd.Context(), discoverDomain)
+		}
 		since, err := parseSince(discoverSince)
 		if err != nil {
 			return err
@@ -88,6 +96,7 @@ func init() {
 	discoverCmd.Flags().StringVar(&discoverWriteDir, "write", "", "Write discovered-<kind>.yaml manifests (and copied files) into this directory")
 	discoverCmd.Flags().BoolVar(&discoverForce, "force", false, "Overwrite existing files with --write")
 	discoverCmd.Flags().StringVar(&discoverSince, "since", "", "Only files modified within this period (e.g. 30d, 12h)")
+	discoverCmd.Flags().StringVar(&discoverDomain, "domain", "", "Print a MacOSDefaults manifest with the current values of this defaults domain")
 	_ = discoverCmd.RegisterFlagCompletionFunc("kind", func(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective) {
 		return resource.ValidResourceKinds(), cobra.ShellCompDirectiveNoFileComp
 	})
@@ -241,4 +250,27 @@ func writeDiscovered(res *engine.DiscoverResult, dir, home string, h discover.He
 	}
 	printDiscoverNotes(res)
 	return nil
+}
+
+// dumpDefaultsDomain prints a MacOSDefaults manifest holding every current
+// key of domain. Defaults cannot be compared with factory values, so this
+// is a starting point to trim, not a list of changes.
+func dumpDefaultsDomain(ctx context.Context, domain string) error {
+	current, err := providers.ExportDomain(ctx, domain, false)
+	if err != nil {
+		return err
+	}
+	doc := map[string]any{
+		"apiVersion": resource.SupportedAPIVersion,
+		"kind":       resource.KindMacOSDefaults,
+		"metadata":   map[string]any{"name": discover.ManifestName(resource.KindMacOSDefaults)},
+		"spec":       map[string]any{"domain": domain, "settings": providers.DefaultsSettings(current)},
+	}
+	enc := yaml.NewEncoder(os.Stdout)
+	enc.SetIndent(2)
+	fmt.Printf("# Current values of %s; keep only the keys you want to manage.\n", domain)
+	if err := enc.Encode(doc); err != nil {
+		return fmt.Errorf("encoding manifest: %w", err)
+	}
+	return enc.Close()
 }

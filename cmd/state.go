@@ -323,6 +323,9 @@ func ensureProvidersRegistered() {
 	if _, err := provider.Get("editor"); err != nil {
 		provider.Register("editor", providers.NewEditorProvider(), resource.KindEditorExtensions)
 	}
+	if _, err := provider.Get("defaults"); err != nil {
+		provider.Register("defaults", providers.NewDefaultsProvider(), resource.KindMacOSDefaults)
+	}
 	if _, err := provider.Get("git"); err != nil {
 		provider.Register("git", providers.NewGitProvider(), resource.KindGitRepositories)
 	}
