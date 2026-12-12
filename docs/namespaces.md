@@ -48,6 +48,9 @@ NIM_NAMESPACE="/(work|personal)/" nim plan
 
 Only resources whose namespace matches the active namespace are included in plan/apply.
 
+With a `profiles.yaml`, the active profiles set the namespace filter when
+neither `--namespace` nor `NIM_NAMESPACE` is given. See [profiles.md](profiles.md).
+
 ## Namespace templating
 
 Access the active namespace in templates:

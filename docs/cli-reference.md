@@ -5,7 +5,12 @@
 ```bash
 nim init              # Initialize configuration directory
 nim doctor            # Check system prerequisites
+nim doctor --check-env-usage  # List templates that read unset .Env variables
+nim whoami            # Active profile and why; --facts prints machine facts
 ```
+
+Global flag: `--profile NAME` forces a profile (beats `NIM_PROFILE` and
+`profiles.yaml`). See [profiles.md](profiles.md).
 
 ## Core workflow
 

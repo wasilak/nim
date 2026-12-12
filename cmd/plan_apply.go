@@ -116,6 +116,9 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 		}
 	}
 	if allEmpty {
+		for _, w := range result.Warnings {
+			fmt.Fprintf(os.Stderr, "%s %s\n", style.Warning.Render("Warning:"), w)
+		}
 		// Show the friendly no-changes card for both plan and apply flows.
 		// Previously apply printed a plain message while plan used the
 		// celebratory UI; unify behaviour so users see the same output.

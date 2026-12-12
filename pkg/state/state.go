@@ -25,6 +25,7 @@ package state
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/wasilak/nim/pkg/provider"
@@ -45,6 +46,40 @@ type State struct {
 
 	// Resources contains the state of all managed resource groups
 	Resources []provider.ResourceState `json:"resources"`
+
+	// Machine records which machine and profile last applied this state.
+	Machine *Machine `json:"machine,omitempty"`
+}
+
+// Machine identifies the machine that last applied a state.
+type Machine struct {
+	Hostname  string    `json:"hostname"`
+	Profile   string    `json:"profile,omitempty"`
+	FactsHash string    `json:"facts_hash,omitempty"`
+	AppliedAt time.Time `json:"applied_at"`
+}
+
+// MismatchWarnings compares the recorded machine with the current one and
+// returns warnings (a copied state file, a shared S3 key, or a wrong profile).
+func (m *Machine) MismatchWarnings(hostname, profile string) []string {
+	if m == nil {
+		return nil
+	}
+	var out []string
+	if m.Hostname != "" && hostname != "" && m.Hostname != hostname {
+		out = append(out, fmt.Sprintf("state was last applied on %q, this machine is %q: the state file may be copied or shared", m.Hostname, hostname))
+	}
+	if m.Profile != profile {
+		was, now := m.Profile, profile
+		if was == "" {
+			was = "(none)"
+		}
+		if now == "" {
+			now = "(none)"
+		}
+		out = append(out, fmt.Sprintf("state was last applied with profile %s, the active profile is %s", was, now))
+	}
+	return out
 }
 
 // StateVersion is the current state file format version.

@@ -64,6 +64,8 @@ Available variables in resource `source` fields (when `template: true`):
 | `{{ .OS.GOOS }}` | Operating system (darwin, linux) |
 | `{{ .Namespace }}` | Active namespace |
 | `{{ .Facts.os.name }}` | Machine facts (see below) |
+| `{{ .Profile }}`, `{{ .Profiles }}` | Active profile and active set ([profiles.md](profiles.md)) |
+| `{{ if hasProfile "work" }}` | True when the profile is active |
 
 ## Machine facts
 

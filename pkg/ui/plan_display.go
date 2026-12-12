@@ -30,7 +30,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 			Handlers:   result.PendingHandlers,
 		}
 		for _, w := range handlerWarnings(result) {
-			out.Warnings = append(out.Warnings, AggregatedWarning{GroupID: "Handler", Severity: "warning", Message: w})
+			out.Warnings = append(out.Warnings, AggregatedWarning{GroupID: "nim", Severity: "warning", Message: w})
 		}
 		for name, plan := range result.ProviderPlans {
 			prov := ProviderPlan{
@@ -111,7 +111,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 		// independently of the plan counts.
 		allWarnings := []providerWarning{}
 		for _, w := range handlerWarnings(result) {
-			allWarnings = append(allWarnings, providerWarning{GroupID: "Handler", Severity: "warning", Message: w})
+			allWarnings = append(allWarnings, providerWarning{GroupID: "nim", Severity: "warning", Message: w})
 		}
 		for _, plan := range result.ProviderPlans {
 			for _, w := range plan.Warnings {
@@ -402,12 +402,10 @@ func ensureTrailingNewline(s string) string {
 	return s + "\n"
 }
 
-// handlerWarnings returns the handler configuration warnings of a plan.
+// handlerWarnings returns the run-level warnings of a plan (handlers,
+// machine/profile mismatch).
 func handlerWarnings(result *engine.PlanResult) []string {
-	if result.Handlers == nil {
-		return nil
-	}
-	return result.Handlers.Warnings
+	return result.Warnings
 }
 
 // printPendingHandlers lists the handlers the plan would run and their triggers.

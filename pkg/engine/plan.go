@@ -3,10 +3,14 @@ package engine
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/wasilak/nim/pkg/facts"
 	"github.com/wasilak/nim/pkg/graph"
@@ -46,6 +50,10 @@ type PlanResult struct {
 	// handlers this plan would trigger if every change succeeds.
 	Handlers        *handlers.Set
 	PendingHandlers []handlers.Trigger
+
+	// Warnings are run-level warnings (handler configuration, state written
+	// by another machine or profile).
+	Warnings []string
 }
 
 // Plan loads state, parses resources, and generates plans from all providers.
@@ -214,6 +222,7 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 		DAG:             dag,
 		Namespace:       activeNS,
 		Handlers:        handlerSet,
+		Warnings:        append(slices.Clone(handlerSet.Warnings), currentState.Machine.MismatchWarnings(e.machineIdentity())...),
 	}
 
 	if len(unmatched) > 0 {
@@ -274,6 +283,33 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 	result.PendingHandlers = handlerSet.Triggers(plannedChanges(providerPlans))
 
 	return result, nil
+}
+
+// machineIdentity returns the current hostname and primary profile.
+func (e *Engine) machineIdentity() (hostname, profile string) {
+	if e.TemplateContext == nil {
+		return "", ""
+	}
+	if h, ok := e.TemplateContext.Facts.Get("hostname"); ok {
+		hostname = fmt.Sprint(h)
+	}
+	return hostname, e.TemplateContext.Profile
+}
+
+// machineRecord is stored in state on apply.
+func (e *Engine) machineRecord() *state.Machine {
+	hostname, profile := e.machineIdentity()
+	if hostname == "" {
+		return nil
+	}
+	m := &state.Machine{Hostname: hostname, Profile: profile, AppliedAt: time.Now().UTC()}
+	h := sha256.New()
+	flat := e.TemplateContext.Facts.Flatten()
+	for _, k := range e.TemplateContext.Facts.Keys() {
+		fmt.Fprintf(h, "%s=%v\n", k, flat[k])
+	}
+	m.FactsHash = hex.EncodeToString(h.Sum(nil))
+	return m
 }
 
 // withoutHandlers drops Handler resources.

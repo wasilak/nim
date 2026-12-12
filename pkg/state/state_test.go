@@ -359,3 +359,25 @@ func contains(s, substr string) bool {
 	}
 	return false
 }
+
+func TestMachineMismatchWarnings(t *testing.T) {
+	var nilMachine *Machine
+	if w := nilMachine.MismatchWarnings("a", "p"); w != nil {
+		t.Fatalf("nil machine: %v", w)
+	}
+	m := &Machine{Hostname: "mbp", Profile: "private"}
+	tests := []struct {
+		host, profile string
+		want          int
+	}{
+		{"mbp", "private", 0},
+		{"work-laptop", "private", 1},
+		{"mbp", "work", 1},
+		{"work-laptop", "", 2},
+	}
+	for _, tt := range tests {
+		if got := m.MismatchWarnings(tt.host, tt.profile); len(got) != tt.want {
+			t.Errorf("%s/%s: %v", tt.host, tt.profile, got)
+		}
+	}
+}

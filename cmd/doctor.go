@@ -29,6 +29,9 @@ var doctorCmd = &cobra.Command{
 	Short:        "Check system prerequisites",
 	Long:         "Check system prerequisites, provider availability, and configuration validity.",
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if doctorCheckEnvFlag {
+			return runCheckEnvUsage()
+		}
 		return runDoctor(cmd.Context())
 	},
 }
@@ -322,4 +325,5 @@ func init() {
 	doctorCmd.Flags().BoolVar(&doctorValidateFlag, "validate", false, "Also validate all resource YAML files")
 	doctorCmd.Flags().StringVar(&doctorOutputFlag, "output", "text", "Output format: text or json")
 	doctorCmd.Flags().StringVar(&doctorSeverityFlag, "severity", "warning", "Minimum severity to report: error, warning, info")
+	doctorCmd.Flags().BoolVar(&doctorCheckEnvFlag, "check-env-usage", false, "Only list templates that read .Env variables which are not set in this shell")
 }

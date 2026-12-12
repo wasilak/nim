@@ -393,6 +393,9 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 		}
 	}
 
+	if m := e.machineRecord(); m != nil {
+		stateToSave.Machine = m
+	}
 	if err := e.StateBackend.Save(ctx, stateToSave); err != nil {
 		return fmt.Errorf("failed to save state: %w", err)
 	}
