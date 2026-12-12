@@ -3413,7 +3413,7 @@
   "chezmoi-to-nim-migration": {
     "tasks": [
       {
-        "id": "1",
+        "id": 1,
         "title": "Initialize Dotisan Repository and Structure",
         "description": "Set up the new nim dotfiles repository with proper directory structure and initialize nim",
         "details": "1. Create new repository at ~/git/nim-dotfiles\n2. Initialize git repository\n3. Create directory structure: resources/{00-packages,10-shell,20-terminals,30-tools,40-ai-tools,50-agents,99-generated}\n4. Initialize nim with 'nim init'\n5. Add .gitignore and README.md",
@@ -3492,7 +3492,7 @@
         "updatedAt": "2026-04-29T13:10:36.382Z"
       },
       {
-        "id": "2",
+        "id": 2,
         "title": "Create Consolidated values.yaml File",
         "description": "Consolidate all chezmoi data files into a single values.yaml file",
         "details": "1. Extract data from all .chezmoidata/*.yaml files\n2. Merge into single values.yaml with proper structure\n3. Map chezmoi variables to nim equivalents:\n   - {{ .chezmoi.homeDir }} -> {{ .Env.HOME }}\n   - {{ .chezmoi.sourceDir }} -> {{ .Values.dotfiles_root }}\n   - {{ .chezmoi.os }} -> {{ .OS.GOOS }}\n   - {{ .chezmoi.arch }} -> {{ .OS.GOARCH }}\n   - {{ env \"VAR\" }} -> {{ .Env.VAR }}\n4. Validate YAML structure and syntax",
@@ -3548,7 +3548,7 @@
         "updatedAt": "2026-04-29T13:21:12.378Z"
       },
       {
-        "id": "3",
+        "id": 3,
         "title": "Migrate Homebrew Package Management",
         "description": "Create nim resources for managing homebrew packages, formulas, casks and taps",
         "details": "1. Create resources/00-packages/homebrew.yaml with BrewPackages resource\n2. Map .Values.packages.brew.taps to taps\n3. Map .Values.packages.brew.formulas to formulae\n4. Map .Values.packages.brew.casks to casks\n5. Use Go templates with range loops to iterate over values\n6. Set proper API version and metadata",
@@ -3616,7 +3616,7 @@
         "updatedAt": "2026-04-29T13:23:05.927Z"
       },
       {
-        "id": "4",
+        "id": 4,
         "title": "Migrate Go Package Management",
         "description": "Create nim resources for managing Go packages",
         "details": "1. Create resources/00-packages/go-tools.yaml with GoPackages resource\n2. Map .Values.packages.go to packages\n3. Set version to 'latest' for all packages\n4. Use Go templates with range loops\n5. Set proper API version and metadata",
@@ -3672,7 +3672,7 @@
         "updatedAt": "2026-04-29T13:24:12.035Z"
       },
       {
-        "id": "5",
+        "id": 5,
         "title": "Migrate NPM Package Management",
         "description": "Create nim resources for managing NPM packages",
         "details": "1. Create resources/00-packages/npm-tools.yaml with NpmPackages resource\n2. Map .Values.packages.npm to packages\n3. Use Go templates with range loops\n4. Set proper API version and metadata",
@@ -3729,7 +3729,7 @@
         "updatedAt": "2026-04-29T13:25:37.580Z"
       },
       {
-        "id": "6",
+        "id": 6,
         "title": "Migrate Shell Configuration Files",
         "description": "Migrate zsh and fish shell configurations to nim managed files",
         "details": "1. Create resources/10-shell/zsh.yaml with ManagedFile resource for zshrc\n2. Create resources/10-shell/fish.yaml with ManagedFile resource for fish config\n3. Migrate content from dot_zshrc.tmpl and private_dot_config/fish/config.fish\n4. Replace chezmoi variables with nim equivalents\n5. Set proper sourceFile, destination, mode and template flags",
@@ -3797,7 +3797,7 @@
         "updatedAt": "2026-04-29T13:30:04.971Z"
       },
       {
-        "id": "7",
+        "id": 7,
         "title": "Migrate Terminal Emulator Configurations",
         "description": "Migrate WezTerm and Ghostty terminal configurations to nim managed files",
         "details": "1. Create resources/20-terminals/wezterm.yaml with ManagedFile resource for wezterm.lua\n2. Create resources/20-terminals/ghostty.yaml with ManagedFile resource for ghostty config\n3. Migrate content from private_dot_config/wezterm/wezterm.lua and Library/Application Support/com.mitchellh.ghostty/config\n4. Set proper sourceFile, destination, mode and template flags",
@@ -3868,7 +3868,7 @@
         "updatedAt": "2026-04-29T13:32:18.011Z"
       },
       {
-        "id": "8",
+        "id": 8,
         "title": "Migrate AI Tool Configurations",
         "description": "Migrate MCP server configurations for OpenCode, Claude Code and VS Code to nim managed files",
         "details": "1. Create resources/40-ai-tools/opencode.yaml with ManagedFile resource for OpenCode config\n2. Create resources/40-ai-tools/claude-code.yaml with ManagedFile resource for Claude Code config\n3. Create resources/40-ai-tools/vscode-mcp.yaml with ManagedFile resource for VS Code MCP config\n4. Migrate content from various .tmpl files and static files\n5. Use Go templates with complex logic including range, if, hasKey, keys, sortAlpha functions\n6. Map MCP server configurations and permissions properly",
@@ -3951,7 +3951,7 @@
         "updatedAt": "2026-04-29T13:36:48.392Z"
       },
       {
-        "id": "9",
+        "id": 9,
         "title": "Migrate AI Agent Skills Directory",
         "description": "Migrate AI agent skills directory to nim managed directory",
         "details": "1. Create resources/50-agents/agents.yaml with ManagedDirectory resource\n2. Copy all skill files from dotfiles/dot_agents/skills/ to resources/50-agents/skills/\n3. Set proper sourceDir, destination, recursive and clean flags\n4. Configure directory structure to match original",
@@ -4006,7 +4006,7 @@
         "updatedAt": "2026-04-29T13:39:45.580Z"
       },
       {
-        "id": "10",
+        "id": 10,
         "title": "Migrate Generated Command Files",
         "description": "Migrate command generation from Python scripts to nim managed files",
         "details": "1. Create resources/99-generated/opencode-commands.yaml with ManagedFile resource for OpenCode commands\n2. Create resources/99-generated/claude-commands.yaml with ManagedFile resource for Claude commands\n3. Migrate command content from commands.yaml data\n4. Use Go templates with range loops to iterate over commands\n5. Set proper source, destination, mode and template flags\n6. Handle multi-file generation as needed",
@@ -4081,13 +4081,15 @@
       "completedCount": 10,
       "tags": [
         "chezmoi-to-nim-migration"
-      ]
+      ],
+      "created": "2026-12-12T22:26:29.948Z",
+      "description": "Tasks for chezmoi-to-nim-migration context"
     }
   },
   "refactor-polish": {
     "tasks": [
       {
-        "id": "1",
+        "id": 1,
         "title": "Remove Debug Artifacts",
         "description": "Remove all DEBUG comment blocks and associated print/log statements from provider and resource files.",
         "details": "Remove all DEBUG comment blocks and their associated print/log statements from pkg/providers/brew.go, pkg/resource/brew.go, and pkg/resource/loader.go. Surgical removal only - do NOT refactor surrounding code. If any debug output is genuinely useful for troubleshooting, convert to slog.Debug(...) calls with appropriate fields.",
@@ -4166,7 +4168,7 @@
         "updatedAt": "2026-05-01T08:08:23.474Z"
       },
       {
-        "id": "2",
+        "id": 2,
         "title": "Define Constants: Eliminate Hardcoded Strings",
         "description": "Extract hardcoded strings into constants to improve maintainability and reduce duplication.",
         "details": "Create pkg/resource/constants.go and pkg/engine/constants.go files with appropriate constants. Replace all hardcoded occurrences in pkg/engine/engine.go, pkg/engine/apply.go, cmd/state.go, pkg/providers/*.go, and pkg/resource/unmarshal.go with constants. Use codebase-memory-mcp to find all call sites.",
@@ -4220,7 +4222,7 @@
         "updatedAt": "2026-05-01T08:12:31.715Z"
       },
       {
-        "id": "3",
+        "id": 3,
         "title": "Fix Error Handling",
         "description": "Improve error handling by eliminating silent error swallowing and adding proper logging.",
         "details": "Update pkg/providers/go.go, pkg/providers/npm.go, pkg/providers/cargo.go to use slog.Warn for getInstalledPackages() errors and return errors instead of empty maps. Fix cmd/root.go to handle config load errors explicitly. Add nil checks in cmd/state.go and capture CheckAvailable() errors in cmd/doctor.go. Use slog consistently throughout.",
@@ -4280,7 +4282,7 @@
         "updatedAt": "2026-05-01T08:16:19.968Z"
       },
       {
-        "id": "4",
+        "id": 4,
         "title": "Extract Provider Base Reconciliation Pattern",
         "description": "Extract shared reconciliation logic into a base provider file to eliminate code duplication.",
         "details": "Create pkg/provider/reconcile.go with IndexStateByGroup, CompareGroupItems, and BaseReconcile functions. Update pkg/providers/npm.go, pkg/providers/cargo.go, pkg/providers/go.go, and pkg/providers/brew.go to implement only provider-specific parts. Ensure all existing tests pass and no behavioral changes occur.",
@@ -4359,7 +4361,7 @@
         "updatedAt": "2026-05-01T08:20:31.191Z"
       },
       {
-        "id": "5",
+        "id": 5,
         "title": "Decompose engine.go",
         "description": "Split the monolithic engine.go into focused, single-responsibility files.",
         "details": "Create pkg/engine/plan.go, pkg/engine/cleanup.go, and pkg/engine/progress.go files. Move Plan() logic, cleanup detection, and bubbletea TUI code respectively. Keep pkg/engine/engine.go as thin coordinator with Engine struct, NewEngine(), and public method routing only. Reconcile ApplyWithProgress() and Apply() implementations.",
@@ -4449,7 +4451,7 @@
         "updatedAt": "2026-05-01T09:19:53.756Z"
       },
       {
-        "id": "6",
+        "id": 6,
         "title": "Add huh for Confirmation Prompts",
         "description": "Replace custom terminal reader with Charm's huh library for confirmation prompts.",
         "details": "Add github.com/charmbracelet/huh as dependency. Create pkg/style/confirm.go with Confirm function using huh.NewConfirm(). Replace all call sites in cmd/apply.go and cmd/state.go to use new function. Remove ReadSingleKey() and old ConfirmBox helper if no longer used. Handle Ctrl+C gracefully as 'no'.",
@@ -4512,7 +4514,7 @@
         "updatedAt": "2026-05-01T09:42:42.614Z"
       },
       {
-        "id": "7",
+        "id": 7,
         "title": "Add Bubbles Spinner for Long-Running Operations",
         "description": "Add spinner indicators for long-running operations like doctor and init commands.",
         "details": "Create pkg/style/spinner.go with RunWithSpinner helper function. Wrap provider checks in cmd/doctor.go with spinner. Add spinner during template copy/directory creation steps in cmd/init.go. Use spinner.MiniDot or spinner.Dot with lipgloss styling matching app theme. Do NOT show spinner when --output json or stdout is not a TTY.",
@@ -4575,7 +4577,7 @@
         "expansionPrompt": "Design the spinner implementation, identify all long-running operations to wrap, implement the RunWithSpinner helper, handle TTY detection logic, and create test scenarios for spinner behavior in different contexts."
       },
       {
-        "id": "8",
+        "id": 8,
         "title": "Centralize Key Bindings",
         "description": "Centralize key bindings for consistent handling across interactive elements.",
         "details": "Create pkg/style/keys.go defining shared key bindings with key.NewBinding for Quit, Confirm, and Cancel. Replace inline 'case \"ctrl+c\":' handling in progress model Update() with key.Matches(msg, style.DefaultKeys.Quit). Ensure consistent key handling if more interactive elements are added.",
@@ -4626,7 +4628,7 @@
         "expansionPrompt": "Design the key binding structure, implement the shared key bindings, replace inline key handling with centralized logic, and verify all interactive elements continue to work correctly."
       },
       {
-        "id": "9",
+        "id": 9,
         "title": "Enhance Apply Progress Display",
         "description": "Improve the apply progress display with task names, elapsed time, and visual separation.",
         "details": "Enhance View() in pkg/engine/progress.go to show large styled header, progress bar with gradient, current task label, elapsed time counter, rolling log of last 5 completed items with ✓/✗ icons, and footer summary with success/error counts. Use time.Since(startTime) and lipgloss styling.",
@@ -4707,7 +4709,7 @@
         "expansionPrompt": "Design the enhanced progress display components, implement the header, progress bar, elapsed time counter, rolling log, and summary box, create styling guidelines, and develop test scenarios for visual output verification."
       },
       {
-        "id": "10",
+        "id": 10,
         "title": "Plan Output Enhancement",
         "description": "Improve visual presentation of plan output with styled sections and color-coded changes.",
         "details": "Enhance pkg/diff/plan.go and pkg/diff/tree.go with styled section dividers, colored summary boxes, different icons for drift items, and improved tree format with bold provider names and change counts. Add NoPendingChanges() styled message for when plan shows 0 changes. Ensure JSON output paths remain clean.",
@@ -4779,13 +4781,15 @@
       "completedCount": 5,
       "tags": [
         "refactor-polish"
-      ]
+      ],
+      "created": "2026-12-12T22:26:29.948Z",
+      "description": "Tasks for refactor-polish context"
     }
   },
   "pterm-migration": {
     "tasks": [
       {
-        "id": "1",
+        "id": 1,
         "title": "Add pterm and remove unused charm dependencies",
         "description": "Update go.mod to add pterm and remove bubbletea, bubbles, and huh dependencies",
         "details": "Run 'go get github.com/pterm/pterm' and 'go get -u' then remove charm.land/bubbletea/v2, charm.land/bubbles/v2, charm.land/huh/v2 from go.mod. Run 'go mod tidy'. Verify that blank imports in cmd/plan.go and cmd/apply.go are cleaned up if no longer needed.",
@@ -4864,7 +4868,7 @@
         "updatedAt": "2026-05-01T20:43:28.669Z"
       },
       {
-        "id": "2",
+        "id": 2,
         "title": "Replace custom spinner with pterm.DefaultSpinner",
         "description": "Replace custom ASCII spinner implementation with pterm.DefaultSpinner",
         "details": "Modify pkg/style/spinner.go to use pterm.DefaultSpinner.Start() and pterm.DefaultSpinner.Success()/Fail() methods. Preserve the public API RunWithSpinner(ctx, msg, fn) with same signature. Remove manual TTY detection as pterm handles it internally.",
@@ -4904,7 +4908,7 @@
         "updatedAt": "2026-05-01T20:47:01.862Z"
       },
       {
-        "id": "3",
+        "id": 3,
         "title": "Replace huh confirm in cmd/apply.go",
         "description": "Replace huh.NewConfirm with pterm.DefaultInteractiveConfirm in apply command",
         "details": "Find the huh.NewConfirm() block in cmd/apply.go around line 240. Replace with pterm.DefaultInteractiveConfirm.Show(title) and remove the manual TTY detection branch. Remove 'charm.land/huh/v2' import and blank import if no longer needed.",
@@ -4944,7 +4948,7 @@
         "updatedAt": "2026-05-01T20:51:11.219Z"
       },
       {
-        "id": "4",
+        "id": 4,
         "title": "Replace huh confirm in cmd/state.go",
         "description": "Replace huh.NewConfirm with pterm.DefaultInteractiveConfirm in state command",
         "details": "Find the huh.NewConfirm() in runStateRemoveByID() function in cmd/state.go. Replace with pterm.DefaultInteractiveConfirm.Show() and remove 'charm.land/huh/v2' import.",
@@ -4984,7 +4988,7 @@
         "updatedAt": "2026-05-01T20:51:16.377Z"
       },
       {
-        "id": "5",
+        "id": 5,
         "title": "Replace pkg/style/styles.go with pterm styles",
         "description": "Replace lipgloss style definitions with pterm equivalents in styles.go",
         "details": "Map each lipgloss style to pterm equivalent in pkg/style/styles.go. Convert: lipgloss.NewStyle().Foreground(color).Bold(true) → pterm.NewStyle(pterm.FgGreen, pterm.Bold). Keep same exported variable names (Success, Error, Warning, etc.) that are called from cmd/ and pkg/engine/.",
@@ -5042,7 +5046,7 @@
         "updatedAt": "2026-05-02T06:32:14.781Z"
       },
       {
-        "id": "6",
+        "id": 6,
         "title": "Replace pkg/ui/styles.go with pterm styles",
         "description": "Replace lipgloss style objects with pterm equivalents in ui/styles.go",
         "details": "Replace lipgloss color constants and style objects with pterm equivalents in pkg/ui/styles.go. Map StateAdd, StateRemove, etc. to *pterm.Style values using pterm.NewStyle(pterm.FgColor). Keep same exported names used in resources.go and table.go.",
@@ -5086,7 +5090,7 @@
         "updatedAt": "2026-05-02T06:49:46.013Z"
       },
       {
-        "id": "7",
+        "id": 7,
         "title": "Replace pkg/ui/table.go with pterm.DefaultTable adapter",
         "description": "Replace custom table renderer with pterm.DefaultTable wrapper",
         "details": "Modify pkg/ui/table.go to use pterm.DefaultTable.WithData() instead of custom implementation. Remove Column, Cell, Row, Table types and RenderPlain(width) method. Keep only NewTable() and RenderPlain() public surface used by resources.go.",
@@ -5143,7 +5147,7 @@
         "updatedAt": "2026-05-02T06:49:46.025Z"
       },
       {
-        "id": "8",
+        "id": 8,
         "title": "Replace pkg/ui/resources.go table building with pterm.TableData",
         "description": "Update resource table building to use pterm.TableData",
         "details": "Modify pkg/ui/resources.go to build pterm.TableData where first row is header. Pre-color status icon cells with pterm.FgGreen.Sprint() etc. Call pterm.DefaultTable.WithHasHeader().WithData(data).Srender() and return the string. Keep same signature RenderResourceTable(width int, rows []ResourceRow, showHeader bool) string.",
@@ -5194,7 +5198,7 @@
         "updatedAt": "2026-05-02T06:49:46.036Z"
       },
       {
-        "id": "9",
+        "id": 9,
         "title": "Replace pkg/diff/style.go with pterm styles",
         "description": "Replace lipgloss styles with pterm equivalents in diff styling",
         "details": "Replace Styles struct fields (lipgloss.Style) with pterm style equivalents in pkg/diff/style.go. Keep same DefaultStyles() function return shape used by tree.go and diff/*.go for diff line coloring.",
@@ -5238,7 +5242,7 @@
         "updatedAt": "2026-05-02T06:49:46.042Z"
       },
       {
-        "id": "10",
+        "id": 10,
         "title": "Replace pkg/diff/tree.go with pterm.DefaultTree",
         "description": "Replace lipgloss tree implementation with pterm.DefaultTree",
         "details": "Replace current lipgloss/tree implementation in pkg/diff/tree.go with pterm.DefaultTree.WithRoot(pterm.NewTreeNode(...).AddChildren(...)). Keep same public method signatures FormatGroupPlanAsTree(info GroupPlanInfo) string and FormatStateAsTree(resources []StateResource) string.",
@@ -5302,13 +5306,15 @@
       "completedCount": 10,
       "tags": [
         "pterm-migration"
-      ]
+      ],
+      "created": "2026-12-12T22:26:29.948Z",
+      "description": "Tasks for pterm-migration context"
     }
   },
   "generators": {
     "tasks": [
       {
-        "id": "1",
+        "id": 1,
         "title": "Add GeneratorSpec to ManagedFileSpec data model",
         "description": "Implement the data model changes to support GeneratorSpec within ManagedFileSpec including sourceKey, template, destinationPattern, and optional mode fields",
         "details": "Modify the ManagedFileSpec struct to include a GeneratorSpec field. GeneratorSpec should contain: sourceKey (string, required), template (string, required), destinationPattern (string, required), and mode (string, optional). Use Go struct tags for YAML marshaling/unmarshaling. Implement proper validation for required fields during struct initialization.",
@@ -5346,7 +5352,7 @@
         "updatedAt": "2026-05-02T20:30:13.655Z"
       },
       {
-        "id": "2",
+        "id": 2,
         "title": "Implement sourceKey resolution helper",
         "description": "Create a helper function to resolve dot-notation sourceKey paths into values lists",
         "details": "Implement a helper function that takes a sourceKey string and a values map and resolves the dot-notation path to return a list/array. Handle nested paths like 'skills' or 'agents.skills'. Validate that the result is a list/array and return appropriate errors for invalid paths or non-list values. Use reflection or map traversal to navigate the values tree.",
@@ -5402,7 +5408,7 @@
         "updatedAt": "2026-05-02T20:32:01.478Z"
       },
       {
-        "id": "3",
+        "id": 3,
         "title": "Implement mutual exclusion validation",
         "description": "Add validation logic to ensure GeneratorSpec is mutually exclusive with other source fields",
         "details": "Add validation logic in the loader that checks if GeneratorSpec is provided alongside Source, SourceFile, or Files fields. Return clear error messages when these conflicts occur. The validation should happen during the resource load/parse phase before expansion.",
@@ -5446,7 +5452,7 @@
         "updatedAt": "2026-05-02T20:33:48.045Z"
       },
       {
-        "id": "4",
+        "id": 4,
         "title": "Implement template rendering engine",
         "description": "Set up Go text/template engine for both content and destinationPattern rendering",
         "details": "Implement the template rendering logic using Go's text/template package. Create a function that takes a template string, context map, and renders the template. The context should include: .item, .index, .Values, .Env, and .OS. Ensure proper error handling for template syntax errors and runtime errors.",
@@ -5503,7 +5509,7 @@
         "updatedAt": "2026-05-02T20:35:28.746Z"
       },
       {
-        "id": "5",
+        "id": 5,
         "title": "Implement generator expansion logic",
         "description": "Create the core logic that expands generator specs into FileSpec entries",
         "details": "Implement the main expansion logic that: 1) Resolves the sourceKey to get the list, 2) For each item in the list, 3) Builds the template context, 4) Renders template to produce content, 5) Renders destinationPattern to compute path, 6) Creates FileSpec objects with Source, Destination, and Mode, 7) Replaces ManagedFile.Spec.Files with generated entries and clears the generator field.",
@@ -5577,7 +5583,7 @@
         "updatedAt": "2026-05-02T20:39:35.188Z"
       },
       {
-        "id": "6",
+        "id": 6,
         "title": "Implement destination path validation and normalization",
         "description": "Add validation for destination paths and normalize ~ to user home directory",
         "details": "Add validation logic that ensures destinationPattern renders to valid paths. Handle ~ expansion to user home directory. Validate that rendered paths are not empty or whitespace. Use Go's filepath package for path validation and normalization. Return clear errors for invalid paths.",
@@ -5634,7 +5640,7 @@
         "updatedAt": "2026-05-02T20:40:27.686Z"
       },
       {
-        "id": "7",
+        "id": 7,
         "title": "Implement template context building",
         "description": "Create the context map for template rendering with item, index, Values, Env, and OS",
         "details": "Implement logic to build the template context for each item in the list. The context should include: .item (current item), .index (0-based index), .Values (full values tree), .Env (environment variables), and .OS (runtime OS info). Use reflection or direct assignment to populate the context.",
@@ -5692,7 +5698,7 @@
         "updatedAt": "2026-05-02T20:41:06.297Z"
       },
       {
-        "id": "8",
+        "id": 8,
         "title": "Add comprehensive unit tests",
         "description": "Write extensive unit tests covering all generator functionality including edge cases",
         "details": "Create a comprehensive test suite covering: 1) Successful expansion of various data types, 2) Error cases for invalid sourceKey, 3) Mutual exclusion validation, 4) Template syntax/runtime errors, 5) Destination path validation, 6) Context building correctness, 7) Integration tests for the complete expansion process. Use table-driven tests where appropriate.",
@@ -5776,7 +5782,7 @@
         "updatedAt": "2026-05-02T20:50:00.940Z"
       },
       {
-        "id": "9",
+        "id": 9,
         "title": "Integrate generator with existing loader system",
         "description": "Ensure generator expansion integrates properly with the existing resource loading and parsing pipeline",
         "details": "Modify the loader to call the generator expansion logic during the resource load/parse phase. Ensure that the expanded files are properly integrated into the existing ManagedFile structure. Verify that the system treats generated files identically to static files in terms of processing and state management.",
@@ -5836,7 +5842,7 @@
         "updatedAt": "2026-05-03T05:54:23.216Z"
       },
       {
-        "id": "10",
+        "id": 10,
         "title": "Verify provider compatibility with generated files",
         "description": "Ensure existing provider code works transparently with generated files",
         "details": "Test that existing providers can process generated ManagedFile.Files without modification. Create tests that simulate provider behavior with generated files and verify that checksums, state management, and file operations work correctly. Confirm that generated files are treated identically to static files by the provider system.",
@@ -5900,13 +5906,15 @@
       "completedCount": 10,
       "tags": [
         "generators"
-      ]
+      ],
+      "created": "2026-12-12T22:26:29.948Z",
+      "description": "Tasks for generators context"
     }
   },
   "resource-dependencies": {
     "tasks": [
       {
-        "id": "1",
+        "id": 1,
         "title": "Update Resource Schema with DependsOn and Version Fields",
         "description": "Add DependsOn and Version fields to Package, Tap, GoPackage, FileSpec, and GeneratorSpec structs to support dependency declarations.",
         "details": "Modify pkg/resource/types_common.go to add DependsOn field to Package struct and Version + DependsOn fields to Tap struct. Modify pkg/resource/go.go to add DependsOn field to GoPackage struct. Modify pkg/resource/file.go to add DependsOn field to FileSpec and GeneratorSpec structs. Ensure all structs maintain YAML tags and proper serialization.",
@@ -5982,7 +5990,7 @@
         "updatedAt": "2026-05-04T08:32:22.921Z"
       },
       {
-        "id": "2",
+        "id": 2,
         "title": "Add Resource-Level DependsOn to Metadata",
         "description": "Extend Metadata struct to include DependsOn field for resource-level dependency declarations.",
         "details": "Modify pkg/resource/resource.go to add DependsOn []string field to Metadata struct. Ensure the field is properly tagged for YAML serialization and deserialization. The field should support the same address format as item-level dependencies.",
@@ -6022,7 +6030,7 @@
         "updatedAt": "2026-05-04T08:35:41.402Z"
       },
       {
-        "id": "3",
+        "id": 3,
         "title": "Implement Graph Package with Node and DAG Structures",
         "description": "Create new package pkg/graph with Node and DAG structures to represent dependencies and perform topological sorting.",
         "details": "Create pkg/graph/node.go with NodeID type and Node struct containing ID, Kind, and DependsOn fields. Create pkg/graph/dag.go with DAG struct and methods Build(), Validate(), and TopologicalOrder(). Implement Kahn's algorithm for topological sorting and DFS for cycle detection. Create pkg/graph/resolver.go with ResolveAddress(), ResourceID(), and ItemID() functions for address resolution.",
@@ -6090,7 +6098,7 @@
         "updatedAt": "2026-05-04T08:37:55.650Z"
       },
       {
-        "id": "4",
+        "id": 4,
         "title": "Implement Dependency Validation and Resolution",
         "description": "Add validation logic to ensure dependency references are valid and resolve addresses to NodeIDs.",
         "details": "Implement Validate() method in graph package to detect cycles using DFS algorithm and return error with cycle path. Implement ResolveAddress() function in resolver.go to validate address format and existence. Add validation to ensure all dependencies reference existing resources/items.",
@@ -6147,7 +6155,7 @@
         "updatedAt": "2026-05-04T08:42:13.423Z"
       },
       {
-        "id": "5",
+        "id": 5,
         "title": "Integrate DAG Building and Validation into Engine Plan Phase",
         "description": "Modify engine plan phase to build and validate DAG after resource loading.",
         "details": "Modify pkg/engine/plan.go to call graph.Build() after resourcesToGroups() and before groupResourcesByProvider(). Call dag.Validate() to detect cycles and abort plan with error if detected. Call dag.TopologicalOrder() to get sorted NodeIDs and store in PlanResult. Add DependencyOrder and CycleError fields to PlanResult struct.",
@@ -6206,7 +6214,7 @@
         "updatedAt": "2026-05-04T08:44:24.519Z"
       },
       {
-        "id": "6",
+        "id": 6,
         "title": "Implement DAG-Ordered Execution in Engine Apply Phase",
         "description": "Modify engine apply phase to execute items in topological order and propagate skips on dependency failures.",
         "details": "Modify pkg/engine/apply.go to process items in DAG-ordered execution instead of arbitrary map iteration. Load topological order from plan, process items in that order, track failures, and mark dependents as skipped when a dependency fails. Update GroupPlan to include SkippedDueToDependencyFailure status.",
@@ -6274,7 +6282,7 @@
         "updatedAt": "2026-05-04T08:52:04.046Z"
       },
       {
-        "id": "7",
+        "id": 7,
         "title": "Add Generator Dependency Inheritance",
         "description": "Ensure GeneratorSpec DependsOn field is inherited by generated FileSpec entries.",
         "details": "Modify pkg/resource/generator.go to propagate GeneratorSpec.DependsOn to expanded FileSpec entries. When generator expands into FileSpec entries, each generated FileSpec should inherit the generator's DependsOn field. Ensure proper YAML handling and validation.",
@@ -6331,7 +6339,7 @@
         "updatedAt": "2026-05-04T09:04:21.760Z"
       },
       {
-        "id": "8",
+        "id": 8,
         "title": "Implement Resource-Level Dependency Validation",
         "description": "Add validation logic to ensure resource-level depends_on references are valid.",
         "details": "Add validation to resource Validate() methods to check that DependsOn address format matches expected patterns (Kind/Group or Kind/Group[Item]). Cross-resource validation should be deferred to graph build phase as it requires all resources to be loaded.",
@@ -6390,7 +6398,7 @@
         "updatedAt": "2026-05-04T09:20:17.897Z"
       },
       {
-        "id": "9",
+        "id": 9,
         "title": "Update Provider Status Handling for Skipped Items",
         "description": "Add ItemSkipped status to provider GroupPlan to track skipped items due to dependency failures.",
         "details": "Modify pkg/provider/provider.go to add ItemSkipped status to ItemStatus enum. Update GroupPlan struct to support tracking skipped items. Ensure proper reporting of skipped items in apply output with descriptive messages.",
@@ -6446,7 +6454,7 @@
         "updatedAt": "2026-05-04T09:14:19.745Z"
       },
       {
-        "id": "10",
+        "id": 10,
         "title": "Implement Comprehensive Test Suite",
         "description": "Create comprehensive unit and integration tests for all new functionality.",
         "details": "Create unit tests for pkg/graph package covering cycle detection, topological sorting, and address resolution. Create unit tests for schema changes with YAML round-trip validation. Create integration tests for full plan+apply workflow with dependency ordering, cycle detection, and skip propagation. Ensure test coverage includes all scenarios mentioned in the PRD.",
@@ -6534,13 +6542,15 @@
       "completedCount": 10,
       "tags": [
         "resource-dependencies"
-      ]
+      ],
+      "created": "2026-12-12T22:26:29.948Z",
+      "description": "Tasks for resource-dependencies context"
     }
   },
   "ui-overhaul": {
     "tasks": [
       {
-        "id": "1",
+        "id": 1,
         "title": "Setup New UI Dependencies and Remove pterm",
         "description": "Add briandowns/spinner, aquasecurity/table, and Digital-Shane/treeview as dependencies and remove pterm from go.mod",
         "details": "Update go.mod to include: github.com/briandowns/spinner v1.17.0, github.com/aquasecurity/table v0.0.0-20230412104424-3142a8b3c17c, github.com/Digital-Shane/treeview v0.0.0-20230412104424-3142a8b3c17c. Remove pterm from go.mod. Create initial directory structure for new UI components.",
@@ -6594,7 +6604,7 @@
         "updatedAt": "2026-05-04T19:41:15.023Z"
       },
       {
-        "id": "2",
+        "id": 2,
         "title": "Implement Centralized Color Palette System",
         "description": "Create ColorPalette struct with named colors and getters/setters",
         "details": "Create pkg/style/palette.go with ColorPalette struct containing Main, Text, Synced, Drift, Add, Remove, Warn, Info, Dim, Success fields. Implement DefaultPalette() function, SetColor(name string, c Color) setter, and GetColor(name string) getter. Ensure all existing color constants are migrated to use this palette.",
@@ -6663,7 +6673,7 @@
         "updatedAt": "2026-05-05T10:33:25.745Z"
       },
       {
-        "id": "3",
+        "id": 3,
         "title": "Replace Progress Bar with Spinner Component",
         "description": "Replace all progress bar usage with briandowns/spinner using default spinner #28",
         "details": "Remove pkg/style/progress.go. Create spinner utility functions in pkg/ui/spinner.go that use spinner #28 (`.oO°Oo.`) with ColorPalette.Main color. Update all long-running operations to use new spinner component with dark-cute messages.",
@@ -6717,7 +6727,7 @@
         "expansionPrompt": "Detail the removal of progress bar code, creation of spinner utility functions, updating all long-running operations, and testing the new spinner component with dark-cute messages. Include verification of spinner appearance and message consistency."
       },
       {
-        "id": "4",
+        "id": 4,
         "title": "Implement New Table Rendering Component",
         "description": "Replace pterm table usage with aquasecurity/table with text wrapping and color-coded rows",
         "details": "Create pkg/ui/table.go that uses aquasecurity/table. Implement text wrapping functionality to fit any terminal width. Add color-coded row functionality mapping ResourceRow.Status to palette colors. Ensure no background colors are used.",
@@ -6804,7 +6814,7 @@
         "expansionPrompt": "Break down table implementation into creating the component, implementing text wrapping, adding color-coded rows, ensuring no background colors, and testing with various terminal widths. Include steps for handling edge cases and testing different scenarios."
       },
       {
-        "id": "5",
+        "id": 5,
         "title": "Implement New Tree Rendering Component",
         "description": "Replace pterm tree usage with Digital-Shane/treeview with custom icons and per-item colors",
         "details": "Create pkg/ui/tree.go that uses Digital-Shane/treeview. Implement custom icons per node type using existing IconAdd, IconRemove, IconEdit constants. Add per-item color mapping based on diff state using ColorPalette. Use ColorPalette.Dim for connector/branch colors.",
@@ -6885,7 +6895,7 @@
         "expansionPrompt": "Detail component creation with custom icons, per-node color mapping, connector color handling, and testing with various node types. Include steps for ensuring icon consistency, color mapping accuracy, and proper connector styling."
       },
       {
-        "id": "6",
+        "id": 6,
         "title": "Rewrite User-Facing Copy in Dark-Cute Voice",
         "description": "Replace all user-facing strings with dark-cute tone",
         "details": "Update all UI strings in pkg/ui/ and pkg/style/ to use dark-cute voice. Create a translation map for all existing strings to new dark-cute versions. Ensure spinner texts, table headers, section headers, success/error boxes, and plan summaries are updated.",
@@ -6938,7 +6948,7 @@
         "expansionPrompt": "Expand into creating translation maps, updating all UI strings in pkg/ui/ and pkg/style/, ensuring consistency across spinner texts, table headers, section headers, and error messages. Include steps for review and consistency verification."
       },
       {
-        "id": "7",
+        "id": 7,
         "title": "Update UI Components to Use New Palette System",
         "description": "Modify all UI components to reference ColorPalette instead of hard-coded pterm.Color values",
         "details": "Update pkg/ui/table.go, pkg/ui/tree.go, pkg/ui/spinner.go, and other UI components to reference ColorPalette instead of hard-coded color values. Ensure all components respect the no background colors constraint.",
@@ -7013,7 +7023,7 @@
         "expansionPrompt": "Detail updating each UI component (table, tree, spinner) to reference the palette system, ensuring no background colors are used, and verifying all color references work correctly. Include steps for testing each component's color usage and confirming no regressions."
       },
       {
-        "id": "8",
+        "id": 8,
         "title": "Validate No Changes Box Functionality",
         "description": "Ensure existing RenderNoChanges() functionality remains intact and functional",
         "details": "Verify pkg/ui/nochanges.go maintains existing rainbow title, purple border, and white body functionality. Ensure this component is not modified but continues to work correctly.",
@@ -7054,7 +7064,7 @@
         "expansionPrompt": "Break down validation into running existing tests, confirming rainbow title functionality, verifying purple border, and checking white body preservation. Include steps for ensuring no unintended modifications were made to the component."
       },
       {
-        "id": "9",
+        "id": 9,
         "title": "Implement JSON Output Mode Preservation",
         "description": "Ensure JSON output mode remains unaffected by new UI changes",
         "details": "Verify that --output json flag continues to work without any styling applied. Create tests to confirm JSON mode is not affected by new UI components and maintains original functionality.",
@@ -7113,7 +7123,7 @@
         "updatedAt": "2026-05-05T07:59:58.307Z"
       },
       {
-        "id": "10",
+        "id": 10,
         "title": "End-to-End Integration and Testing",
         "description": "Integrate all components and run comprehensive tests",
         "details": "Run integration tests across all new UI components. Verify that spinner, table, and tree components work together correctly. Test with various terminal sizes and ensure all requirements are met including text wrapping, color consistency, and no background colors.",
@@ -7235,7 +7245,9 @@
       "completedCount": 1,
       "tags": [
         "ui-overhaul"
-      ]
+      ],
+      "created": "2026-12-12T22:26:29.948Z",
+      "description": "Tasks for ui-overhaul context"
     }
   },
   "hooks": {
@@ -7909,6 +7921,331 @@
       "created": "2026-05-23T08:27:44.773Z",
       "updated": "2026-05-23T08:27:44.773Z",
       "description": "Tasks for hooks context"
+    }
+  },
+  "v2-features": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Implement F-3 command executor",
+        "description": "Create a package for executing shell commands with context, environment injection, and timeout support.",
+        "details": "Package pkg/execx: run a shell snippet or argv with ctx, env injection, working dir, timeout, captured stdout/stderr (bounded buffer, e.g. 64 KiB tail), exit code. Shell: /bin/sh -c for strings; argv form for lists.",
+        "testStrategy": "Unit tests for command execution, timeout handling, environment injection, and output capture using table-driven tests with fake runners.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 2,
+        "title": "Implement F-2 resource origin tracking",
+        "description": "Add Origin field to BaseResource and track manifest file locations for all resources.",
+        "details": "Add `Origin` (not serialized to YAML: yaml:\"-\") to `BaseResource`: {File string, Line int, DocIndex int, GeneratorKey string, GeneratorIndex int}. Loader fills File and DocIndex (multi-document YAML). Because manifests are rendered as templates before parsing, Line is computed by locating metadata.name: <name> in the raw file (first match after the N-th ---); if not found, Line = 0.",
+        "testStrategy": "Integration tests covering loader origin tracking for different resource types, generator children, and template rendering scenarios.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 3,
+        "title": "Implement F-1 target index package with cache",
+        "description": "Create fast cached list of every resource ID nim knows about for shell completion and status awareness.",
+        "details": "Package pkg/targetindex. Entry: {ID, Kind, Group, Item, Namespace, Origin{File, Line}, Status} where Status ∈ in-sync | drifted | pending | orphan | unknown. Sources: 1. State file (always; fast; gives orphans and last known status). 2. Loaded manifests (rendered resource set for the active namespace/profile). Cache file: ~/.cache/nim/targets.json (respect XDG_CACHE_HOME). Key = hash of (dotfiles root path, sorted list of manifest file paths + mtimes + sizes, values.yaml mtime, active namespace/profile, nim version). On miss, rebuild and write atomically (temp + rename, same as LocalBackend.Save).",
+        "testStrategy": "Unit tests for cache key generation, atomic write operations, cache invalidation on manifest changes, and performance testing with 1000+ IDs.",
+        "priority": "medium",
+        "dependencies": [
+          2
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 4,
+        "title": "Implement E1 shell completion functions",
+        "description": "Add Cobra completion functions for all ID-taking commands with progressive suggestions and status descriptions.",
+        "details": "Implemented with Cobra RegisterFlagCompletionFunc / ValidArgsFunction, data from F-1. Progressive: with empty input, suggest kinds; after Kind/, suggest groups; after Kind/Group[, suggest items. Use cobra.ShellCompDirectiveNoSpace while the ID is incomplete. Descriptions (zsh, fish, PowerShell show them): status + short info. Items with characters special to the shell (~, [, spaces) are returned quoted/escaped correctly for zsh, bash and fish.",
+        "testStrategy": "Golden tests for generated completion values, integration tests with actual Cobra completion calls, and performance benchmarks on warm cache.",
+        "priority": "medium",
+        "dependencies": [
+          3
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 5,
+        "title": "Implement E1 interactive picker abstraction",
+        "description": "Create picker interface with fzf and builtin bubbletea implementations for interactive target selection.",
+        "details": "Picker abstraction (Picker interface) + fzf implementation. If fzf is on PATH (and NIM_PICKER is not builtin): run fzf --multi --ansi --with-nth=... --preview 'nim plan -t {1} --diff --output plain --no-spinner' --preview-window=right:60%. Otherwise: a bubbletea/bubbles list with fuzzy filter, multi-select (space), status colors from pkg/style, and a diff preview pane. Config: ui.picker: auto | fzf | builtin in ~/.nim/config.yaml; env NIM_PICKER overrides.",
+        "testStrategy": "Unit tests for selection mapping, integration tests with scripted bubbletea model, and end-to-end tests verifying picker behavior in both modes.",
+        "priority": "medium",
+        "dependencies": [
+          3
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 6,
+        "title": "Implement F-4 unified file checksum helper",
+        "description": "Create a single helper function for computing file checksums that handles ignore markers.",
+        "details": "One helper providers.FileChecksum(path string, markers textregion.Markers) (string, error) replacing the four inline sha256 copies (pkg/engine/apply.go ×2, cmd/state.go, pkg/providers/file.go). Required by E2.",
+        "testStrategy": "Unit tests covering checksum calculation with and without markers, edge cases like empty files, binary files, and CRLF handling.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 7,
+        "title": "Implement E2 text region package",
+        "description": "Create a pure package for parsing, merging, and masking text regions with ignore markers.",
+        "details": "New pure package pkg/textregion: Markers{Start, End, Line}, Parse, Merge, Mask; no I/O. Implementation should handle balanced/unbalanced markers, nested markers, labels, CRLF preservation, empty regions, EOF without newline, ignore-line cases.",
+        "testStrategy": "Comprehensive table tests covering all edge cases from the design document including nested markers, unbalanced regions, labels, CRLF handling, and empty regions.",
+        "priority": "medium",
+        "dependencies": [
+          6
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 8,
+        "title": "Implement E2 ignore markers in FileProvider",
+        "description": "Integrate ignore markers functionality into the FileProvider for plan/diff/apply operations.",
+        "details": "FileProvider: desiredContent(fe) helper used by compareGroupItems, the showDiff block and applyGroupAddition. Add IgnoreMarkersSpec on ManagedFileSpec, FileSpec, GeneratorSpec; resolved value copied into FileItemExtra in ToGroup. Use F-4 unified checksum. Handle merge semantics with source content with region bodies and ignore-lines taken from dest.",
+        "testStrategy": "Integration tests covering all merge scenarios (region edits, line edits, no edits), diff behavior, plan output annotations, and edge case validation.",
+        "priority": "medium",
+        "dependencies": [
+          7
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 9,
+        "title": "Implement E3 handlers framework",
+        "description": "Create handler definitions, notification system, and execution engine for onChange events.",
+        "details": "New pkg/handlers: registry, trigger collection from ApplyItemResult (Op add/modify/remove, Err == nil), ordering via pkg/graph. Uses F-3 executor. Handler is a resource kind for loading/validation but has no provider and no state entries. Generators propagate notify to generated children.",
+        "testStrategy": "Unit tests for handler registration, trigger collection, ordering by dependsOn, execution with fake executor, and validation of cycles and unknown names.",
+        "priority": "medium",
+        "dependencies": [
+          1,
+          2
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 10,
+        "title": "Implement E7 facts collection package",
+        "description": "Create a package for collecting machine facts with privacy controls and timeouts.",
+        "details": "pkg/facts: collectors with timeouts, privacy opt-ins, fakeable runners, tests. Facts include hostname, user, os.name, arch, hardware.model, mdm.enrolled, network.ssid (opt-in), brew.prefix, custom.*. Each fact source has a timeout (default 2 s) and fails soft.",
+        "testStrategy": "Unit tests for each fact collector with timeouts, privacy opt-ins, fake runners, and integration tests for the complete facts collection pipeline.",
+        "priority": "medium",
+        "dependencies": [
+          1
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 11,
+        "title": "Implement E7 profiles schema and resolution engine",
+        "description": "Create profile matching engine with YAML schema, matcher syntax, and resolution logic.",
+        "details": "Profiles schema, matcher engine, resolution, tests. Matchers: exact value, /regex/, list (any of), exists: true, not:. all/any nest. First matching profile wins. Multiple active profiles: profiles can set also: [base] (composition).",
+        "testStrategy": "Table tests for all matcher types, nesting, also composition, default handling, and no-match error scenarios.",
+        "priority": "medium",
+        "dependencies": [
+          10
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 12,
+        "title": "Implement E4 discover framework with existing providers",
+        "description": "Create the discover command framework and implement discovery for existing providers.",
+        "details": "Discoverer interface + engine aggregation + diff against managed set. Implement per existing provider (brew/casks/taps, npm, cargo, go, mas, aiskill). File discovery with heuristics. YAML generation + --write. CLI, config ignore list, docs.",
+        "testStrategy": "Table tests for each provider with fake command outputs, round-trip tests for YAML output, and secret heuristic tests.",
+        "priority": "medium",
+        "dependencies": [
+          2,
+          "10"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 13,
+        "title": "Implement E6 nim why command",
+        "description": "Create the 'nim why' command for resource explanation and lineage tracking.",
+        "details": "Resolver (path/name/ID), Graph neighbors + handlers lookup, Git lookups via cmdutil.RunSimpleFn, rendering plain/JSON. Output includes manifest file:line for loader-produced resources, dependencies, handlers, state info, git commit history.",
+        "testStrategy": "Table tests for resolution (path, symlink, name across kinds, ID, ambiguous), integration tests with git repository, and end-to-end tests verifying all output fields.",
+        "priority": "medium",
+        "dependencies": [
+          2,
+          3,
+          9
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 14,
+        "title": "Implement E5 capture command (plain + inline)",
+        "description": "Create the 'nim capture' command with support for non-templated and inline source capture.",
+        "details": "Path → item resolution via F-1; F-2 TemplateSource in FileItemExtra. Plain source capture + diff/confirm UX. Inline YAML scalar rewrite (yaml.v3 Node offsets).",
+        "testStrategy": "Integration tests covering path resolution, diff confirmation UX, YAML scalar rewriting with golden tests, and round-trip validation.",
+        "priority": "medium",
+        "dependencies": [
+          2,
+          3,
+          8
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 15,
+        "title": "Implement E5 capture template source mapping",
+        "description": "Add template source mapping for capturing changes to templated files.",
+        "details": "Instrumented template renderer with output→source ranges (pkg/tmplmap) + exhaustive tests. Hunk classification + template patcher + values-key hints. Generator support. Git add/commit options, docs.",
+        "testStrategy": "Comprehensive tests covering template rendering with source mapping, hunk classification, auto-patching for literal changes, manual change reporting for action outputs, and generator support verification.",
+        "priority": "medium",
+        "dependencies": [
+          14
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 16,
+        "title": "Implement E8 lockfile framework",
+        "description": "Create the nim.lock file management system with version enforcement and locking capabilities.",
+        "details": "pkg/lock: schema, load/save atomic, merge rules, tests. Provider capability Versioner (InstalledVersions(ctx), InstallArgs(item, version)) for enforce kinds; record for brew/mas. Plan integration (drift display), apply integration (enforce versions, update lock). nim lock commands.",
+        "testStrategy": "Integration tests with fake runners asserting argv for package installations, table tests for lock file operations, and verification of exit codes for lock verify command.",
+        "priority": "medium",
+        "dependencies": [
+          12
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 17,
+        "title": "Implement E9 GitRepositories resource kind",
+        "description": "Create the GitRepositories resource kind with clone, update, and removal capabilities.",
+        "details": "Schema + validation, provider reconcile, apply, discover, lock support. Add: git clone [--branch b] [--recurse-submodules] url path. Existing path with different origin URL → plan error. Update policy: fetch, ff-only. Removal from manifest → stop managing only (never rm -rf).",
+        "testStrategy": "Integration tests with fake runners for git operations, validation tests for schema and constraints, and discovery integration tests.",
+        "priority": "medium",
+        "dependencies": [
+          9,
+          12,
+          16
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 18,
+        "title": "Implement E9 UvTools resource kind",
+        "description": "Create the UvTools resource kind with pipx fallback for Python CLI tools.",
+        "details": "Schema + validation, provider reconcile, apply, discover, lock support. uv: uv tool list --show-versions (parse), uv tool install name[==v] [--with x] [--python p], uv tool uninstall, uv tool upgrade. pipx: pipx list --json, pipx install, pipx inject, pipx uninstall. auto picks uv if on PATH, else pipx.",
+        "testStrategy": "Integration tests with fake runners for package installations, validation tests for schema and constraints, discovery integration tests, and lock enforcement verification.",
+        "priority": "medium",
+        "dependencies": [
+          9,
+          12,
+          16
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 19,
+        "title": "Implement E9 EditorExtensions resource kind",
+        "description": "Create the EditorExtensions resource kind for managing VS Code/Cursor extensions.",
+        "details": "Schema + validation, provider reconcile, apply, discover, lock support. <cli> --list-extensions --show-versions, --install-extension id[@version] --force, --uninstall-extension id. Items are per editor (code:golang.go). Lock: enforce. Discover: supported.",
+        "testStrategy": "Integration tests with fake runners for extension operations, validation tests for schema and constraints, discovery integration tests, and lock enforcement verification.",
+        "priority": "medium",
+        "dependencies": [
+          9,
+          12,
+          16
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 20,
+        "title": "Implement E9 MacOSDefaults resource kind",
+        "description": "Create the MacOSDefaults resource kind for managing macOS system preferences.",
+        "details": "Schema + validation, provider reconcile, apply, discover, lock support. Read: defaults export <domain> - → parse plist XML with encoding/xml. Write: defaults write <domain> <key> -<type> <value>. Remove from manifest → defaults delete <domain> <key>. Sandboxed apps' container domains documented.",
+        "testStrategy": "Integration tests with fake defaults commands, validation tests for schema and constraints, discovery integration tests, and type fidelity verification.",
+        "priority": "medium",
+        "dependencies": [
+          9,
+          12
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 21,
+        "title": "Implement E9 LaunchAgents resource kind",
+        "description": "Create the LaunchAgents resource kind for managing macOS launch agents.",
+        "details": "Schema + validation, provider reconcile, apply, discover, lock support. Writes ~/Library/LaunchAgents/<label>.plist (XML generated with encoding/xml, ~ expanded). Status: launchctl print gui/$UID/<label> → loaded/state/last exit code. Change detection: plist content hash + loaded state.",
+        "testStrategy": "Integration tests with fake launchctl commands, validation tests for schema and constraints, discovery integration tests, and implicit handler verification.",
+        "priority": "medium",
+        "dependencies": [
+          9,
+          12
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 22,
+        "title": "Implement cross-cutting UX enhancements",
+        "description": "Add universal UX improvements including detailed exit codes, output formatting, and error messaging.",
+        "details": "--detailed-exitcode (0 no changes, 1 error, 2 changes) - small, used by lock verify, prompts and launchd drift checks. Every new command supports --output plain|tree|json where it prints data, and respects NO_COLOR and non-TTY (no spinners). Error messages name the manifest file:line when F-2 knows it.",
+        "testStrategy": "Integration tests covering exit code behavior, output format handling, error message formatting, and TTY/no-TTY detection.",
+        "priority": "low",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 23,
+        "title": "Update documentation for v2 features and core functionality",
+        "description": "Update README and all relevant documentation files to reflect the new v2 features and core functionality implemented in the system.",
+        "details": "This task involves updating comprehensive documentation across multiple files to ensure they accurately reflect the current state of the system's v2 features. The documentation update must include: 1) README.md with overview of v2 features and setup instructions, 2) docs/cli-reference.md with updated command references and flags including the new --detailed-exitcode flag and output formatting options, 3) docs/configuration.md with configuration schema updates for new resource kinds and system behavior, 4) docs/resources/*.md files with detailed documentation for each implemented resource kind (LaunchAgents, MacOSDefaults, EditorExtensions, UvTools, GitRepositories) including their schemas, usage examples, and provider capabilities, 5) pb-nim skill documentation covering all v2 features. The implementation should follow existing documentation patterns, use consistent terminology, include code examples where appropriate, and ensure all new flags, commands, and resource kinds are properly documented with their expected behavior, parameters, and usage scenarios.",
+        "testStrategy": "Verify documentation completeness by checking that all newly implemented features are covered in the updated documentation files, validate CLI reference accuracy against actual command behavior using 'nim --help' output, confirm configuration schema matches implementation with integration tests, ensure resource documentation examples are executable and accurate through end-to-end testing of documented commands, perform cross-reference validation between different documentation files to prevent inconsistencies, and conduct peer review sessions where team members verify that all v2 features are properly documented with sufficient detail for users to understand and implement them correctly.",
+        "status": "pending",
+        "dependencies": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          "4",
+          "5",
+          "8",
+          "11",
+          "13",
+          "15"
+        ],
+        "priority": "low",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2026-12-12T22:26:29.951Z",
+      "updated": "2026-12-12T22:32:40.509Z",
+      "description": "Tasks for v2-features context"
     }
   }
 }
