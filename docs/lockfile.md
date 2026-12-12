@@ -19,6 +19,7 @@ up to date for the items it changes.
 |---|---|---|
 | NpmPackages | enforce | installs `name@version` |
 | CargoPackages | enforce | `cargo install name@version` |
+| EditorExtensions | enforce | `--install-extension id@version` |
 | UvTools | enforce | `uv tool install name==version` |
 | GoPackages | enforce | `go install path@version` (versions from `go version -m`) |
 | HomeBrewPackages, HomeBrewCasks | record | records the version; plan warns on a mismatch; never downgrades |

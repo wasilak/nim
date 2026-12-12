@@ -320,6 +320,9 @@ func ensureProvidersRegistered() {
 	if _, err := provider.Get("uv"); err != nil {
 		provider.Register("uv", providers.NewUvProvider(), resource.KindUvTools)
 	}
+	if _, err := provider.Get("editor"); err != nil {
+		provider.Register("editor", providers.NewEditorProvider(), resource.KindEditorExtensions)
+	}
 	if _, err := provider.Get("git"); err != nil {
 		provider.Register("git", providers.NewGitProvider(), resource.KindGitRepositories)
 	}

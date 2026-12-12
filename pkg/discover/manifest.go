@@ -46,6 +46,22 @@ var specBuilders = map[string]func(items []provider.DiscoveredItem, home string)
 		}
 		return map[string]any{"repos": repos}
 	},
+	resource.KindEditorExtensions: func(items []provider.DiscoveredItem, _ string) map[string]any {
+		var editors []string
+		var exts []map[string]any
+		seen := map[string]bool{}
+		for _, it := range items {
+			ed, id, _ := strings.Cut(it.Name, ":")
+			if !slices.Contains(editors, ed) {
+				editors = append(editors, ed)
+			}
+			if !seen[id] {
+				seen[id] = true
+				exts = append(exts, map[string]any{"id": id})
+			}
+		}
+		return map[string]any{"editors": editors, "extensions": exts}
+	},
 	resource.KindManagedFile: func(items []provider.DiscoveredItem, home string) map[string]any {
 		var files []map[string]any
 		for _, it := range items {

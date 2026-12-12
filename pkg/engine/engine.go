@@ -88,6 +88,10 @@ func NewEngine(ctx context.Context) (*Engine, error) {
 	providerMap[providerUv] = uvProvider
 	provider.Register(providerUv, uvProvider, resource.KindUvTools)
 
+	editorProvider := providers.NewEditorProvider()
+	providerMap[providerEditor] = editorProvider
+	provider.Register(providerEditor, editorProvider, resource.KindEditorExtensions)
+
 	return &Engine{
 		Config:          cfg,
 		TemplateContext: tctx,

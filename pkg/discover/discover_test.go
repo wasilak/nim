@@ -88,6 +88,8 @@ func TestManifestRoundTrip(t *testing.T) {
 		resource.KindAppStoreApps:     {{Name: "497799835", Detail: "Xcode"}},
 		resource.KindManagedFile:      {{Name: "/Users/me/.zshrc"}},
 		resource.KindGitRepositories:  {{Name: "/Users/me/git/nim", Detail: "git@github.com:wasilak/nim.git"}},
+		resource.KindUvTools:          {{Name: "ruff"}},
+		resource.KindEditorExtensions: {{Name: "code:golang.go"}},
 	}
 	for kind, items := range cases {
 		t.Run(kind, func(t *testing.T) {

@@ -9,6 +9,7 @@ Nim manages system resources through a declarative YAML interface. Each resource
 | `AppStoreApps` | Mac App Store applications | `appstore` | `mas` |
 | `AISkillPackages` | AI agent skill packages | `aiskill` | `npx` |
 | `CargoPackages` | Rust CLI tools | `cargo` | `cargo` |
+| `EditorExtensions` | VS Code / Cursor / VSCodium extensions | `editor` | `code`, `cursor`, … |
 | `GitRepositories` | Git checkouts (clone, fetch, fast-forward) | `git` | `git` |
 | `GoPackages` | Go CLI tools | `go` | `go` |
 | `Handler` | Command run once after apply when a notifying resource changed | — | — |
@@ -56,6 +57,7 @@ See [../namespaces.md](namespaces.md) for full details.
 - [AppStoreApps](resources/appstore-apps.md)
 - [AISkillPackages](resources/aiskill-packages.md)
 - [CargoPackages](resources/cargo-packages.md)
+- [EditorExtensions](resources/editor-extensions.md)
 - [GitRepositories](resources/git-repositories.md)
 - [GoPackages](resources/go-packages.md)
 - [Handler](resources/handler.md)

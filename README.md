@@ -49,6 +49,7 @@ nim apply --confirm
 | `AppStoreApps` | Mac App Store apps (via `mas`) | [→](docs/resources/appstore-apps.md) |
 | `AISkillPackages` | AI skill packages | [→](docs/resources/aiskill-packages.md) |
 | `CargoPackages` | Rust CLI tools | [→](docs/resources/cargo-packages.md) |
+| `EditorExtensions` | VS Code / Cursor extensions | [→](docs/resources/editor-extensions.md) |
 | `GitRepositories` | Git checkouts | [→](docs/resources/git-repositories.md) |
 | `GoPackages` | Go CLI tools | [→](docs/resources/go-packages.md) |
 | `HomeBrewCasks` | Homebrew casks | [→](docs/resources/homebrew-casks.md) |
