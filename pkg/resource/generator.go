@@ -101,6 +101,7 @@ func expandGenerator(mf *ManagedFile, ctx *config.TemplateContext, dir string) e
 			Destination:    dest,
 			Mode:           gen.Mode,
 			DependsOn:      gen.DependsOn,
+			IgnoreMarkers:  overlayIgnoreMarkers(gen.IgnoreMarkers, mf.Spec.IgnoreMarkers),
 			GeneratorKey:   gen.SourceKey,
 			GeneratorIndex: i,
 			GeneratedFrom:  from,

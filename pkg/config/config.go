@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/wasilak/nim/pkg/textregion"
 	"gopkg.in/yaml.v3"
 )
 
@@ -38,6 +39,36 @@ type UIConfig struct {
 	Picker string `yaml:"picker,omitempty"`
 }
 
+// IgnoreMarkersConfig sets the global ignore marker strings for ManagedFile.
+// Empty fields keep the defaults.
+type IgnoreMarkersConfig struct {
+	Start    string `yaml:"start,omitempty"`
+	End      string `yaml:"end,omitempty"`
+	Line     string `yaml:"line,omitempty"`
+	Disabled bool   `yaml:"disabled,omitempty"`
+}
+
+// Markers returns the configured markers on top of the defaults.
+func (c IgnoreMarkersConfig) Markers() textregion.Markers {
+	m := textregion.DefaultMarkers()
+	if c.Start != "" {
+		m.Start = c.Start
+	}
+	if c.End != "" {
+		m.End = c.End
+	}
+	if c.Line != "" {
+		m.Line = c.Line
+	}
+	m.Disabled = c.Disabled
+	return m
+}
+
+// FilesConfig holds ManagedFile-wide settings.
+type FilesConfig struct {
+	IgnoreMarkers IgnoreMarkersConfig `yaml:"ignoreMarkers,omitempty"`
+}
+
 // Config holds the complete nim tool configuration from ~/.nim/config.yaml
 type Config struct {
 	// DotfilesRoot is the path to the dotfiles directory (default: ~/.config/nim)
@@ -51,6 +82,9 @@ type Config struct {
 
 	// LogLevel sets the global logging level (debug, info, warn, error)
 	LogLevel string `yaml:"log_level,omitempty"`
+
+	// Files holds ManagedFile-wide settings such as ignore markers.
+	Files FilesConfig `yaml:"files,omitempty"`
 }
 
 // DefaultConfig returns a Config with default values.

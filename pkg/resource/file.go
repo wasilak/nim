@@ -22,6 +22,10 @@ type FileItemExtra struct {
 
 	// GeneratedFrom is the file a generator sourceFilePattern resolved to. Not persisted.
 	GeneratedFrom string `json:"-"`
+
+	// IgnoreMarkers is the merged spec-level marker override (nil = use the
+	// global config). Not persisted.
+	IgnoreMarkers *IgnoreMarkersSpec `json:"-"`
 }
 
 // ManagedFile defines a single file to manage.
@@ -76,6 +80,10 @@ type ManagedFileSpec struct {
 	// Notes are only displayed when a resource is created or modified.
 	Notes string `yaml:"notes,omitempty"`
 
+	// IgnoreMarkers overrides the ignore marker strings for every file of
+	// this resource.
+	IgnoreMarkers *IgnoreMarkersSpec `yaml:"ignoreMarkers,omitempty"`
+
 	// TemplateSource is set by the loader to the template path when sourceFile
 	// was rendered (template: true). Never read from YAML.
 	TemplateSource string `yaml:"-"`
@@ -103,6 +111,9 @@ type GeneratorSpec struct {
 
 	// DependsOn lists resource names this generator depends on.
 	DependsOn []string `yaml:"dependsOn,omitempty"`
+
+	// IgnoreMarkers overrides the ignore marker strings for generated files.
+	IgnoreMarkers *IgnoreMarkersSpec `yaml:"ignoreMarkers,omitempty"`
 }
 
 // FileSpec represents a single file in the list-based ManagedFile structure.
@@ -129,6 +140,9 @@ type FileSpec struct {
 	// when template: true is set.
 	Vars map[string]any `yaml:"vars,omitempty"`
 
+	// IgnoreMarkers overrides the ignore marker strings for this file.
+	IgnoreMarkers *IgnoreMarkersSpec `yaml:"ignoreMarkers,omitempty"`
+
 	// TemplateSource is set by the loader to the template path when sourceFile
 	// was rendered (template: true). Never read from YAML.
 	TemplateSource string `yaml:"-"`
@@ -145,6 +159,20 @@ func (r ManagedFile) Validate() error {
 	// Standard struct validation
 	if err := ValidateStruct(r); err != nil {
 		return err
+	}
+
+	if err := validateIgnoreMarkers("ManagedFile.spec", r.Spec.IgnoreMarkers); err != nil {
+		return err
+	}
+	for i, f := range r.Spec.Files {
+		if err := validateIgnoreMarkers(fmt.Sprintf("ManagedFile.spec.files[%d]", i), f.IgnoreMarkers); err != nil {
+			return err
+		}
+	}
+	if r.Spec.Generator != nil {
+		if err := validateIgnoreMarkers("ManagedFile.spec.generator", r.Spec.Generator.IgnoreMarkers); err != nil {
+			return err
+		}
 	}
 
 	hasGenerator := r.Spec.Generator != nil
@@ -247,6 +275,7 @@ func (r ManagedFile) ToGroup() ResourceGroup[any] {
 				GeneratorKey:   f.GeneratorKey,
 				GeneratorIndex: f.GeneratorIndex,
 				GeneratedFrom:  f.GeneratedFrom,
+				IgnoreMarkers:  overlayIgnoreMarkers(r.Spec.IgnoreMarkers, f.IgnoreMarkers),
 			},
 		})
 	}

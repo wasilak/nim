@@ -2,19 +2,17 @@ package engine
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
-	"io"
-	"os"
 	"strings"
 	"time"
 
 	"github.com/wasilak/nim/pkg/graph"
 	"github.com/wasilak/nim/pkg/provider"
+	"github.com/wasilak/nim/pkg/providers"
 	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/state"
 	"github.com/wasilak/nim/pkg/style"
+	"github.com/wasilak/nim/pkg/textregion"
 )
 
 // Apply executes the planned changes.
@@ -322,18 +320,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 				if !succeededItems[fmt.Sprintf("%s/%s/%s", addition.Kind, addition.Group, item.Name)] {
 					continue
 				}
-				checksum := ""
-				if dest := func() string {
-					if item.FileExtra != nil {
-						return item.FileExtra.Destination
-					}
-					return ""
-				}(); dest != "" {
-					if data, err := readFileMaybe(dest); err == nil {
-						h := sha256.Sum256(data)
-						checksum = hex.EncodeToString(h[:])
-					}
-				}
+				checksum := e.fileChecksum(item.FileExtra)
 				items = append(items, resource.ItemState{
 					Name:      item.Name,
 					Version:   item.Version,
@@ -358,18 +345,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 				if !succeededItems[fmt.Sprintf("%s/%s/%s", modification.Kind, modification.Group, change.ItemName)] {
 					continue
 				}
-				checksum := ""
-				if dest := func() string {
-					if change.NewState.FileExtra != nil {
-						return change.NewState.FileExtra.Destination
-					}
-					return ""
-				}(); dest != "" {
-					if data, err := readFileMaybe(dest); err == nil {
-						h := sha256.Sum256(data)
-						checksum = hex.EncodeToString(h[:])
-					}
-				}
+				checksum := e.fileChecksum(change.NewState.FileExtra)
 
 				updated := false
 				for gi := range stateToSave.Resources {
@@ -518,13 +494,19 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 	return nil
 }
 
-// readFileMaybe attempts to read a file and returns its bytes or an error.
-// It wraps os.Open + io.ReadAll to make testing and error handling clearer.
-func readFileMaybe(path string) ([]byte, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
+// fileChecksum returns the state checksum of a managed file's destination,
+// or "" for non-file items and unreadable files.
+func (e *Engine) fileChecksum(fe *resource.FileItemExtra) string {
+	if fe == nil || fe.Destination == "" {
+		return ""
 	}
-	defer f.Close()
-	return io.ReadAll(f)
+	global := textregion.DefaultMarkers()
+	if e.Config != nil {
+		global = e.Config.Files.IgnoreMarkers.Markers()
+	}
+	sum, err := providers.FileChecksum(fe.Destination, providers.ResolveMarkers(fe, global))
+	if err != nil {
+		return ""
+	}
+	return sum
 }

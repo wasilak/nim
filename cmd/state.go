@@ -2,8 +2,6 @@ package cmd
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -11,6 +9,7 @@ import (
 
 	"github.com/wasilak/nim/pkg/ui"
 
+	"github.com/wasilak/nim/pkg/config"
 	"github.com/wasilak/nim/pkg/diff"
 	"github.com/wasilak/nim/pkg/engine"
 	"github.com/wasilak/nim/pkg/output"
@@ -19,6 +18,7 @@ import (
 	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/state"
 	"github.com/wasilak/nim/pkg/style"
+	"github.com/wasilak/nim/pkg/textregion"
 
 	"github.com/spf13/cobra"
 )
@@ -210,13 +210,16 @@ func runStateImport(ctx context.Context, id, actual string) error {
 		if st.IsDir() {
 			return fmt.Errorf("path is a directory, expected file: %s", actualValue)
 		}
-		// compute checksum
-		data, readErr := os.ReadFile(actualValue)
-		if readErr != nil {
-			return fmt.Errorf("failed to read file %s: %w", actualValue, readErr)
+		// The resource's own marker override is not known here (no manifest
+		// load); the global markers apply.
+		markers := textregion.DefaultMarkers()
+		if cfg, cfgErr := config.LoadConfigFromDefaultPath(); cfgErr == nil {
+			markers = cfg.Files.IgnoreMarkers.Markers()
 		}
-		h := sha256.Sum256(data)
-		checksum := hex.EncodeToString(h[:])
+		checksum, sumErr := providers.FileChecksum(actualValue, markers)
+		if sumErr != nil {
+			return fmt.Errorf("failed to checksum file %s: %w", actualValue, sumErr)
+		}
 
 		resourceState = provider.ResourceState{
 			Kind:  rid.Kind,
