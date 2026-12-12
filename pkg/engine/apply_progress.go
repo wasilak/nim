@@ -25,4 +25,7 @@ type ApplyOptions struct {
 
 	// NoHandlers skips onChange handlers after the apply.
 	NoHandlers bool
+
+	// FrozenLock fails the apply when it would change nim.lock.
+	FrozenLock bool
 }

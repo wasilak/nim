@@ -57,6 +57,9 @@ func Execute() {
 	// No global app context anymore; callers should pass context explicitly.
 
 	err := rootCmd.Execute()
+	if ee, ok := errors.AsType[*exitError](err); ok {
+		os.Exit(ee.code)
+	}
 	if err != nil {
 		os.Exit(1)
 	}

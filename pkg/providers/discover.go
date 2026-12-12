@@ -74,9 +74,14 @@ func (p *CargoProvider) Discover(ctx context.Context) ([]provider.DiscoveredItem
 	return discoverFromInstalled(resource.KindCargoPackages, p.getInstalledPackages(ctx)), nil
 }
 
-// Discover implements provider.Discoverer.
+// Discover implements provider.Discoverer: package paths and versions from
+// `go version -m`.
 func (p *GoProvider) Discover(ctx context.Context) ([]provider.DiscoveredItem, error) {
-	return discoverFromInstalled(resource.KindGoPackages, p.getInstalledPackages(ctx)), nil
+	versions, err := p.InstalledVersions(ctx, resource.KindGoPackages)
+	if err != nil {
+		return nil, err
+	}
+	return discoverFromInstalled(resource.KindGoPackages, versions), nil
 }
 
 // Discover implements provider.Discoverer. Detail carries the app name.

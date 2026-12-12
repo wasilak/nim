@@ -23,7 +23,18 @@ nim apply                   # Dry-run apply (default)
 nim apply --confirm         # Actually apply changes
 nim apply --diff            # Show diffs during apply
 nim apply --no-handlers     # Apply without running onChange handlers
+nim apply --frozen-lock     # Fail if the apply would change nim.lock
 ```
+
+## Lock
+
+```bash
+nim lock                  # Record installed versions in nim.lock
+nim lock update [TARGET]  # Re-record some items (after upgrading them)
+nim lock verify           # Exit 2 when installed versions differ from nim.lock
+```
+
+See [lockfile.md](lockfile.md).
 
 ## Capture
 

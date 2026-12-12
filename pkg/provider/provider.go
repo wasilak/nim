@@ -245,3 +245,10 @@ type Discoverer interface {
 	// Discover lists installed items of every kind this provider handles.
 	Discover(ctx context.Context) ([]DiscoveredItem, error)
 }
+
+// Versioner is an optional interface for providers whose CoverageProvider
+// map does not hold item names and real versions. It returns item name →
+// installed version for kind; used by nim.lock and discover.
+type Versioner interface {
+	InstalledVersions(ctx context.Context, kind string) (map[string]string, error)
+}

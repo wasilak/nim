@@ -20,6 +20,7 @@ import (
 	"github.com/wasilak/nim/pkg/provider"
 	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/state"
+	"github.com/wasilak/nim/pkg/versionlock"
 )
 
 // PlanResult contains the result of a plan operation.
@@ -54,6 +55,10 @@ type PlanResult struct {
 	// Warnings are run-level warnings (handler configuration, state written
 	// by another machine or profile).
 	Warnings []string
+
+	// LockPending lists items whose nim.lock entry an apply would create or
+	// change (used by --frozen-lock). Empty when there is no nim.lock.
+	LockPending []string
 }
 
 // Plan loads state, parses resources, and generates plans from all providers.
@@ -100,6 +105,19 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 
 	// Convert resources to groups
 	resourceGroups := e.resourcesToGroups(resources)
+
+	// nim.lock: fill locked versions into enforce-kind items.
+	var lockedIDs map[string]bool
+	var lockWarnings, lockPending []string
+	if path := e.lockPath(); path != "" {
+		lock, exists, err := versionlock.Load(path)
+		if err != nil {
+			return nil, err
+		}
+		if exists {
+			lockedIDs, lockWarnings, lockPending = applyLockToGroups(lock, resourceGroups, currentState)
+		}
+	}
 
 	// Build dependency graph and validate it before proceeding.
 	dag, err := graph.Build(resources)
@@ -224,6 +242,7 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 		Handlers:        handlerSet,
 		Warnings:        append(slices.Clone(handlerSet.Warnings), currentState.Machine.MismatchWarnings(e.machineIdentity())...),
 	}
+	result.Warnings = append(result.Warnings, lockWarnings...)
 
 	if len(unmatched) > 0 {
 		result.UnmatchedTargets = unmatched
@@ -281,6 +300,8 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 	result.HasChanges = result.TotalAdditions > 0 || result.TotalModifications > 0 ||
 		result.TotalRemovals > 0 || result.TotalCleanup > 0 || result.TotalDrifted > 0
 	result.PendingHandlers = handlerSet.Triggers(plannedChanges(providerPlans))
+	annotateLocked(providerPlans, lockedIDs)
+	result.LockPending = pendingInPlan(lockPending, providerPlans)
 
 	return result, nil
 }
@@ -310,6 +331,24 @@ func (e *Engine) machineRecord() *state.Machine {
 	}
 	m.FactsHash = hex.EncodeToString(h.Sum(nil))
 	return m
+}
+
+// pendingInPlan keeps the lock-pending IDs that the plan actually changes.
+func pendingInPlan(pending []string, plans map[string]provider.GroupPlan) []string {
+	if len(pending) == 0 {
+		return nil
+	}
+	changing := map[string]bool{}
+	for _, c := range plannedChanges(plans) {
+		changing[c.ID()] = true
+	}
+	var out []string
+	for _, id := range pending {
+		if changing[id] {
+			out = append(out, id)
+		}
+	}
+	return out
 }
 
 // withoutHandlers drops Handler resources.

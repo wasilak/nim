@@ -13,6 +13,7 @@ import (
 	"github.com/wasilak/nim/pkg/graph"
 	"github.com/wasilak/nim/pkg/handlers"
 	"github.com/wasilak/nim/pkg/resource"
+	"github.com/wasilak/nim/pkg/versionlock"
 )
 
 // WhyMatch explains one managed item.
@@ -118,13 +119,22 @@ func (e *Engine) Why(ctx context.Context, query, activeNS string) (*WhyResult, e
 		}
 	}
 
-	// State details for every match.
+	lock, _, _ := versionlock.Load(e.lockPath())
+	// State and lock details for every match.
 	for i := range out.Matches {
 		m := &out.Matches[i]
 		if g, ok := st.GetResourceGroup(m.Kind, m.Group); ok {
 			for _, it := range g.Items {
 				if it.Name == m.Item {
 					m.InState, m.Version, m.Checksum, m.AppliedAt = true, it.Version, it.Checksum, it.AppliedAt
+				}
+			}
+		}
+		if lock != nil {
+			if entry, ok := lock.Entries[m.ID]; ok {
+				m.LockEntry = entry.Version
+				if entry.Mode != "" {
+					m.LockEntry += " (" + entry.Mode + ")"
 				}
 			}
 		}

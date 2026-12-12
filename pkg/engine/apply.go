@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -27,6 +28,9 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 
 	if !opts.Confirm {
 		return fmt.Errorf("apply not confirmed")
+	}
+	if opts.FrozenLock && len(result.LockPending) > 0 {
+		return fmt.Errorf("--frozen-lock: apply would change nim.lock for %s", strings.Join(result.LockPending, ", "))
 	}
 
 	// Load existing state first
@@ -398,6 +402,15 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 	}
 	if err := e.StateBackend.Save(ctx, stateToSave); err != nil {
 		return fmt.Errorf("failed to save state: %w", err)
+	}
+
+	// nim.lock: record versions of what changed (only when the lock exists).
+	changedIDs := make(map[string]bool, len(changed))
+	for _, c := range changed {
+		changedIDs[c.ID()] = true
+	}
+	if err := e.updateLockAfterApply(ctx, result, changedIDs); err != nil {
+		fmt.Fprintf(os.Stderr, "%s updating nim.lock: %v\n", style.Warning.Render("Warning:"), err)
 	}
 
 	// STEP 4: run handlers notified by items that changed successfully.

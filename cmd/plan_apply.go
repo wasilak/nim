@@ -25,6 +25,7 @@ type PlanApplyOptions struct {
 	Namespace    string // Namespace is the explicit --namespace/NIM_NAMESPACE value ("" = decided by profiles or "default").
 	Interactive  bool   // Interactive opens the target picker before planning.
 	NoHandlers   bool   // NoHandlers skips onChange handlers after apply.
+	FrozenLock   bool   // FrozenLock fails when apply would change nim.lock.
 }
 
 func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
@@ -174,7 +175,7 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 
 	// ==== Now, setup progress and actually apply ====
 	// TODO: Add progress bar with new UI toolkit
-	appOpts := engine.ApplyOptions{Confirm: confirmed, NoHandlers: opts.NoHandlers}
+	appOpts := engine.ApplyOptions{Confirm: confirmed, NoHandlers: opts.NoHandlers, FrozenLock: opts.FrozenLock}
 
 	// Run apply under the helper that manages spinner lifecycle and cancellation
 	if err := ui.RunWithSpinner(ctx, style.Info, "Applying changes...", "apply cancelled", func(ctx context.Context, publish func(ui.MessageLevel, string)) error {

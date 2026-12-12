@@ -67,3 +67,19 @@ func TestDiscoverProviders(t *testing.T) {
 		})
 	}
 }
+
+func TestGoInstalledVersions(t *testing.T) {
+	fakeCommands(t, map[string]string{
+		"go env GOBIN":  "",
+		"go env GOPATH": "/Users/me/go",
+		"go version -m /Users/me/go/bin": "/Users/me/go/bin/gopls: go1.27.5\n\tpath\tgolang.org/x/tools/gopls\n\tmod\tgolang.org/x/tools/gopls\tv0.20.0\th1:x\n\tdep\tx\tv1\n" +
+			"/Users/me/go/bin/dlv: go1.27.5\n\tpath\tgithub.com/go-delve/delve/cmd/dlv\n\tmod\tgithub.com/go-delve/delve\tv1.25.0\th1:y\n",
+	})
+	items, err := NewGoProvider().Discover(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := itemsString(items); got != "GoPackages:github.com/go-delve/delve/cmd/dlv@v1.25.0# GoPackages:golang.org/x/tools/gopls@v0.20.0#" {
+		t.Fatalf("got %s", got)
+	}
+}
