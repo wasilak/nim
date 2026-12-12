@@ -84,6 +84,10 @@ func NewEngine(ctx context.Context) (*Engine, error) {
 	providerMap[providerGit] = gitProvider
 	provider.Register(providerGit, gitProvider, resource.KindGitRepositories)
 
+	uvProvider := providers.NewUvProvider()
+	providerMap[providerUv] = uvProvider
+	provider.Register(providerUv, uvProvider, resource.KindUvTools)
+
 	return &Engine{
 		Config:          cfg,
 		TemplateContext: tctx,

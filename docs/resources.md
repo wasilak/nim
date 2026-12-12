@@ -18,6 +18,7 @@ Nim manages system resources through a declarative YAML interface. Each resource
 | `ManagedFile` | Individual files with templating | `file` | — |
 | `ManagedFilePartial` | Key-level file management | `file` | — |
 | `NpmPackages` | Global npm packages | `npm` | `npm` |
+| `UvTools` | Python CLI tools | `uv` | `uv` or `pipx` |
 
 ## Common structure
 
@@ -64,3 +65,4 @@ See [../namespaces.md](namespaces.md) for full details.
 - [ManagedFile](resources/managedfile.md)
 - [ManagedFilePartial](resources/managedfile-partial.md)
 - [NpmPackages](resources/npm-packages.md)
+- [UvTools](resources/uv-tools.md)

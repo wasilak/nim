@@ -122,6 +122,7 @@ nim discover --write resources/90-discovered  # discovered-<kind>.yaml + copied 
 | CargoPackages | `cargo install --list` |
 | GoPackages | binaries in `go env GOBIN` / `GOPATH/bin` |
 | AppStoreApps | `mas list` |
+| UvTools | `uv tool list` (or `pipx list --json`) |
 | GitRepositories | repos with an `origin` under `discover.gitRoots` (default `~/git`) |
 | ManagedFile | text files ≤ 256 KiB matching `discover.paths` (default `~/.config/*/`, `~/.*rc`, `~/.*profile`, `~/.gitconfig`) |
 

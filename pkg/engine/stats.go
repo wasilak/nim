@@ -43,6 +43,7 @@ var allKinds = []string{
 	resource.KindManagedFile,
 	resource.KindAISkillPackages,
 	resource.KindGitRepositories,
+	resource.KindUvTools,
 }
 
 // coverageKinds are the kinds for which coverage is reported with --all.

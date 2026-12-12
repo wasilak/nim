@@ -57,6 +57,7 @@ nim apply --confirm
 | `ManagedFile` | Files with templating | [→](docs/resources/managedfile.md) |
 | `ManagedFilePartial` | Key-level file management | [→](docs/resources/managedfile-partial.md) |
 | `NpmPackages` | Global npm packages | [→](docs/resources/npm-packages.md) |
+| `UvTools` | Python CLI tools (uv / pipx) | [→](docs/resources/uv-tools.md) |
 
 ## Example
 
