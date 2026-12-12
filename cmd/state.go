@@ -325,15 +325,22 @@ var stateMvCmd = &cobra.Command{
 	Long: `mv moves an item from one resource group to another in state only.
 The actual system resource is not modified.
 
-Source and destination format: Kind/Group/Item or Kind/Group
+Source and destination format: Kind/Group[Item] or Kind/Group
 If destination item name is not provided, the source item name is used.
+Quote IDs that contain [ ] in zsh, for example 'Kind/Group[Item]'.
 
 The destination group must exist in the desired configuration.
 
 Examples:
-  nim state mv HomeBrewPackages/core-tools/ripgrep HomeBrewPackages/homebrew-packages/ripgrep
-  nim state mv HomeBrewPackages/core-tools/ripgrep HomeBrewPackages/homebrew-packages/`,
+  nim state mv 'HomeBrewPackages/core-tools[ripgrep]' 'HomeBrewPackages/homebrew-packages[ripgrep]'
+  nim state mv 'HomeBrewPackages/core-tools[ripgrep]' HomeBrewPackages/homebrew-packages`,
 	Args: cobra.ExactArgs(2),
+	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
+		if len(args) >= 2 {
+			return nil, cobra.ShellCompDirectiveNoFileComp
+		}
+		return completeResourceID(cmd, args, toComplete)
+	},
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runStateMv(cmd.Context(), args[0], args[1])
 	},
@@ -386,8 +393,14 @@ without affecting the actual system.
 
 Examples:
   nim state remove HomeBrewPackages/homebrew-packages
-  nim state remove HomeBrewPackages/homebrew-packages/fd[fd]`,
+  nim state remove 'HomeBrewPackages/homebrew-packages[fd]'`,
 	Args: cobra.ExactArgs(1),
+	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
+		if len(args) >= 1 {
+			return nil, cobra.ShellCompDirectiveNoFileComp
+		}
+		return completeResourceID(cmd, args, toComplete)
+	},
 	RunE: func(cmd *cobra.Command, args []string) error {
 		id := args[0]
 		return runStateRemoveByID(cmd.Context(), id)

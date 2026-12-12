@@ -49,6 +49,15 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 	// Always release lock on exit
 	defer lock.Release()
 
+	targets, ok, err := resolveTargets(ctx, opts.Targets, opts.Namespace)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return nil
+	}
+	opts.Targets = targets
+
 	eng, err := engine.NewEngine()
 	if err != nil {
 		return fmt.Errorf("failed to initialize: %w", err)

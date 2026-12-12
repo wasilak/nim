@@ -25,9 +25,10 @@ var planCmd = &cobra.Command{
 
 func init() {
 	planCmd.Flags().StringVarP(&planOutputFlag, "output", "o", "", "Output format (plain, tree, json)")
-	planCmd.Flags().StringArrayVarP(&planTargetFlags, "target", "t", nil, "Target specific resources (format: Kind, Kind/Group, or Kind/Group[Item])")
+	planCmd.Flags().StringArrayVarP(&planTargetFlags, "target", "t", nil, "Target specific resources (Kind, Kind/Group, Kind/Group[Item], /regex/, or @changed|@drifted|@pending|@orphan)")
 	planCmd.Flags().BoolVarP(&planDiffFlag, "diff", "d", false, "Show contextual diffs for file/package changes (unified view)")
 	planCmd.Flags().StringVarP(&planNamespaceFlag, "namespace", "n", "", "Active namespace for this invocation (overrides NIM_NAMESPACE env var)")
+	registerTargetCompletion(planCmd)
 }
 
 func runPlan(ctx context.Context) error {

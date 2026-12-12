@@ -24,9 +24,10 @@ var diffCmd = &cobra.Command{
 
 func init() {
 	diffCmd.Flags().StringVarP(&diffOutputFlag, "output", "o", "", "Output format (plain, tree, json)")
-	diffCmd.Flags().StringArrayVarP(&diffTargetFlags, "target", "t", nil, "Target specific resources (format: Kind, Kind/Group, or Kind/Group[Item])")
+	diffCmd.Flags().StringArrayVarP(&diffTargetFlags, "target", "t", nil, "Target specific resources (Kind, Kind/Group, Kind/Group[Item], /regex/, or @changed|@drifted|@pending|@orphan)")
 	diffCmd.Flags().StringVarP(&diffNamespaceFlag, "namespace", "n", "", "Active namespace for this invocation (overrides NIM_NAMESPACE env var)")
 
+	registerTargetCompletion(diffCmd)
 	rootCmd.AddCommand(diffCmd)
 }
 
