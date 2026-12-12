@@ -147,6 +147,7 @@ discover:
   ignore:
     HomeBrewPackages: ["python@*"]   # name globs per kind
   paths: [".config/*/", ".*rc"]      # file globs relative to home
+  gitRoots: ["~/git", "~/work"]      # where GitRepositories discovery looks (default ~/git)
 ```
 
 ## Handlers

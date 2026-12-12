@@ -38,6 +38,7 @@ metadata:
     - <Kind>/<group-name>
   notify: [<handler-name>]          # optional, see Handler
   onChange: <shell snippet>         # optional anonymous handler
+  when: {arch: arm64}               # optional fact condition, see ../profiles.md
 spec:
   <kind-specific-fields>
 ```

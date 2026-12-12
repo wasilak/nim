@@ -25,6 +25,17 @@ $ nim apply --confirm  # Apply with confidence
 
 Traditional dotfile managers (chezmoi, stow) apply changes forward but never clean up. Nim tracks every managed resource — when you remove it from config, Nim removes it from your system.
 
+## Highlights
+
+- **Targets with completion** — `nim apply -t <TAB>`, `-t @drifted`, or pick interactively with `-i` (fzf or built-in).
+- **Ignore markers** — `nim:ignore-start` / `nim:ignore-end` / `nim:ignore-line` keep machine-local lines out of diffs and apply.
+- **Handlers** — `notify` / `onChange` run `skhd --reload`, `killall Dock` and friends once, only when something changed.
+- **Profiles from machine facts** — `profiles.yaml` picks `private` or `work` from hostname, MDM enrollment and your own checks; `nim whoami` explains it.
+- **`nim discover`** — find installed-but-unmanaged packages, files and repos, and write manifests for them.
+- **`nim capture`** — copy local edits back into the repo, including templated files (literal text is patched; values are pointed out).
+- **`nim why`** — where a file or package is declared, why it is (not) active, its dependencies, state and git history.
+- **`nim.lock`** — record package versions and reinstall the same ones on a new machine.
+
 ## Quick start
 
 ```bash
@@ -52,6 +63,7 @@ nim apply --confirm
 | `EditorExtensions` | VS Code / Cursor extensions | [→](docs/resources/editor-extensions.md) |
 | `GitRepositories` | Git checkouts | [→](docs/resources/git-repositories.md) |
 | `GoPackages` | Go CLI tools | [→](docs/resources/go-packages.md) |
+| `Handler` | Command run after apply when a notifying resource changed | [→](docs/resources/handler.md) |
 | `HomeBrewCasks` | Homebrew casks | [→](docs/resources/homebrew-casks.md) |
 | `HomeBrewPackages` | Homebrew formulae | [→](docs/resources/homebrew-packages.md) |
 | `HomeBrewTaps` | Homebrew taps | [→](docs/resources/homebrew-taps.md) |
@@ -105,7 +117,9 @@ spec:
 - **[Architecture](docs/architecture.md)** — how Nim works (Mermaid diagrams)
 - **[Configuration](docs/configuration.md)** — config.yaml, values.yaml, state backends
 - **[Namespaces](docs/namespaces.md)** — per-machine resource sets
-- **[CLI Reference](docs/cli-reference.md)** — all commands
+- **[Profiles](docs/profiles.md)** — machine facts, `profiles.yaml`, migrating from env vars
+- **[Lockfile](docs/lockfile.md)** — `nim.lock`, enforced and recorded versions
+- **[CLI Reference](docs/cli-reference.md)** — all commands, targets, completion, discover, capture, why
 
 ## Development
 

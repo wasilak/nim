@@ -28,6 +28,17 @@ files:
     line: "nim:ignore-line"
     disabled: false
 
+# nim discover (see cli-reference.md#discover)
+discover:
+  ignore:
+    HomeBrewPackages: ["python@*"]
+  paths: [".config/*/", ".*rc"]
+  gitRoots: ["~/git"]
+
+# Private machine facts are opt-in (see "Machine facts" below)
+facts:
+  collect: [serial, ssid]
+
 # UI settings
 ui:
   output: plain        # default output format: plain, tree or json
