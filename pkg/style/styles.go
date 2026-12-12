@@ -1,5 +1,7 @@
 package style
 
+import "os"
+
 // Style represents a color/ANSI wrapper.
 type Style struct {
 	seq string
@@ -9,7 +11,17 @@ func NewStyle(seq string) Style {
 	return Style{seq: seq}
 }
 
+// colorsEnabled is false when NO_COLOR is set (https://no-color.org).
+var colorsEnabled = os.Getenv("NO_COLOR") == ""
+
+// ColorsEnabled reports whether styles emit ANSI color codes.
+func ColorsEnabled() bool { return colorsEnabled }
+
+// Render wraps x in the style's ANSI sequence (plain x under NO_COLOR).
 func (s Style) Render(x string) string {
+	if !colorsEnabled {
+		return x
+	}
 	return s.seq + x + Reset
 }
 
@@ -183,5 +195,8 @@ var DefaultColors = DefaultPalette()
 
 // NoChanges rainbow function
 func RenderNoChangesRainbowChar(ch rune, idx int) string {
+	if !colorsEnabled {
+		return string(ch)
+	}
 	return DefaultColors.GetRainbow(idx) + string(ch) + Reset
 }

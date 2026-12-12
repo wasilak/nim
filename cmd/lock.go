@@ -43,6 +43,8 @@ var lockUpdateCmd = &cobra.Command{
 	Long: `update re-records the installed version of the given targets (all when none
 is given). It does not upgrade anything: upgrade with the package manager
 (brew upgrade, npm update -g, ...) first, then run nim lock update.`,
+	Example: `  brew upgrade ripgrep && nim lock update 'HomeBrewPackages/cli[ripgrep]'
+  nim lock update                # every item`,
 	SilenceUsage:      true,
 	ValidArgsFunction: completeResourceID,
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -51,8 +53,10 @@ is given). It does not upgrade anything: upgrade with the package manager
 }
 
 var lockVerifyCmd = &cobra.Command{
-	Use:          "verify",
-	Short:        "Check installed versions against nim.lock (exit 2 on mismatch)",
+	Use:   "verify",
+	Short: "Check installed versions against nim.lock (exit 2 on mismatch)",
+	Example: `  nim lock verify
+  nim lock verify --output json`,
 	SilenceUsage: true,
 	Args:         cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {

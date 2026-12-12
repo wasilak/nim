@@ -56,11 +56,18 @@ func Execute() {
 	rootCmd.SetContext(rootCtx)
 	// No global app context anymore; callers should pass context explicitly.
 
+	// Errors are printed here (not by cobra) so intended exit codes such as
+	// `plan --detailed-exitcode` (2) do not print "Error:".
+	rootCmd.SilenceErrors = true
 	err := rootCmd.Execute()
 	if ee, ok := errors.AsType[*exitError](err); ok {
+		if ee.msg != "" {
+			fmt.Fprintln(os.Stderr, ee.msg)
+		}
 		os.Exit(ee.code)
 	}
 	if err != nil {
+		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
 }

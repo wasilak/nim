@@ -27,3 +27,19 @@ func TestStyleWrappersRender(t *testing.T) {
 	_ = DiffProvider.Render("(prov)")
 	_ = DiffPath.Render("/path")
 }
+
+func TestNoColor(t *testing.T) {
+	orig := colorsEnabled
+	t.Cleanup(func() { colorsEnabled = orig })
+	colorsEnabled = false
+	if got := Error.Render("x"); got != "x" {
+		t.Fatalf("NO_COLOR render = %q", got)
+	}
+	if got := RenderNoChangesRainbowChar('a', 1); got != "a" {
+		t.Fatalf("NO_COLOR rainbow = %q", got)
+	}
+	colorsEnabled = true
+	if got := Error.Render("x"); got == "x" {
+		t.Fatal("colors must be on without NO_COLOR")
+	}
+}

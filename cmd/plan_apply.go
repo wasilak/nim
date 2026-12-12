@@ -26,6 +26,8 @@ type PlanApplyOptions struct {
 	Interactive  bool   // Interactive opens the target picker before planning.
 	NoHandlers   bool   // NoHandlers skips onChange handlers after apply.
 	FrozenLock   bool   // FrozenLock fails when apply would change nim.lock.
+	// DetailedExitCode makes plan exit 2 when there are changes (0 none, 1 error).
+	DetailedExitCode bool
 }
 
 func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
@@ -136,6 +138,9 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 		return fmt.Errorf("plan output failed: %w", err)
 	}
 
+	if !opts.IsApply && opts.DetailedExitCode && result.HasChanges {
+		return withExitCode(2, "")
+	}
 	if !opts.IsApply || !result.HasChanges {
 		return nil
 	}

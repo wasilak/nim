@@ -24,6 +24,7 @@ var planCmd = &cobra.Command{
 }
 
 var planInteractiveFlag bool
+var planDetailedExitFlag bool
 
 func init() {
 	planCmd.Flags().StringVarP(&planOutputFlag, "output", "o", "", "Output format (plain, tree, json)")
@@ -31,18 +32,20 @@ func init() {
 	planCmd.Flags().BoolVarP(&planDiffFlag, "diff", "d", false, "Show contextual diffs for file/package changes (unified view)")
 	planCmd.Flags().StringVarP(&planNamespaceFlag, "namespace", "n", "", "Active namespace for this invocation (overrides NIM_NAMESPACE env var)")
 	planCmd.Flags().BoolVarP(&planInteractiveFlag, "interactive", "i", false, "Pick targets interactively (fzf when on PATH, else a built-in list); also -t '?'")
+	planCmd.Flags().BoolVar(&planDetailedExitFlag, "detailed-exitcode", false, "Exit 0 when there are no changes, 2 when there are changes, 1 on error")
 	registerTargetCompletion(planCmd)
 }
 
 func runPlan(ctx context.Context) error {
 	outputFormat := output.Format(planOutputFlag)
 	return runPlanApply(ctx, PlanApplyOptions{
-		IsApply:      false,
-		Confirm:      false,
-		OutputFormat: string(outputFormat),
-		Targets:      planTargetFlags,
-		ShowDiff:     planDiffFlag,
-		Interactive:  planInteractiveFlag,
-		Namespace:    config.ExplicitNamespace(planNamespaceFlag),
+		IsApply:          false,
+		Confirm:          false,
+		OutputFormat:     string(outputFormat),
+		Targets:          planTargetFlags,
+		ShowDiff:         planDiffFlag,
+		Interactive:      planInteractiveFlag,
+		DetailedExitCode: planDetailedExitFlag,
+		Namespace:        config.ExplicitNamespace(planNamespaceFlag),
 	})
 }

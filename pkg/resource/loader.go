@@ -186,6 +186,9 @@ func (l *Loader) loadResourceFile(path string) (Resource, error) {
 
 	// Validate the resource
 	if err := resource.Validate(); err != nil {
+		if line := resource.GetOrigin().Line; line > 0 {
+			return nil, fmt.Errorf("line %d: validation failed: %w", line, err)
+		}
 		return nil, fmt.Errorf("validation failed: %w", err)
 	}
 

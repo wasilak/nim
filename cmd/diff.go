@@ -23,6 +23,7 @@ var diffCmd = &cobra.Command{
 }
 
 var diffInteractiveFlag bool
+var diffDetailedExitFlag bool
 
 func init() {
 	diffCmd.Flags().StringVarP(&diffOutputFlag, "output", "o", "", "Output format (plain, tree, json)")
@@ -30,18 +31,20 @@ func init() {
 	diffCmd.Flags().StringVarP(&diffNamespaceFlag, "namespace", "n", "", "Active namespace for this invocation (overrides NIM_NAMESPACE env var)")
 
 	diffCmd.Flags().BoolVarP(&diffInteractiveFlag, "interactive", "i", false, "Pick targets interactively (fzf when on PATH, else a built-in list); also -t '?'")
+	diffCmd.Flags().BoolVar(&diffDetailedExitFlag, "detailed-exitcode", false, "Exit 0 when there are no changes, 2 when there are changes, 1 on error")
 	registerTargetCompletion(diffCmd)
 	rootCmd.AddCommand(diffCmd)
 }
 
 func runDiff(ctx context.Context) error {
 	return runPlanApply(ctx, PlanApplyOptions{
-		IsApply:      false,
-		Confirm:      false,
-		OutputFormat: string(output.Format(diffOutputFlag)),
-		Targets:      diffTargetFlags,
-		ShowDiff:     true,
-		Interactive:  diffInteractiveFlag,
-		Namespace:    config.ExplicitNamespace(diffNamespaceFlag),
+		IsApply:          false,
+		Confirm:          false,
+		OutputFormat:     string(output.Format(diffOutputFlag)),
+		Targets:          diffTargetFlags,
+		ShowDiff:         true,
+		Interactive:      diffInteractiveFlag,
+		DetailedExitCode: diffDetailedExitFlag,
+		Namespace:        config.ExplicitNamespace(diffNamespaceFlag),
 	})
 }

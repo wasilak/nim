@@ -19,6 +19,7 @@ nim plan                    # Show what would change (dry-run)
 nim plan --diff             # Show inline file diffs
 nim plan --target KIND/name # Limit to a specific resource
 nim plan --target /pattern/ # Target with regex (e.g., /Brew.*/)
+nim plan --detailed-exitcode  # Exit 0 = no changes, 2 = changes, 1 = error
 nim apply                   # Dry-run apply (default)
 nim apply --confirm         # Actually apply changes
 nim apply --diff            # Show diffs during apply
@@ -222,6 +223,14 @@ nim state remove HomeBrewPackages/core-tools[ripgrep]  # Remove from state
 nim state pull                                          # Download state from S3 backend
 nim state push                                          # Upload state to S3 backend
 ```
+
+## Output and exit codes
+
+- Commands that print data accept `--output plain|json` (plan/apply/diff also `tree`).
+- `NO_COLOR=1` turns off colors. Spinners only run when stdout is a terminal.
+- Exit codes: `0` success, `1` error, `2` for `plan --detailed-exitcode` with
+  changes and for `lock verify` with mismatches.
+- Manifest errors name the file and the line of `metadata.name`.
 
 ## Other
 
