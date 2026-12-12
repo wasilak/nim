@@ -116,6 +116,14 @@ type Metadata struct {
 	// DependsOn lists resource names (namespace/name or name) this resource depends on.
 	DependsOn []string `yaml:"dependsOn,omitempty"`
 
+	// Notify lists Handler names to run once after an apply in which any
+	// item of this resource was added, modified or removed.
+	Notify []string `yaml:"notify,omitempty"`
+
+	// OnChange is a shorthand: a shell snippet run as an anonymous handler
+	// named "<Kind>/<name>#onChange".
+	OnChange string `yaml:"onChange,omitempty"`
+
 	// namespaceRe is the compiled regex for /pattern/ namespace values.
 	// It is nil for bare strings or when Namespace is empty.
 	namespaceRe *regexp.Regexp

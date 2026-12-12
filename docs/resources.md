@@ -10,6 +10,7 @@ Nim manages system resources through a declarative YAML interface. Each resource
 | `AISkillPackages` | AI agent skill packages | `aiskill` | `npx` |
 | `CargoPackages` | Rust CLI tools | `cargo` | `cargo` |
 | `GoPackages` | Go CLI tools | `go` | `go` |
+| `Handler` | Command run once after apply when a notifying resource changed | — | — |
 | `HomeBrewCasks` | Homebrew casks (GUI apps) | `homebrew` | `brew` |
 | `HomeBrewPackages` | Homebrew formulae (CLI tools) | `homebrew` | `brew` |
 | `HomeBrewTaps` | Homebrew taps (repos) | `homebrew` | `brew` |
@@ -30,6 +31,8 @@ metadata:
   labels: <optional-key-value-pairs>
   dependsOn:                        # optional dependency list
     - <Kind>/<group-name>
+  notify: [<handler-name>]          # optional, see Handler
+  onChange: <shell snippet>         # optional anonymous handler
 spec:
   <kind-specific-fields>
 ```
@@ -52,6 +55,7 @@ See [../namespaces.md](namespaces.md) for full details.
 - [AISkillPackages](resources/aiskill-packages.md)
 - [CargoPackages](resources/cargo-packages.md)
 - [GoPackages](resources/go-packages.md)
+- [Handler](resources/handler.md)
 - [HomeBrewCasks](resources/homebrew-casks.md)
 - [HomeBrewPackages](resources/homebrew-packages.md)
 - [HomeBrewTaps](resources/homebrew-taps.md)

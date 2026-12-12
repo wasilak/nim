@@ -16,6 +16,9 @@ type Package struct {
 	// Args are extra arguments passed to the runner after the package name.
 	// Only meaningful together with Executable.
 	Args []string `yaml:"args,omitempty"`
+
+	// Notify lists Handler names to run when this package changes.
+	Notify []string `yaml:"notify,omitempty"`
 }
 
 // requireNonExecutable rejects Executable/Args on package kinds that do not

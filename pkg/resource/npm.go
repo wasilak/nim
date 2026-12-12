@@ -47,6 +47,7 @@ func (r NpmPackages) ToGroup() ResourceGroup[any] {
 		item := ResourceItem{
 			Name:    p.Name,
 			Version: p.Version,
+			Notify:  p.Notify,
 		}
 		if p.Executable {
 			item.Metadata = map[string]string{MetaExecutable: "true"}

@@ -35,11 +35,13 @@ func runApply(ctx context.Context) error {
 		Targets:      applyTargetFlags,
 		ShowDiff:     applyDiffFlag,
 		Interactive:  applyInteractiveFlag,
+		NoHandlers:   applyNoHandlersFlag,
 		Namespace:    config.GetActiveNamespace(applyNamespaceFlag),
 	})
 }
 
 var applyInteractiveFlag bool
+var applyNoHandlersFlag bool
 
 func init() {
 	rootCmd.AddCommand(applyCmd)
@@ -49,5 +51,6 @@ func init() {
 	applyCmd.Flags().BoolVarP(&applyDiffFlag, "diff", "d", false, "Show contextual diffs for file/package changes (unified view)")
 	applyCmd.Flags().StringVarP(&applyNamespaceFlag, "namespace", "n", "", "Active namespace for this invocation (overrides NIM_NAMESPACE env var)")
 	applyCmd.Flags().BoolVarP(&applyInteractiveFlag, "interactive", "i", false, "Pick targets interactively (fzf when on PATH, else a built-in list); also -t '?'")
+	applyCmd.Flags().BoolVar(&applyNoHandlersFlag, "no-handlers", false, "Do not run onChange handlers after applying")
 	registerTargetCompletion(applyCmd)
 }

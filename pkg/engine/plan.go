@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/wasilak/nim/pkg/graph"
+	"github.com/wasilak/nim/pkg/handlers"
 	"github.com/wasilak/nim/pkg/planctx"
 	"github.com/wasilak/nim/pkg/provider"
 	"github.com/wasilak/nim/pkg/resource"
@@ -35,6 +36,14 @@ type PlanResult struct {
 	// DAG is the validated dependency graph built during planning.
 	// Used by Apply to check per-node dependencies for skip propagation.
 	DAG *graph.DAG
+
+	// Namespace is the active namespace the plan was computed for.
+	Namespace string
+
+	// Handlers is the handler configuration; PendingHandlers are the
+	// handlers this plan would trigger if every change succeeds.
+	Handlers        *handlers.Set
+	PendingHandlers []handlers.Trigger
 }
 
 // Plan loads state, parses resources, and generates plans from all providers.
@@ -71,7 +80,13 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 			"included", len(filtered),
 			"excluded", len(resources)-len(filtered))
 	}
-	resources = filtered
+
+	handlerSet, err := handlers.Build(resources, filtered)
+	if err != nil {
+		return nil, fmt.Errorf("handlers: %w", err)
+	}
+	// Handlers have no provider and no state; keep them out of the graph.
+	resources = withoutHandlers(filtered)
 
 	// Convert resources to groups
 	resourceGroups := e.resourcesToGroups(resources)
@@ -195,6 +210,8 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 		ProviderPlans:   providerPlans,
 		DependencyOrder: dependencyOrder,
 		DAG:             dag,
+		Namespace:       activeNS,
+		Handlers:        handlerSet,
 	}
 
 	if len(unmatched) > 0 {
@@ -252,8 +269,46 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 
 	result.HasChanges = result.TotalAdditions > 0 || result.TotalModifications > 0 ||
 		result.TotalRemovals > 0 || result.TotalCleanup > 0 || result.TotalDrifted > 0
+	result.PendingHandlers = handlerSet.Triggers(plannedChanges(providerPlans))
 
 	return result, nil
+}
+
+// withoutHandlers drops Handler resources.
+func withoutHandlers(resources []resource.Resource) []resource.Resource {
+	out := make([]resource.Resource, 0, len(resources))
+	for _, r := range resources {
+		if r.GetKind() != resource.KindHandler {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// plannedChanges lists every item a plan would add, modify, remove or fix.
+func plannedChanges(plans map[string]provider.GroupPlan) []handlers.Change {
+	var out []handlers.Change
+	for _, p := range plans {
+		for _, a := range p.Additions {
+			for _, it := range a.Items {
+				out = append(out, handlers.Change{Kind: a.Kind, Group: a.Group, Item: it.Name})
+			}
+		}
+		for _, m := range p.Modifications {
+			for _, c := range m.Changes {
+				out = append(out, handlers.Change{Kind: m.Kind, Group: m.Group, Item: c.ItemName})
+			}
+		}
+		for _, r := range p.Removals {
+			for _, it := range r.Items {
+				out = append(out, handlers.Change{Kind: r.Kind, Group: r.Group, Item: it.Name})
+			}
+		}
+		for _, d := range p.Drifted {
+			out = append(out, handlers.Change{Kind: d.Kind, Group: d.Group, Item: d.Item})
+		}
+	}
+	return out
 }
 
 // LoadActiveResources parses all manifests and returns the resources that
@@ -270,6 +325,21 @@ func (e *Engine) LoadActiveResources(activeNS string) ([]resource.Resource, erro
 		}
 	}
 	return out, nil
+}
+
+// LoadHandlers returns the handler set for the active namespace.
+func (e *Engine) LoadHandlers(activeNS string) (*handlers.Set, error) {
+	all, err := e.loadResources()
+	if err != nil {
+		return nil, err
+	}
+	var active []resource.Resource
+	for _, res := range all {
+		if resource.MatchesNamespaceFilter(res, activeNS) {
+			active = append(active, res)
+		}
+	}
+	return handlers.Build(all, active)
 }
 
 // loadResources parses all resource files from the dotfiles directory.

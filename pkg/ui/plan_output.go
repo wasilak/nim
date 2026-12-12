@@ -1,6 +1,9 @@
 package ui
 
-import "github.com/wasilak/nim/pkg/provider"
+import (
+	"github.com/wasilak/nim/pkg/handlers"
+	"github.com/wasilak/nim/pkg/provider"
+)
 
 // PlanOutput is the top-level structure marshalled for --output json.
 type PlanOutput struct {
@@ -8,6 +11,8 @@ type PlanOutput struct {
 	HasChanges bool                    `json:"has_changes"`
 	Providers  map[string]ProviderPlan `json:"providers"`
 	Warnings   []AggregatedWarning     `json:"warnings,omitempty"`
+	// Handlers are the onChange handlers this plan would run.
+	Handlers []handlers.Trigger `json:"handlers,omitempty"`
 }
 
 // SummaryStats holds the aggregate change counts across all providers.

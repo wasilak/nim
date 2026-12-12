@@ -12,6 +12,9 @@ const (
 	KindAISkillPackages    = "AISkillPackages"
 	KindAppStoreApps       = "AppStoreApps"
 	KindManagedFilePartial = "ManagedFilePartial"
+	// KindHandler is a command that runs once after an apply when a resource
+	// that notifies it changed. It has no provider and no state.
+	KindHandler = "Handler"
 )
 
 // IsBrewKind reports whether the provided kind corresponds to the

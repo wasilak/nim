@@ -17,7 +17,18 @@ nim plan --target /pattern/ # Target with regex (e.g., /Brew.*/)
 nim apply                   # Dry-run apply (default)
 nim apply --confirm         # Actually apply changes
 nim apply --diff            # Show diffs during apply
+nim apply --no-handlers     # Apply without running onChange handlers
 ```
+
+## Handlers
+
+```bash
+nim handlers list             # Handlers, their command and who notifies them
+nim handlers list -o json
+nim handlers run reload-skhd  # Run one handler now
+```
+
+See [resources/handler.md](resources/handler.md).
 
 ## Targets
 

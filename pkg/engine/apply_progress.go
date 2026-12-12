@@ -22,4 +22,7 @@ type ApplyOptions struct {
 	// from the apply engine. If provided, messages will be delivered as a
 	// (level, message) pair where level is a MessageLevel constant.
 	OnMessage func(level MessageLevel, msg string)
+
+	// NoHandlers skips onChange handlers after the apply.
+	NoHandlers bool
 }

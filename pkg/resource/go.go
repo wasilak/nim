@@ -22,6 +22,9 @@ type GoPackage struct {
 
 	// DependsOn lists resource names this package depends on.
 	DependsOn []string `yaml:"dependsOn,omitempty"`
+
+	// Notify lists Handler names to run when this package changes.
+	Notify []string `yaml:"notify,omitempty"`
 }
 
 // Validate implements Resource.Validate.
@@ -40,6 +43,7 @@ func (r GoPackages) ToGroup() ResourceGroup[any] {
 		items = append(items, ResourceItem{
 			Name:    p.Module,
 			Version: p.Version,
+			Notify:  p.Notify,
 		})
 	}
 

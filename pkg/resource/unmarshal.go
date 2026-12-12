@@ -49,6 +49,8 @@ func UnmarshalYAML(data []byte) (Resource, error) {
 		resource = &AppStoreApps{}
 	case KindManagedFilePartial:
 		resource = &ManagedFilePartial{}
+	case KindHandler:
+		resource = &Handler{}
 	default:
 		return nil, fmt.Errorf("unknown resource kind: %s", typeInfo.Kind)
 	}

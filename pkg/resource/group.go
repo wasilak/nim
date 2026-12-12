@@ -20,6 +20,7 @@ type ResourceItem struct {
 	FileExtra *FileItemExtra    // non-nil only for ManagedFile items
 	Metadata  map[string]string // provider-specific item metadata
 	Notes     string            // post-apply notes to display (only for changed resources)
+	Notify    []string          // item-level handler names (see Metadata.Notify)
 }
 
 // ItemState represents the state of an individual item

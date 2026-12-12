@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/wasilak/nim/pkg/graph"
+	"github.com/wasilak/nim/pkg/handlers"
 	"github.com/wasilak/nim/pkg/provider"
 	"github.com/wasilak/nim/pkg/providers"
 	"github.com/wasilak/nim/pkg/resource"
@@ -92,6 +93,9 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 	// changedItemsWithNotes tracks items that were changed (added or modified) and have notes.
 	// Keyed by "kind/group/itemName" with the notes value.
 	changedItemsWithNotes := make(map[string]string)
+
+	// changed lists items that applied without error, for handler triggers.
+	var changed []handlers.Change
 
 	// parseNodeID splits a NodeID of the form "Kind/Group" into its two parts.
 	parseNodeID := func(id graph.NodeID) (kind, group string) {
@@ -211,6 +215,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 				ok = false
 			} else {
 				succeededItems[fmt.Sprintf("%s/%s/%s", r.Kind, r.Group, r.Item)] = true
+				changed = append(changed, handlers.Change{Kind: r.Kind, Group: r.Group, Item: r.Item})
 
 				// Check if this item was changed (addition or modification) and has notes
 				itemKey := fmt.Sprintf("%s/%s/%s", r.Kind, r.Group, r.Item)
@@ -392,6 +397,12 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 		return fmt.Errorf("failed to save state: %w", err)
 	}
 
+	// STEP 4: run handlers notified by items that changed successfully.
+	handlerFailures := 0
+	if !opts.NoHandlers {
+		handlerFailures = e.runHandlers(ctx, result, changed, opts)
+	}
+
 	// Collect all skipped groups across provider plans.
 	var skippedGroups []provider.GroupSkip
 	for _, plan := range result.ProviderPlans {
@@ -458,7 +469,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 			fmt.Println()
 		}
 		// Return simple error indicator - details already shown
-		return fmt.Errorf("apply completed with %d error(s)", len(failures))
+		return fmt.Errorf("apply completed with %d error(s)", len(failures)+handlerFailures)
 	}
 
 	// Print notes from changed items (Homebrew-style caveats)
@@ -480,6 +491,10 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 		fmt.Println(style.Info.Render("└─────────────────────────────────────────"))
 	}
 
+	if handlerFailures > 0 {
+		return fmt.Errorf("changes applied, but %d handler(s) failed", handlerFailures)
+	}
+
 	// Success path: notify via OnMessage when available for spinner UI.
 	if opts.OnMessage != nil {
 		// Use OnMessage to surface success to the spinner UI. The spinner
@@ -492,6 +507,40 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 	// If no OnMessage was provided, print a concise success line once.
 	fmt.Println(style.Iconf(style.StyledIconSuccess, style.Success, "Changes applied successfully."))
 	return nil
+}
+
+// runHandlers runs the handlers triggered by changed items, prints their
+// results and returns the number of failures.
+func (e *Engine) runHandlers(ctx context.Context, result *PlanResult, changed []handlers.Change, opts ApplyOptions) int {
+	triggers := result.Handlers.Triggers(changed)
+	if len(triggers) == 0 {
+		return 0
+	}
+	results := result.Handlers.Run(ctx, triggers, handlers.RunOptions{
+		Namespace: result.Namespace,
+		OnStart: func(name string) {
+			if opts.OnMessage != nil {
+				opts.OnMessage(MessageLevelInfo, "Running handler "+name)
+			}
+		},
+	})
+	fmt.Println()
+	fmt.Println(style.Bold.Render("Handlers:"))
+	failed := 0
+	for _, r := range results {
+		if r.Err == nil {
+			fmt.Printf("  %s %s %s\n", style.Success.Render("↻"), r.Name, style.DimStyle.Render(fmt.Sprintf("(%s)", r.Duration.Round(time.Millisecond))))
+			continue
+		}
+		failed++
+		fmt.Printf("  %s %s: %s\n", style.Error.Render("✖"), r.Name, style.Error.Render(r.Err.Error()))
+		if strings.TrimSpace(r.Exec.Stderr) != "" {
+			for _, line := range handlers.LastLines(r.Exec.Stderr, 20) {
+				fmt.Printf("      %s\n", style.DimStyle.Render(line))
+			}
+		}
+	}
+	return failed
 }
 
 // fileChecksum returns the state checksum of a managed file's destination,

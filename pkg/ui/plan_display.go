@@ -27,6 +27,10 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 			},
 			HasChanges: result.HasChanges,
 			Providers:  make(map[string]ProviderPlan),
+			Handlers:   result.PendingHandlers,
+		}
+		for _, w := range handlerWarnings(result) {
+			out.Warnings = append(out.Warnings, AggregatedWarning{GroupID: "Handler", Severity: "warning", Message: w})
 		}
 		for name, plan := range result.ProviderPlans {
 			prov := ProviderPlan{
@@ -90,6 +94,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 				}
 			}
 		}
+		printPendingHandlers(result)
 		return nil
 	default:
 		// helper type for rendering warnings
@@ -105,6 +110,9 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 		// when there are no actionable changes. Warnings are advisory and useful
 		// independently of the plan counts.
 		allWarnings := []providerWarning{}
+		for _, w := range handlerWarnings(result) {
+			allWarnings = append(allWarnings, providerWarning{GroupID: "Handler", Severity: "warning", Message: w})
+		}
 		for _, plan := range result.ProviderPlans {
 			for _, w := range plan.Warnings {
 				allWarnings = append(allWarnings, providerWarning{
@@ -246,6 +254,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 			fmt.Fprintf(os.Stderr, "resource table error: %v\n", err)
 		}
 		fmt.Println()
+		printPendingHandlers(result)
 
 		// --- Unified (inline) diffs ---
 		if showDiff {
@@ -391,4 +400,24 @@ func ensureTrailingNewline(s string) string {
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	s = strings.TrimRight(s, "\n")
 	return s + "\n"
+}
+
+// handlerWarnings returns the handler configuration warnings of a plan.
+func handlerWarnings(result *engine.PlanResult) []string {
+	if result.Handlers == nil {
+		return nil
+	}
+	return result.Handlers.Warnings
+}
+
+// printPendingHandlers lists the handlers the plan would run and their triggers.
+func printPendingHandlers(result *engine.PlanResult) {
+	if len(result.PendingHandlers) == 0 {
+		return
+	}
+	fmt.Println(style.Header.Render("Handlers to run after apply"))
+	for _, t := range result.PendingHandlers {
+		fmt.Printf("  %s %s  %s\n", style.Info.Render("↻"), style.Bold.Render(t.Name), style.DimStyle.Render("("+strings.Join(t.IDs, ", ")+")"))
+	}
+	fmt.Println()
 }

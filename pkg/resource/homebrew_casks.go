@@ -40,6 +40,7 @@ func (r HomeBrewCasks) ToGroup() ResourceGroup[any] {
 		items = append(items, ResourceItem{
 			Name:    c.Name,
 			Version: c.Version,
+			Notify:  c.Notify,
 		})
 	}
 

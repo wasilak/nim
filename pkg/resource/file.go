@@ -114,6 +114,9 @@ type GeneratorSpec struct {
 
 	// IgnoreMarkers overrides the ignore marker strings for generated files.
 	IgnoreMarkers *IgnoreMarkersSpec `yaml:"ignoreMarkers,omitempty"`
+
+	// Notify lists Handler names to run when a generated file changes.
+	Notify []string `yaml:"notify,omitempty"`
 }
 
 // FileSpec represents a single file in the list-based ManagedFile structure.
@@ -142,6 +145,9 @@ type FileSpec struct {
 
 	// IgnoreMarkers overrides the ignore marker strings for this file.
 	IgnoreMarkers *IgnoreMarkersSpec `yaml:"ignoreMarkers,omitempty"`
+
+	// Notify lists Handler names to run when this file changes.
+	Notify []string `yaml:"notify,omitempty"`
 
 	// TemplateSource is set by the loader to the template path when sourceFile
 	// was rendered (template: true). Never read from YAML.
@@ -263,8 +269,9 @@ func (r ManagedFile) ToGroup() ResourceGroup[any] {
 		}
 
 		items = append(items, ResourceItem{
-			Name:  itemName,
-			Notes: r.Spec.Notes, // Copy notes from spec to each item
+			Name:   itemName,
+			Notify: f.Notify,
+			Notes:  r.Spec.Notes, // Copy notes from spec to each item
 			FileExtra: &FileItemExtra{
 				Source:         source,
 				Inline:         inline,

@@ -31,6 +31,7 @@ func (r CargoPackages) ToGroup() ResourceGroup[any] {
 		items = append(items, ResourceItem{
 			Name:    p.Name,
 			Version: p.Version,
+			Notify:  p.Notify,
 		})
 	}
 
