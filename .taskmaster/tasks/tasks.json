@@ -7926,311 +7926,333 @@
   "v2-features": {
     "tasks": [
       {
-        "id": 1,
+        "id": "1",
         "title": "Implement F-3 command executor",
         "description": "Create a package for executing shell commands with context, environment injection, and timeout support.",
         "details": "Package pkg/execx: run a shell snippet or argv with ctx, env injection, working dir, timeout, captured stdout/stderr (bounded buffer, e.g. 64 KiB tail), exit code. Shell: /bin/sh -c for strings; argv form for lists.",
         "testStrategy": "Unit tests for command execution, timeout handling, environment injection, and output capture using table-driven tests with fake runners.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T22:35:54.803Z"
       },
       {
-        "id": 2,
+        "id": "2",
         "title": "Implement F-2 resource origin tracking",
         "description": "Add Origin field to BaseResource and track manifest file locations for all resources.",
         "details": "Add `Origin` (not serialized to YAML: yaml:\"-\") to `BaseResource`: {File string, Line int, DocIndex int, GeneratorKey string, GeneratorIndex int}. Loader fills File and DocIndex (multi-document YAML). Because manifests are rendered as templates before parsing, Line is computed by locating metadata.name: <name> in the raw file (first match after the N-th ---); if not found, Line = 0.",
         "testStrategy": "Integration tests covering loader origin tracking for different resource types, generator children, and template rendering scenarios.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T22:37:52.610Z"
       },
       {
-        "id": 3,
+        "id": "3",
         "title": "Implement F-1 target index package with cache",
         "description": "Create fast cached list of every resource ID nim knows about for shell completion and status awareness.",
         "details": "Package pkg/targetindex. Entry: {ID, Kind, Group, Item, Namespace, Origin{File, Line}, Status} where Status ∈ in-sync | drifted | pending | orphan | unknown. Sources: 1. State file (always; fast; gives orphans and last known status). 2. Loaded manifests (rendered resource set for the active namespace/profile). Cache file: ~/.cache/nim/targets.json (respect XDG_CACHE_HOME). Key = hash of (dotfiles root path, sorted list of manifest file paths + mtimes + sizes, values.yaml mtime, active namespace/profile, nim version). On miss, rebuild and write atomically (temp + rename, same as LocalBackend.Save).",
         "testStrategy": "Unit tests for cache key generation, atomic write operations, cache invalidation on manifest changes, and performance testing with 1000+ IDs.",
         "priority": "medium",
         "dependencies": [
-          2
+          "2"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T22:39:44.797Z"
       },
       {
-        "id": 4,
+        "id": "4",
         "title": "Implement E1 shell completion functions",
         "description": "Add Cobra completion functions for all ID-taking commands with progressive suggestions and status descriptions.",
         "details": "Implemented with Cobra RegisterFlagCompletionFunc / ValidArgsFunction, data from F-1. Progressive: with empty input, suggest kinds; after Kind/, suggest groups; after Kind/Group[, suggest items. Use cobra.ShellCompDirectiveNoSpace while the ID is incomplete. Descriptions (zsh, fish, PowerShell show them): status + short info. Items with characters special to the shell (~, [, spaces) are returned quoted/escaped correctly for zsh, bash and fish.",
         "testStrategy": "Golden tests for generated completion values, integration tests with actual Cobra completion calls, and performance benchmarks on warm cache.",
         "priority": "medium",
         "dependencies": [
-          3
+          "3"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T22:41:53.281Z"
       },
       {
-        "id": 5,
+        "id": "5",
         "title": "Implement E1 interactive picker abstraction",
         "description": "Create picker interface with fzf and builtin bubbletea implementations for interactive target selection.",
         "details": "Picker abstraction (Picker interface) + fzf implementation. If fzf is on PATH (and NIM_PICKER is not builtin): run fzf --multi --ansi --with-nth=... --preview 'nim plan -t {1} --diff --output plain --no-spinner' --preview-window=right:60%. Otherwise: a bubbletea/bubbles list with fuzzy filter, multi-select (space), status colors from pkg/style, and a diff preview pane. Config: ui.picker: auto | fzf | builtin in ~/.nim/config.yaml; env NIM_PICKER overrides.",
         "testStrategy": "Unit tests for selection mapping, integration tests with scripted bubbletea model, and end-to-end tests verifying picker behavior in both modes.",
         "priority": "medium",
         "dependencies": [
-          3
+          "3"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T22:44:45.537Z"
       },
       {
-        "id": 6,
+        "id": "6",
         "title": "Implement F-4 unified file checksum helper",
         "description": "Create a single helper function for computing file checksums that handles ignore markers.",
         "details": "One helper providers.FileChecksum(path string, markers textregion.Markers) (string, error) replacing the four inline sha256 copies (pkg/engine/apply.go ×2, cmd/state.go, pkg/providers/file.go). Required by E2.",
         "testStrategy": "Unit tests covering checksum calculation with and without markers, edge cases like empty files, binary files, and CRLF handling.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T22:48:15.358Z"
       },
       {
-        "id": 7,
+        "id": "7",
         "title": "Implement E2 text region package",
         "description": "Create a pure package for parsing, merging, and masking text regions with ignore markers.",
         "details": "New pure package pkg/textregion: Markers{Start, End, Line}, Parse, Merge, Mask; no I/O. Implementation should handle balanced/unbalanced markers, nested markers, labels, CRLF preservation, empty regions, EOF without newline, ignore-line cases.",
         "testStrategy": "Comprehensive table tests covering all edge cases from the design document including nested markers, unbalanced regions, labels, CRLF handling, and empty regions.",
         "priority": "medium",
         "dependencies": [
-          6
+          "6"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T22:48:16.870Z"
       },
       {
-        "id": 8,
+        "id": "8",
         "title": "Implement E2 ignore markers in FileProvider",
         "description": "Integrate ignore markers functionality into the FileProvider for plan/diff/apply operations.",
         "details": "FileProvider: desiredContent(fe) helper used by compareGroupItems, the showDiff block and applyGroupAddition. Add IgnoreMarkersSpec on ManagedFileSpec, FileSpec, GeneratorSpec; resolved value copied into FileItemExtra in ToGroup. Use F-4 unified checksum. Handle merge semantics with source content with region bodies and ignore-lines taken from dest.",
         "testStrategy": "Integration tests covering all merge scenarios (region edits, line edits, no edits), diff behavior, plan output annotations, and edge case validation.",
         "priority": "medium",
         "dependencies": [
-          7
+          "7"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T22:51:06.704Z"
       },
       {
-        "id": 9,
+        "id": "9",
         "title": "Implement E3 handlers framework",
         "description": "Create handler definitions, notification system, and execution engine for onChange events.",
         "details": "New pkg/handlers: registry, trigger collection from ApplyItemResult (Op add/modify/remove, Err == nil), ordering via pkg/graph. Uses F-3 executor. Handler is a resource kind for loading/validation but has no provider and no state entries. Generators propagate notify to generated children.",
         "testStrategy": "Unit tests for handler registration, trigger collection, ordering by dependsOn, execution with fake executor, and validation of cycles and unknown names.",
         "priority": "medium",
         "dependencies": [
-          1,
-          2
+          "1",
+          "2"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T22:58:33.674Z"
       },
       {
-        "id": 10,
+        "id": "10",
         "title": "Implement E7 facts collection package",
         "description": "Create a package for collecting machine facts with privacy controls and timeouts.",
         "details": "pkg/facts: collectors with timeouts, privacy opt-ins, fakeable runners, tests. Facts include hostname, user, os.name, arch, hardware.model, mdm.enrolled, network.ssid (opt-in), brew.prefix, custom.*. Each fact source has a timeout (default 2 s) and fails soft.",
         "testStrategy": "Unit tests for each fact collector with timeouts, privacy opt-ins, fake runners, and integration tests for the complete facts collection pipeline.",
         "priority": "medium",
         "dependencies": [
-          1
+          "1"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:00:59.762Z"
       },
       {
-        "id": 11,
+        "id": "11",
         "title": "Implement E7 profiles schema and resolution engine",
         "description": "Create profile matching engine with YAML schema, matcher syntax, and resolution logic.",
         "details": "Profiles schema, matcher engine, resolution, tests. Matchers: exact value, /regex/, list (any of), exists: true, not:. all/any nest. First matching profile wins. Multiple active profiles: profiles can set also: [base] (composition).",
         "testStrategy": "Table tests for all matcher types, nesting, also composition, default handling, and no-match error scenarios.",
         "priority": "medium",
         "dependencies": [
-          10
+          "10"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:07:06.793Z"
       },
       {
-        "id": 12,
+        "id": "12",
         "title": "Implement E4 discover framework with existing providers",
         "description": "Create the discover command framework and implement discovery for existing providers.",
         "details": "Discoverer interface + engine aggregation + diff against managed set. Implement per existing provider (brew/casks/taps, npm, cargo, go, mas, aiskill). File discovery with heuristics. YAML generation + --write. CLI, config ignore list, docs.",
         "testStrategy": "Table tests for each provider with fake command outputs, round-trip tests for YAML output, and secret heuristic tests.",
         "priority": "medium",
         "dependencies": [
-          2,
+          "2",
           "10"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:23:13.673Z"
       },
       {
-        "id": 13,
+        "id": "13",
         "title": "Implement E6 nim why command",
         "description": "Create the 'nim why' command for resource explanation and lineage tracking.",
         "details": "Resolver (path/name/ID), Graph neighbors + handlers lookup, Git lookups via cmdutil.RunSimpleFn, rendering plain/JSON. Output includes manifest file:line for loader-produced resources, dependencies, handlers, state info, git commit history.",
         "testStrategy": "Table tests for resolution (path, symlink, name across kinds, ID, ambiguous), integration tests with git repository, and end-to-end tests verifying all output fields.",
         "priority": "medium",
         "dependencies": [
-          2,
-          3,
-          9
+          "2",
+          "3",
+          "9"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:24:58.324Z"
       },
       {
-        "id": 14,
+        "id": "14",
         "title": "Implement E5 capture command (plain + inline)",
         "description": "Create the 'nim capture' command with support for non-templated and inline source capture.",
         "details": "Path → item resolution via F-1; F-2 TemplateSource in FileItemExtra. Plain source capture + diff/confirm UX. Inline YAML scalar rewrite (yaml.v3 Node offsets).",
         "testStrategy": "Integration tests covering path resolution, diff confirmation UX, YAML scalar rewriting with golden tests, and round-trip validation.",
         "priority": "medium",
         "dependencies": [
-          2,
-          3,
-          8
+          "2",
+          "3",
+          "8"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:27:31.035Z"
       },
       {
-        "id": 15,
+        "id": "15",
         "title": "Implement E5 capture template source mapping",
         "description": "Add template source mapping for capturing changes to templated files.",
         "details": "Instrumented template renderer with output→source ranges (pkg/tmplmap) + exhaustive tests. Hunk classification + template patcher + values-key hints. Generator support. Git add/commit options, docs.",
         "testStrategy": "Comprehensive tests covering template rendering with source mapping, hunk classification, auto-patching for literal changes, manual change reporting for action outputs, and generator support verification.",
         "priority": "medium",
         "dependencies": [
-          14
+          "14"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:30:54.957Z"
       },
       {
-        "id": 16,
+        "id": "16",
         "title": "Implement E8 lockfile framework",
         "description": "Create the nim.lock file management system with version enforcement and locking capabilities.",
         "details": "pkg/lock: schema, load/save atomic, merge rules, tests. Provider capability Versioner (InstalledVersions(ctx), InstallArgs(item, version)) for enforce kinds; record for brew/mas. Plan integration (drift display), apply integration (enforce versions, update lock). nim lock commands.",
         "testStrategy": "Integration tests with fake runners asserting argv for package installations, table tests for lock file operations, and verification of exit codes for lock verify command.",
         "priority": "medium",
         "dependencies": [
-          12
+          "12"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:34:29.891Z"
       },
       {
-        "id": 17,
+        "id": "17",
         "title": "Implement E9 GitRepositories resource kind",
         "description": "Create the GitRepositories resource kind with clone, update, and removal capabilities.",
         "details": "Schema + validation, provider reconcile, apply, discover, lock support. Add: git clone [--branch b] [--recurse-submodules] url path. Existing path with different origin URL → plan error. Update policy: fetch, ff-only. Removal from manifest → stop managing only (never rm -rf).",
         "testStrategy": "Integration tests with fake runners for git operations, validation tests for schema and constraints, and discovery integration tests.",
         "priority": "medium",
         "dependencies": [
-          9,
-          12,
-          16
+          "9",
+          "12",
+          "16"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:38:07.935Z"
       },
       {
-        "id": 18,
+        "id": "18",
         "title": "Implement E9 UvTools resource kind",
         "description": "Create the UvTools resource kind with pipx fallback for Python CLI tools.",
         "details": "Schema + validation, provider reconcile, apply, discover, lock support. uv: uv tool list --show-versions (parse), uv tool install name[==v] [--with x] [--python p], uv tool uninstall, uv tool upgrade. pipx: pipx list --json, pipx install, pipx inject, pipx uninstall. auto picks uv if on PATH, else pipx.",
         "testStrategy": "Integration tests with fake runners for package installations, validation tests for schema and constraints, discovery integration tests, and lock enforcement verification.",
         "priority": "medium",
         "dependencies": [
-          9,
-          12,
-          16
+          "9",
+          "12",
+          "16"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:39:51.414Z"
       },
       {
-        "id": 19,
+        "id": "19",
         "title": "Implement E9 EditorExtensions resource kind",
         "description": "Create the EditorExtensions resource kind for managing VS Code/Cursor extensions.",
         "details": "Schema + validation, provider reconcile, apply, discover, lock support. <cli> --list-extensions --show-versions, --install-extension id[@version] --force, --uninstall-extension id. Items are per editor (code:golang.go). Lock: enforce. Discover: supported.",
         "testStrategy": "Integration tests with fake runners for extension operations, validation tests for schema and constraints, discovery integration tests, and lock enforcement verification.",
         "priority": "medium",
         "dependencies": [
-          9,
-          12,
-          16
+          "9",
+          "12",
+          "16"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:41:36.113Z"
       },
       {
-        "id": 20,
+        "id": "20",
         "title": "Implement E9 MacOSDefaults resource kind",
         "description": "Create the MacOSDefaults resource kind for managing macOS system preferences.",
         "details": "Schema + validation, provider reconcile, apply, discover, lock support. Read: defaults export <domain> - → parse plist XML with encoding/xml. Write: defaults write <domain> <key> -<type> <value>. Remove from manifest → defaults delete <domain> <key>. Sandboxed apps' container domains documented.",
         "testStrategy": "Integration tests with fake defaults commands, validation tests for schema and constraints, discovery integration tests, and type fidelity verification.",
         "priority": "medium",
         "dependencies": [
-          9,
-          12
+          "9",
+          "12"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:45:01.542Z"
       },
       {
-        "id": 21,
+        "id": "21",
         "title": "Implement E9 LaunchAgents resource kind",
         "description": "Create the LaunchAgents resource kind for managing macOS launch agents.",
         "details": "Schema + validation, provider reconcile, apply, discover, lock support. Writes ~/Library/LaunchAgents/<label>.plist (XML generated with encoding/xml, ~ expanded). Status: launchctl print gui/$UID/<label> → loaded/state/last exit code. Change detection: plist content hash + loaded state.",
         "testStrategy": "Integration tests with fake launchctl commands, validation tests for schema and constraints, discovery integration tests, and implicit handler verification.",
         "priority": "medium",
         "dependencies": [
-          9,
-          12
+          "9",
+          "12"
         ],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:47:16.815Z"
       },
       {
-        "id": 22,
+        "id": "22",
         "title": "Implement cross-cutting UX enhancements",
         "description": "Add universal UX improvements including detailed exit codes, output formatting, and error messaging.",
         "details": "--detailed-exitcode (0 no changes, 1 error, 2 changes) - small, used by lock verify, prompts and launchd drift checks. Every new command supports --output plain|tree|json where it prints data, and respects NO_COLOR and non-TTY (no spinners). Error messages name the manifest file:line when F-2 knows it.",
         "testStrategy": "Integration tests covering exit code behavior, output format handling, error message formatting, and TTY/no-TTY detection.",
         "priority": "low",
         "dependencies": [],
-        "status": "pending",
-        "subtasks": []
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:48:49.097Z"
       },
       {
-        "id": 23,
+        "id": "23",
         "title": "Update documentation for v2 features and core functionality",
         "description": "Update README and all relevant documentation files to reflect the new v2 features and core functionality implemented in the system.",
         "details": "This task involves updating comprehensive documentation across multiple files to ensure they accurately reflect the current state of the system's v2 features. The documentation update must include: 1) README.md with overview of v2 features and setup instructions, 2) docs/cli-reference.md with updated command references and flags including the new --detailed-exitcode flag and output formatting options, 3) docs/configuration.md with configuration schema updates for new resource kinds and system behavior, 4) docs/resources/*.md files with detailed documentation for each implemented resource kind (LaunchAgents, MacOSDefaults, EditorExtensions, UvTools, GitRepositories) including their schemas, usage examples, and provider capabilities, 5) pb-nim skill documentation covering all v2 features. The implementation should follow existing documentation patterns, use consistent terminology, include code examples where appropriate, and ensure all new flags, commands, and resource kinds are properly documented with their expected behavior, parameters, and usage scenarios.",
         "testStrategy": "Verify documentation completeness by checking that all newly implemented features are covered in the updated documentation files, validate CLI reference accuracy against actual command behavior using 'nim --help' output, confirm configuration schema matches implementation with integration tests, ensure resource documentation examples are executable and accurate through end-to-end testing of documented commands, perform cross-reference validation between different documentation files to prevent inconsistencies, and conduct peer review sessions where team members verify that all v2 features are properly documented with sufficient detail for users to understand and implement them correctly.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
-          17,
-          18,
-          19,
-          20,
-          21,
-          22,
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
           "4",
           "5",
           "8",
@@ -8239,13 +8261,18 @@
           "15"
         ],
         "priority": "low",
-        "subtasks": []
+        "subtasks": [],
+        "updatedAt": "2026-12-12T23:49:59.509Z"
       }
     ],
     "metadata": {
-      "created": "2026-12-12T22:26:29.951Z",
-      "updated": "2026-12-12T22:32:40.509Z",
-      "description": "Tasks for v2-features context"
+      "version": "1.0.0",
+      "lastModified": "2026-12-12T23:49:59.509Z",
+      "taskCount": 23,
+      "completedCount": 23,
+      "tags": [
+        "v2-features"
+      ]
     }
   }
 }
