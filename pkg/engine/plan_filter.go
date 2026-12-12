@@ -81,7 +81,7 @@ func filterPlanByTargets(plan provider.GroupPlan, targets []TargetMatch) provide
 			}
 		}
 		if len(items) > 0 {
-			out.Additions = append(out.Additions, provider.GroupAddition{Kind: a.Kind, Group: a.Group, Items: items})
+			out.Additions = append(out.Additions, provider.GroupAddition{Kind: a.Kind, Group: a.Group, Items: items, Contents: a.Contents, RawSpec: a.RawSpec})
 		}
 	}
 
@@ -94,7 +94,7 @@ func filterPlanByTargets(plan provider.GroupPlan, targets []TargetMatch) provide
 			}
 		}
 		if len(changes) > 0 {
-			out.Modifications = append(out.Modifications, provider.GroupModification{Kind: m.Kind, Group: m.Group, Changes: changes})
+			out.Modifications = append(out.Modifications, provider.GroupModification{Kind: m.Kind, Group: m.Group, Changes: changes, RawSpec: m.RawSpec})
 		}
 	}
 
@@ -107,7 +107,7 @@ func filterPlanByTargets(plan provider.GroupPlan, targets []TargetMatch) provide
 			}
 		}
 		if len(items) > 0 {
-			out.Removals = append(out.Removals, provider.GroupRemoval{Kind: r.Kind, Group: r.Group, Items: items})
+			out.Removals = append(out.Removals, provider.GroupRemoval{Kind: r.Kind, Group: r.Group, Items: items, Contents: r.Contents})
 		}
 	}
 

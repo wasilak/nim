@@ -133,6 +133,38 @@ rm ~/dotfiles-test/resources/shell/config.yaml
 # Expected: Shows "-1 to destroy"
 ```
 
+#### Test 8: Ignore Markers Keep Local Edits
+
+```bash
+cat > ~/dotfiles-test/resources/files/marked.sh <<'X'
+export EDITOR=nvim
+# nim:ignore-start
+# nim:ignore-end
+TOKEN=placeholder # nim:ignore-line
+X
+cat > ~/dotfiles-test/resources/marked.yaml <<'X'
+apiVersion: github.com/wasilak/nim/v1
+kind: ManagedFile
+metadata:
+  name: marked
+spec:
+  sourceFile: files/marked.sh
+  destination: ~/.marked-test
+X
+nim apply --confirm
+# Edit only inside the region and the ignore-line
+sed -i '' 's|# nim:ignore-start|&\nexport LOCAL=1|; s|TOKEN=placeholder|TOKEN=secret|' ~/.marked-test
+nim plan
+# Expected: no changes
+# Edit outside the region
+sed -i '' 's|nvim|vim|' ~/.marked-test
+nim plan --diff
+# Expected: 1 to change "(1 ignored region, 1 ignored line)"; the diff shows only the EDITOR line
+nim apply --confirm
+grep -c 'LOCAL=1\|TOKEN=secret' ~/.marked-test
+# Expected: 2 (local edits kept)
+```
+
 ### Directory Provider Tests
 
 Note: The `ManagedDirectory` resource kind has been removed. Use `ManagedFile` generators or explicit `files:` lists to manage directory contents in tests. Update any fixtures or test data that used `ManagedDirectory` accordingly.

@@ -9,6 +9,9 @@ import (
 const (
 	MetaExecutable = "executable" // value "true" when the package runs via npx
 	MetaArgs       = "args"       // JSON-encoded []string of extra runner args
+	// MetaPlanNote is a short note the plan shows next to the item, for
+	// example the ignored-marker summary of a ManagedFile.
+	MetaPlanNote = "plan_note"
 )
 
 // NpmPackages defines global npm packages to install.

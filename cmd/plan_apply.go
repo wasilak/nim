@@ -106,6 +106,11 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 			allEmpty = false
 			break
 		}
+		for _, w := range groupPlan.Warnings {
+			if w.Severity == "error" {
+				allEmpty = false // never hide an item error behind "no changes"
+			}
+		}
 	}
 	if allEmpty {
 		// Show the friendly no-changes card for both plan and apply flows.
@@ -114,7 +119,7 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 		ui.RenderNoChanges()
 		return nil
 	}
-	if !result.HasChanges {
+	if !result.HasChanges && allEmpty {
 		ui.RenderNoChanges()
 		return nil
 	}
@@ -124,7 +129,7 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 		return fmt.Errorf("plan output failed: %w", err)
 	}
 
-	if !opts.IsApply {
+	if !opts.IsApply || !result.HasChanges {
 		return nil
 	}
 

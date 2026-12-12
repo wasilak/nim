@@ -6,6 +6,7 @@ import (
 	"github.com/wasilak/nim/pkg/diff"
 	"github.com/wasilak/nim/pkg/engine"
 	"github.com/wasilak/nim/pkg/output"
+	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/style"
 	"os"
 	"strings"
@@ -162,7 +163,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 						Kind:        add.Kind,
 						Region:      add.Group,
 						Details:     item.Version,
-						Explanation: "",
+						Explanation: item.Metadata[resource.MetaPlanNote],
 					})
 				}
 			}

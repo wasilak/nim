@@ -3,6 +3,7 @@ package engine
 import (
 	"testing"
 
+	"github.com/wasilak/nim/pkg/provider"
 	"github.com/wasilak/nim/pkg/resource"
 )
 
@@ -92,5 +93,24 @@ func TestParseTargets_Regex(t *testing.T) {
 	}
 	if parsed[1].Matches(resource.KindHomeBrewPackages, "core-tools", "") {
 		t.Fatal("regex /ManagedFile/ should not match HomeBrewPackages")
+	}
+}
+
+func TestFilterPlanByTargetsKeepsContents(t *testing.T) {
+	plan := provider.GroupPlan{
+		Additions: []provider.GroupAddition{{Kind: "ManagedFile", Group: "g", Items: []resource.ResourceItem{{Name: "a"}, {Name: "b"}},
+			Contents: map[string]string{"a": "A"}, RawSpec: "spec"}},
+		Removals: []provider.GroupRemoval{{Kind: "ManagedFile", Group: "g", Items: []resource.ResourceItem{{Name: "c"}}, Contents: map[string]string{"c": "C"}}},
+	}
+	targets, err := ParseTargets([]string{"ManagedFile/g[a]", "ManagedFile/g[c]"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := filterPlanByTargets(plan, targets)
+	if len(out.Additions) != 1 || out.Additions[0].Contents["a"] != "A" || out.Additions[0].RawSpec != "spec" {
+		t.Fatalf("additions = %+v", out.Additions)
+	}
+	if len(out.Removals) != 1 || out.Removals[0].Contents["c"] != "C" {
+		t.Fatalf("removals = %+v", out.Removals)
 	}
 }

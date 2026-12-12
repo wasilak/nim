@@ -34,6 +34,7 @@ func NewEngine() (*Engine, error) {
 
 	// FileProvider
 	fileProvider := providers.NewFileProvider(cfg.DotfilesRoot)
+	fileProvider.SetIgnoreMarkers(cfg.Files.IgnoreMarkers.Markers())
 	providerMap[providerFile] = fileProvider
 	provider.Register(providerFile, fileProvider, resource.KindManagedFile)
 

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -14,18 +15,106 @@ import (
 	"github.com/wasilak/nim/pkg/planctx"
 	"github.com/wasilak/nim/pkg/provider"
 	"github.com/wasilak/nim/pkg/resource"
+	"github.com/wasilak/nim/pkg/textregion"
 )
 
 // FileProvider implements the Provider interface for ManagedFile
 type FileProvider struct {
 	dotfilesRoot string
+	// markers are the global ignore markers; items may override them.
+	markers textregion.Markers
 }
 
-// NewFileProvider creates a new FileProvider.
+// NewFileProvider creates a new FileProvider with the default ignore markers.
 func NewFileProvider(dotfilesRoot string) *FileProvider {
 	return &FileProvider{
 		dotfilesRoot: dotfilesRoot,
+		markers:      textregion.DefaultMarkers(),
 	}
+}
+
+// SetIgnoreMarkers sets the global ignore markers (from config files.ignoreMarkers).
+func (p *FileProvider) SetIgnoreMarkers(m textregion.Markers) {
+	p.markers = m
+}
+
+// hasSource reports whether the item declares content (inline or file).
+// Items without content are tracked by their on-disk checksum only.
+func hasSource(fe *resource.FileItemExtra) bool {
+	return fe != nil && (fe.Inline != "" || (fe.Source != "" && fe.Source != "(inline)"))
+}
+
+// sourceContent returns the declared content of the item.
+func (p *FileProvider) sourceContent(fe *resource.FileItemExtra) ([]byte, error) {
+	if fe.Source != "" && fe.Source != "(inline)" {
+		data, err := os.ReadFile(p.resolveSource(fe.Source))
+		if err != nil {
+			return nil, fmt.Errorf("reading source %s: %w", fe.Source, err)
+		}
+		return data, nil
+	}
+	return []byte(fe.Inline), nil
+}
+
+// desiredContent returns what apply writes: the source merged with the
+// destination's ignored regions and lines. A missing destination gets the
+// source as-is (seed). Warnings describe destination marker problems.
+func (p *FileProvider) desiredContent(fe *resource.FileItemExtra) ([]byte, []string, error) {
+	src, err := p.sourceContent(fe)
+	if err != nil {
+		return nil, nil, err
+	}
+	dest, err := os.ReadFile(p.resolveDest(fe.Destination))
+	if err != nil {
+		return src, nil, nil
+	}
+	merged, warnings, err := textregion.Merge(src, dest, ResolveMarkers(fe, p.markers))
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", fe.Destination, err)
+	}
+	return merged, warnings, nil
+}
+
+// ignoredSummary describes the item's ignore markers, e.g.
+// "2 ignored regions, 1 ignored line" ("" when there are none).
+func (p *FileProvider) ignoredSummary(fe *resource.FileItemExtra) string {
+	if !hasSource(fe) {
+		return ""
+	}
+	src, err := p.sourceContent(fe)
+	if err != nil {
+		return ""
+	}
+	regions, lines := textregion.Count(src, ResolveMarkers(fe, p.markers))
+	var parts []string
+	if regions > 0 {
+		parts = append(parts, plural(regions, "ignored region"))
+	}
+	if lines > 0 {
+		parts = append(parts, plural(lines, "ignored line"))
+	}
+	return strings.Join(parts, ", ")
+}
+
+func plural(n int, noun string) string {
+	if n == 1 {
+		return fmt.Sprintf("1 %s", noun)
+	}
+	return fmt.Sprintf("%d %ss", n, noun)
+}
+
+// withIgnoredNote returns a copy of item annotated with its ignored-marker
+// summary for plan display.
+func (p *FileProvider) withIgnoredNote(item resource.ResourceItem) resource.ResourceItem {
+	summary := p.ignoredSummary(item.FileExtra)
+	if summary == "" {
+		return item
+	}
+	meta := make(map[string]string, len(item.Metadata)+1)
+	maps.Copy(meta, item.Metadata)
+	meta[resource.MetaPlanNote] = summary
+	item.Metadata = meta
+	return item
 }
 
 // Name returns the provider name.
@@ -78,10 +167,14 @@ func (p *FileProvider) Reconcile(ctx context.Context,
 
 		if !exists {
 			// New group - all items are additions (bring them under management even if dest exists)
+			items := make([]resource.ResourceItem, 0, len(group.Items))
+			for _, it := range group.Items {
+				items = append(items, p.withIgnoredNote(it))
+			}
 			plan.Additions = append(plan.Additions, provider.GroupAddition{
 				Kind:  group.Kind,
 				Group: group.Name,
-				Items: group.Items,
+				Items: items,
 			})
 
 			// For any addition where a destination already exists on disk, emit a
@@ -125,7 +218,8 @@ func (p *FileProvider) Reconcile(ctx context.Context,
 			}
 		} else {
 			// Existing group - compare items
-			additions, removals, modifications, inSync := p.compareGroupItems(group, stateGroup)
+			additions, removals, modifications, inSync, warnings := p.compareGroupItems(group, stateGroup)
+			plan.Warnings = append(plan.Warnings, warnings...)
 
 			if len(additions) > 0 {
 				plan.Additions = append(plan.Additions, provider.GroupAddition{
@@ -218,13 +312,7 @@ func (p *FileProvider) Reconcile(ctx context.Context,
 				if item.FileExtra == nil {
 					continue
 				}
-				extra := item.FileExtra
-				var content []byte
-				if extra.Source != "" && extra.Source != "(inline)" {
-					content, _ = os.ReadFile(p.resolveSource(extra.Source))
-				} else if extra.Inline != "" {
-					content = []byte(extra.Inline)
-				}
+				content, _, _ := p.desiredContent(item.FileExtra)
 				if len(content) > 0 {
 					if plan.Additions[ai].Contents == nil {
 						plan.Additions[ai].Contents = make(map[string]string)
@@ -255,10 +343,10 @@ func (p *FileProvider) Reconcile(ctx context.Context,
 					if fe.Destination != "" {
 						oldContent, _ = os.ReadFile(p.resolveDest(fe.Destination))
 					}
-					if fe.Source != "" && fe.Source != "(inline)" {
-						newContent, _ = os.ReadFile(p.resolveSource(fe.Source))
-					} else if fe.Inline != "" {
-						newContent = []byte(fe.Inline)
+					if hasSource(fe) {
+						// The diff shows destination vs merged content, so ignored
+						// regions and lines never appear in it.
+						newContent, _, _ = p.desiredContent(fe)
 					}
 				}
 				plan.Modifications[mi].Changes[ci].OldContent = string(oldContent)
@@ -301,7 +389,7 @@ func (p *FileProvider) resolveDest(dest string) string {
 func (p *FileProvider) compareGroupItems(
 	group resource.ResourceGroup[any],
 	stateGroup provider.ResourceState,
-) (additions, removals []resource.ResourceItem, modifications []provider.ItemChange, inSync []resource.ItemState) {
+) (additions, removals []resource.ResourceItem, modifications []provider.ItemChange, inSync []resource.ItemState, warnings []provider.PlanWarning) {
 	stateItems := make(map[string]resource.ItemState)
 	for _, item := range stateGroup.Items {
 		stateItems[item.Name] = item
@@ -319,23 +407,35 @@ func (p *FileProvider) compareGroupItems(
 			destExists = !os.IsNotExist(err)
 		}
 
-		// Compute desired content checksum (from inline or source)
-		desiredHash := ""
-		if fe != nil {
-			if fe.Inline != "" {
-				h := sha256.Sum256([]byte(fe.Inline))
-				desiredHash = hex.EncodeToString(h[:])
-			} else if fe.Source != "" && fe.Source != "(inline)" {
-				desiredHash = p.hashFile(p.resolveSource(fe.Source))
-			}
-		}
-
 		if !destExists {
-			additions = append(additions, desiredItem)
+			additions = append(additions, p.withIgnoredNote(desiredItem))
 			continue
 		}
 
-		// Destination exists; compute current hash
+		// Destination exists: compare it with the merged desired content, so
+		// edits inside ignored regions and lines do not count as changes.
+		desiredHash := ""
+		changeNote := "content changed"
+		if hasSource(fe) {
+			desired, mergeWarnings, err := p.desiredContent(fe)
+			groupID := group.Kind + "/" + group.Name
+			if err != nil {
+				warnings = append(warnings, provider.PlanWarning{
+					GroupID: groupID, ItemID: name, Severity: "error",
+					Message: fmt.Sprintf("skipped: %v", err),
+				})
+				continue
+			}
+			for _, w := range mergeWarnings {
+				warnings = append(warnings, provider.PlanWarning{GroupID: groupID, ItemID: name, Severity: "warning", Message: w})
+			}
+			h := sha256.Sum256(desired)
+			desiredHash = hex.EncodeToString(h[:])
+			if summary := p.ignoredSummary(fe); summary != "" {
+				changeNote += " (" + summary + ")"
+			}
+		}
+
 		currentHash := ""
 		if fe != nil {
 			currentHash = p.hashFile(p.resolveDest(fe.Destination))
@@ -383,7 +483,7 @@ func (p *FileProvider) compareGroupItems(
 							Status:    "present",
 							FileExtra: desiredItem.FileExtra,
 						},
-						Diff: "content changed",
+						Diff: changeNote,
 					})
 				} else if onDisk, changed := actualMode(); changed {
 					modifications = append(modifications, provider.ItemChange{
@@ -401,7 +501,9 @@ func (p *FileProvider) compareGroupItems(
 					inSync = append(inSync, stateItem)
 				}
 			} else {
-				// Fallback: compare current vs saved state
+				// Fallback: compare current vs saved state. The state checksum
+				// is masked, so compare the masked checksum of the destination.
+				currentHash, _ = FileChecksum(p.resolveDest(fe.Destination), ResolveMarkers(fe, p.markers))
 				if currentHash != stateItem.Checksum {
 					modifications = append(modifications, provider.ItemChange{
 						ItemName: name,
@@ -432,7 +534,7 @@ func (p *FileProvider) compareGroupItems(
 			}
 		} else {
 			// File exists but not tracked
-			additions = append(additions, desiredItem)
+			additions = append(additions, p.withIgnoredNote(desiredItem))
 		}
 	}
 
@@ -500,14 +602,12 @@ func (p *FileProvider) applyGroupAddition(_ context.Context, addition provider.G
 				err = fmt.Errorf("failed to create parent directory for %s: %w", dest, mkErr)
 			} else {
 				fileMode := parseMode(fe.Mode)
-				if fe.Source != "" && fe.Source != "(inline)" {
-					if cpErr := p.copyFile(p.resolveSource(fe.Source), dest, fileMode); cpErr != nil {
-						err = fmt.Errorf("failed to copy %s to %s: %w", fe.Source, dest, cpErr)
-					}
-				} else {
-					if wErr := os.WriteFile(dest, []byte(fe.Inline), fileMode); wErr != nil {
-						err = fmt.Errorf("failed to create %s: %w", dest, wErr)
-					}
+				// Re-read the destination now: it may have changed since plan.
+				content, _, cErr := p.desiredContent(fe)
+				if cErr != nil {
+					err = fmt.Errorf("failed to prepare %s: %w", dest, cErr)
+				} else if wErr := os.WriteFile(dest, content, fileMode); wErr != nil {
+					err = fmt.Errorf("failed to write %s: %w", dest, wErr)
 				}
 				if err == nil {
 					// WriteFile only sets the mode at creation; chmod ensures the mode is
@@ -577,15 +677,6 @@ func parseMode(mode string) os.FileMode {
 		return 0644
 	}
 	return os.FileMode(v)
-}
-
-// copyFile copies a file from src to dst with the given permissions.
-func (p *FileProvider) copyFile(src, dst string, mode os.FileMode) error {
-	data, err := os.ReadFile(src)
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(dst, data, mode)
 }
 
 // Import is intentionally not implemented for FileProvider. ImportItem support

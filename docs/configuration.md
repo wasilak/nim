@@ -20,6 +20,14 @@ state:
 # Log level
 log_level: info
 
+# ManagedFile ignore markers (defaults shown); see docs/resources/managedfile.md
+files:
+  ignoreMarkers:
+    start: "nim:ignore-start"
+    end: "nim:ignore-end"
+    line: "nim:ignore-line"
+    disabled: false
+
 # UI settings
 ui:
   output: plain        # default output format: plain, tree or json
