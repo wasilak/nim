@@ -256,6 +256,22 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 	return result, nil
 }
 
+// LoadActiveResources parses all manifests and returns the resources that
+// match the active namespace. It runs no provider.
+func (e *Engine) LoadActiveResources(activeNS string) ([]resource.Resource, error) {
+	resources, err := e.loadResources()
+	if err != nil {
+		return nil, err
+	}
+	var out []resource.Resource
+	for _, res := range resources {
+		if resource.MatchesNamespaceFilter(res, activeNS) {
+			out = append(out, res)
+		}
+	}
+	return out, nil
+}
+
 // loadResources parses all resource files from the dotfiles directory.
 func (e *Engine) loadResources() ([]resource.Resource, error) {
 	loader := resource.NewLoader(e.Config.DotfilesRoot, e.TemplateContext)

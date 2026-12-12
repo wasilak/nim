@@ -10,6 +10,7 @@ import (
 	"github.com/wasilak/nim/pkg/lock"
 	"github.com/wasilak/nim/pkg/output"
 	"github.com/wasilak/nim/pkg/style"
+	"github.com/wasilak/nim/pkg/targetindex"
 	"github.com/wasilak/nim/pkg/ui"
 )
 
@@ -68,6 +69,7 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 	if planErr != nil {
 		return fmt.Errorf("plan failed: %w", planErr)
 	}
+	recordPlanStatus(result.ProviderPlans)
 
 	// Print warnings for unmatched targets
 	if len(result.UnmatchedTargets) > 0 {
@@ -176,6 +178,7 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 	}); err != nil {
 		return fmt.Errorf("apply failed: %w", err)
 	}
+	recordStatus(targetindex.StatusAfterApply(result.ProviderPlans))
 	fmt.Println(style.StyledIconText(style.StyledIconSuccess, style.Success, "Changes applied successfully."))
 	return nil
 
