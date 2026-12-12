@@ -32,7 +32,7 @@ func loadTargetIndex(ctx context.Context, namespace string) (*targetindex.Index,
 		return nil, err
 	}
 	if idx == nil {
-		eng, err := engine.NewEngine()
+		eng, err := engine.NewEngine(ctx)
 		if err != nil {
 			return nil, fmt.Errorf("initializing engine: %w", err)
 		}

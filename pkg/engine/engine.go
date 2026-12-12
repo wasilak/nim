@@ -2,6 +2,7 @@
 package engine
 
 import (
+	"context"
 	"fmt"
 	"github.com/wasilak/nim/pkg/config"
 	"github.com/wasilak/nim/pkg/provider"
@@ -19,8 +20,8 @@ type Engine struct {
 }
 
 // NewEngine creates a new Engine with default configuration.
-func NewEngine() (*Engine, error) {
-	cfg, ctx, err := config.LoadComplete()
+func NewEngine(ctx context.Context) (*Engine, error) {
+	cfg, tctx, err := config.LoadComplete(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load configuration: %w", err)
 	}
@@ -79,7 +80,7 @@ func NewEngine() (*Engine, error) {
 
 	return &Engine{
 		Config:          cfg,
-		TemplateContext: ctx,
+		TemplateContext: tctx,
 		StateBackend:    backend,
 		Providers:       providerMap,
 	}, nil

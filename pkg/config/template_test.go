@@ -1,6 +1,7 @@
 package config
 
 import (
+	"github.com/wasilak/nim/pkg/facts"
 	"os"
 	"runtime"
 	"testing"
@@ -99,4 +100,21 @@ func TestLoadOSInfo(t *testing.T) {
 
 	// Hostname may be empty but should not panic
 	// Just verifying the call doesn't error
+}
+
+func TestTemplateFacts(t *testing.T) {
+	ctx := NewTemplateContext()
+	ctx.Facts = facts.Facts{"os": map[string]any{"name": "darwin"}, "mdm": map[string]any{"enrolled": false}}
+	e := NewTemplateEngine(ctx)
+	got, err := e.RenderTemplate("t", `{{ .Facts.os.name }}/{{ if not .Facts.mdm.enrolled }}private{{ end }}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != "darwin/private" {
+		t.Fatalf("got %q", got)
+	}
+	got, err = e.RenderTemplateWithVars("t", `{{ .Facts.os.name }}-{{ .Vars.x }}`, map[string]any{"x": 1})
+	if err != nil || got != "darwin-1" {
+		t.Fatalf("with vars: %q %v", got, err)
+	}
 }

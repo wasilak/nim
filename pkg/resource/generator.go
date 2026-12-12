@@ -21,6 +21,7 @@ type generatorContext struct {
 	Values map[string]any
 	Env    map[string]string
 	OS     config.OSInfo
+	Facts  map[string]any
 }
 
 // renderGeneratorTemplate renders a template string with the given per-item context.
@@ -79,6 +80,7 @@ func expandGenerator(mf *ManagedFile, ctx *config.TemplateContext, dir string) e
 			Values: ctx.Values,
 			Env:    ctx.Env,
 			OS:     ctx.OS,
+			Facts:  ctx.Facts,
 		}
 
 		content, from, err := resolveGeneratorContent(mf.Metadata.Name, i, gen, tctx, dir)

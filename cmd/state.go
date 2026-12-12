@@ -77,7 +77,7 @@ Examples:
 var stateImportAllConfirm bool
 
 func runStateImportAll(ctx context.Context) error {
-	eng, err := engine.NewEngine()
+	eng, err := engine.NewEngine(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to initialize: %w", err)
 	}
@@ -355,7 +355,7 @@ func runStateMv(ctx context.Context, source, destination string) error {
 	}
 
 	// Create engine
-	eng, err := engine.NewEngine()
+	eng, err := engine.NewEngine(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to initialize: %w", err)
 	}

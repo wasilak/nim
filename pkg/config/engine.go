@@ -13,6 +13,7 @@ import (
 	"text/template"
 
 	"github.com/Masterminds/sprig/v3"
+	"github.com/wasilak/nim/pkg/facts"
 	"gopkg.in/yaml.v3"
 )
 
@@ -57,6 +58,7 @@ type templateContextWithVars struct {
 	Env       map[string]string
 	OS        OSInfo
 	Namespace string
+	Facts     facts.Facts
 	Vars      map[string]any
 }
 
@@ -69,6 +71,7 @@ func (e *TemplateEngine) RenderTemplateWithVars(name, content string, vars map[s
 		Env:       e.ctx.Env,
 		OS:        e.ctx.OS,
 		Namespace: e.ctx.Namespace,
+		Facts:     e.ctx.Facts,
 		Vars:      vars,
 	}
 

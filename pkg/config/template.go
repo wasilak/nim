@@ -8,6 +8,8 @@ package config
 import (
 	"os"
 	"runtime"
+
+	"github.com/wasilak/nim/pkg/facts"
 )
 
 // OSInfo holds operating system information available in templates.
@@ -33,6 +35,9 @@ type TemplateContext struct {
 	// Namespace is the active namespace for this invocation (e.g., "work", "personal").
 	// Available in templates as {{ .Namespace }} for conditional content.
 	Namespace string `yaml:"namespace"`
+
+	// Facts are machine facts collected once per invocation ({{ .Facts.os.name }}).
+	Facts facts.Facts `yaml:"facts"`
 }
 
 // NewTemplateContext creates a new TemplateContext with Env and OS pre-populated.

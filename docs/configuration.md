@@ -63,6 +63,35 @@ Available variables in resource `source` fields (when `template: true`):
 | `{{ .OS.Arch }}` | Architecture (amd64, arm64) |
 | `{{ .OS.GOOS }}` | Operating system (darwin, linux) |
 | `{{ .Namespace }}` | Active namespace |
+| `{{ .Facts.os.name }}` | Machine facts (see below) |
+
+## Machine facts
+
+nim collects facts once per run. Templates read them as `.Facts`; profile rules
+(`profiles.yaml`) match on them. `nim whoami --facts` prints them.
+
+| Fact | Source |
+|---|---|
+| `hostname`, `shortHostname` | `os.Hostname()` |
+| `user`, `home`, `uid` | current user |
+| `os.name`, `os.version`, `os.build` | `runtime.GOOS`; `sw_vers` on macOS, `/etc/os-release` on Linux |
+| `arch` | `runtime.GOARCH` |
+| `hardware.model` | `sysctl hw.model` (macOS) |
+| `hardware.chassis` | `laptop` when `pmset -g batt` shows an internal battery, else `desktop` (macOS) |
+| `hardware.serial` | `ioreg` — only with `facts.collect: [serial]` |
+| `mdm.enrolled`, `mdm.server` | `profiles status -type enrollment` (no sudo; macOS) |
+| `network.ssid` | `ipconfig getsummary en0` — only with `facts.collect: [ssid]` |
+| `brew.prefix` | `brew --prefix` |
+| `custom.<name>` | custom facts from `profiles.yaml` |
+
+Each collector has a 2 s timeout and runs in parallel. A fact that cannot be
+read is left out (run with `--log-level debug` to see why).
+
+```yaml
+# ~/.nim/config.yaml: opt in to private facts
+facts:
+  collect: [serial, ssid]
+```
 
 [Sprig template functions](https://masterminds.github.io/sprig/) are available (e.g. `default`, `trim`, `regexMatch`).
 

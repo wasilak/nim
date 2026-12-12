@@ -85,7 +85,7 @@ user:
 
 	// Load using custom paths
 	loader := NewLoaderWithPaths(configPath, dotfilesDir)
-	cfg, ctx, err := loader.Load()
+	cfg, ctx, err := loader.Load(t.Context())
 	if err != nil {
 		t.Fatalf("Load() failed: %v", err)
 	}
@@ -161,7 +161,7 @@ func TestLoader_Load_NoValuesFile(t *testing.T) {
 
 	// Load without values.yaml
 	loader := NewLoaderWithPaths(configPath, dotfilesDir)
-	cfg, ctx, err := loader.Load()
+	cfg, ctx, err := loader.Load(t.Context())
 	if err != nil {
 		t.Fatalf("Load() failed: %v", err)
 	}

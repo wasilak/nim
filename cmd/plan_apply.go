@@ -72,7 +72,7 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 	// Always release lock on exit
 	defer lock.Release()
 
-	eng, err := engine.NewEngine()
+	eng, err := engine.NewEngine(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to initialize: %w", err)
 	}

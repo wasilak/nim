@@ -49,7 +49,7 @@ var handlersRunCmd = &cobra.Command{
 		if len(args) > 0 {
 			return nil, cobra.ShellCompDirectiveNoFileComp
 		}
-		set, err := loadHandlerSet(config.GetActiveNamespace(handlersNamespaceFlag))
+		set, err := loadHandlerSet(cmd.Context(), config.GetActiveNamespace(handlersNamespaceFlag))
 		if err != nil {
 			return nil, cobra.ShellCompDirectiveNoFileComp
 		}
@@ -74,8 +74,8 @@ func init() {
 }
 
 // loadHandlerSet loads manifests and builds the handler set for namespace.
-func loadHandlerSet(namespace string) (*handlers.Set, error) {
-	eng, err := engine.NewEngine()
+func loadHandlerSet(ctx context.Context, namespace string) (*handlers.Set, error) {
+	eng, err := engine.NewEngine(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize: %w", err)
 	}
@@ -101,8 +101,8 @@ type handlerListEntry struct {
 	NotifiedBy []string `json:"notified_by,omitempty"`
 }
 
-func runHandlersList(_ context.Context, namespace, format string) error {
-	set, err := loadHandlerSet(namespace)
+func runHandlersList(ctx context.Context, namespace, format string) error {
+	set, err := loadHandlerSet(ctx, namespace)
 	if err != nil {
 		return err
 	}
@@ -156,7 +156,7 @@ func runHandlersList(_ context.Context, namespace, format string) error {
 }
 
 func runHandlerNow(ctx context.Context, namespace, name string) error {
-	set, err := loadHandlerSet(namespace)
+	set, err := loadHandlerSet(ctx, namespace)
 	if err != nil {
 		return err
 	}

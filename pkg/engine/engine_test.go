@@ -7,7 +7,8 @@ import (
 func TestNewEngine(t *testing.T) {
 	// This test may fail if ~/.config/nim doesn't exist
 	// That's expected in a fresh environment
-	eng, err := NewEngine()
+	t.Setenv("HOME", t.TempDir()) // never read the developer's real dotfiles
+	eng, err := NewEngine(t.Context())
 	if err != nil {
 		t.Logf("NewEngine() returned error (may be expected without ~/.config/nim): %v", err)
 		return

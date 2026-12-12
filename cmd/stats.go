@@ -39,7 +39,7 @@ func runStats(ctx context.Context, withAll bool, outputFmt string) error {
 	if ctx == nil {
 		return fmt.Errorf("internal: context is nil")
 	}
-	eng, err := engine.NewEngine()
+	eng, err := engine.NewEngine(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to initialize: %w", err)
 	}

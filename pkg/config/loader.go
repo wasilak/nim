@@ -8,9 +8,12 @@
 package config
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/wasilak/nim/pkg/facts"
 )
 
 // Loader orchestrates the loading of all configuration files and preparation
@@ -49,7 +52,7 @@ func NewLoaderWithPaths(nimConfigPath, dotfilesRoot string) *Loader {
 // 2. Creates TemplateContext with Env/OS
 // 3. Loads and renders ~/.config/nim/values.yaml
 // 4. Returns the prepared TemplateContext
-func (l *Loader) Load() (*Config, *TemplateContext, error) {
+func (l *Loader) Load(goctx context.Context) (*Config, *TemplateContext, error) {
 	// Step 1: Load nim config
 	cfg, err := LoadConfig(l.DotisanConfigPath)
 	if err != nil {
@@ -62,8 +65,9 @@ func (l *Loader) Load() (*Config, *TemplateContext, error) {
 		dotfilesRoot = l.DotfilesRoot
 	}
 
-	// Step 2: Create initial template context (Env + OS)
+	// Step 2: Create initial template context (Env + OS + Facts)
 	ctx := NewTemplateContext()
+	ctx.Facts = facts.Collect(goctx, facts.Options{Collect: cfg.Facts.Collect})
 
 	// Step 3: Load and render values.yaml (first pass)
 	valuesPath := filepath.Join(dotfilesRoot, "values.yaml")
@@ -80,10 +84,10 @@ func (l *Loader) Load() (*Config, *TemplateContext, error) {
 
 // LoadComplete is a convenience function that performs the complete load
 // using default paths.
-func LoadComplete() (*Config, *TemplateContext, error) {
+func LoadComplete(ctx context.Context) (*Config, *TemplateContext, error) {
 	loader, err := NewLoader()
 	if err != nil {
 		return nil, nil, err
 	}
-	return loader.Load()
+	return loader.Load(ctx)
 }

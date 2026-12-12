@@ -85,6 +85,16 @@ type Config struct {
 
 	// Files holds ManagedFile-wide settings such as ignore markers.
 	Files FilesConfig `yaml:"files,omitempty"`
+
+	// Facts controls machine fact collection.
+	Facts FactsConfig `yaml:"facts,omitempty"`
+}
+
+// FactsConfig controls machine fact collection.
+type FactsConfig struct {
+	// Collect enables private facts: "serial" (hardware.serial) and "ssid"
+	// (network.ssid). They are off by default.
+	Collect []string `yaml:"collect,omitempty"`
 }
 
 // DefaultConfig returns a Config with default values.
