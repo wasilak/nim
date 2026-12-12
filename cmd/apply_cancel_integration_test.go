@@ -27,8 +27,20 @@ func TestApplyCancellation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
+	// Keep the caller's Go caches: with HOME overridden, go build would otherwise
+	// start from an empty module and build cache and exceed the timeout.
+	goEnv, err := exec.Command("go", "env", "GOCACHE", "GOMODCACHE", "GOPATH").Output()
+	if err != nil {
+		t.Fatalf("go env: %v", err)
+	}
+	goVars := strings.Split(strings.TrimSpace(string(goEnv)), "\n")
+	if len(goVars) != 3 {
+		t.Fatalf("unexpected go env output: %q", goEnv)
+	}
+
 	env := os.Environ()
-	env = append(env, "HOME="+tmpHome)
+	env = append(env, "HOME="+tmpHome,
+		"GOCACHE="+goVars[0], "GOMODCACHE="+goVars[1], "GOPATH="+goVars[2])
 	env = append(env, "TERM=xterm-256color")
 
 	// Determine repository root by walking up until we find go.mod.
@@ -51,7 +63,7 @@ func TestApplyCancellation(t *testing.T) {
 	// Build the cmd package first with the integration tag to fetch modules
 	// and include the test-only command.
 	tmpBin := filepath.Join(os.TempDir(), "nim-test-bin-apply-cancel")
-	buildCmd := exec.CommandContext(ctx, "go", "build", "-tags=integration", "-o", tmpBin, "./cmd")
+	buildCmd := exec.CommandContext(ctx, "go", "build", "-tags=integration", "-o", tmpBin, ".")
 	buildCmd.Env = env
 	buildCmd.Dir = repoRoot
 	if bout, err := buildCmd.CombinedOutput(); err != nil {
@@ -59,10 +71,9 @@ func TestApplyCancellation(t *testing.T) {
 	}
 	defer os.Remove(tmpBin)
 
-	// Now run the main program using `go run` from the repository root. This
-	// will execute main.go which calls cmd.Execute(), registering the
-	// integration-only test-block command (because we built with -tags=integration).
-	runCmd := exec.CommandContext(ctx, "go", "run", "-tags=integration", "./main.go", "test-block")
+	// Run the built binary directly (not via `go run`): the interrupt below must
+	// reach the nim process itself, and `go run` does not forward it to the child.
+	runCmd := exec.CommandContext(ctx, tmpBin, "test-block")
 	runCmd.Env = env
 	runCmd.Dir = repoRoot
 

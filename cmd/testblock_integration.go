@@ -21,17 +21,18 @@ var testBlockCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		sp := ui.NewSpinner()
 		// Use a descriptive cancel message so tests can assert on it.
-		stop, _ := sp.StartWithContext(cmd.Context(), style.Info, "Running test block...", "test cancelled")
+		stop, join := sp.StartWithContext(cmd.Context(), style.Info, "Running test block...", "test cancelled")
 
-		// Block until context cancelled (signal from test). Give the spinner a
-		// moment to start so output is deterministic.
+		// Block until context cancelled (signal from test).
 		select {
 		case <-cmd.Context().Done():
+			// join, not stop: stop would race the watcher and could suppress the cancel message.
+			join()
 		case <-time.After(10 * time.Second):
 			// safety: should not happen in tests but avoid hanging forever
+			stop()
 			fmt.Println("timeout waiting for cancellation")
 		}
-		stop()
 		return nil
 	},
 }

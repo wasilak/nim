@@ -21,8 +21,8 @@ func TestDoctorEmitsColoredCheckmark(t *testing.T) {
 		t.Fatalf("mkdir temp home: %v", err)
 	}
 	defer os.RemoveAll(tmpHome)
-	os.Setenv("HOME", tmpHome)
-	os.Setenv("TERM", "xterm-256color")
+	t.Setenv("HOME", tmpHome)
+	t.Setenv("TERM", "xterm-256color")
 
 	// capture stdout/stderr
 	r, w, err := os.Pipe()
