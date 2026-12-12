@@ -219,3 +219,32 @@ func (n *noopStateBackend) Load(_ context.Context) (*state.State, error) {
 	return state.NewState(), nil
 }
 func (n *noopStateBackend) Save(_ context.Context, _ *state.State) error { return nil }
+
+// memStateBackend keeps the last saved state in memory.
+type memStateBackend struct{ saved *state.State }
+
+func (m *memStateBackend) Load(_ context.Context) (*state.State, error) {
+	if m.saved != nil {
+		return m.saved, nil
+	}
+	return state.NewState(), nil
+}
+func (m *memStateBackend) Save(_ context.Context, s *state.State) error { m.saved = s; return nil }
+
+func TestApply_RecordsAppliedAt(t *testing.T) {
+	fake := newFakeProvider("brew")
+	backend := &memStateBackend{}
+	eng := &Engine{Providers: map[string]provider.Provider{"brew": fake}, StateBackend: backend}
+	provider.Register("brew", fake, "HomeBrewPackages")
+
+	if err := eng.Apply(t.Context(), buildTestPlanResult(t, "brew"), ApplyOptions{Confirm: true}); err != nil {
+		t.Fatal(err)
+	}
+	g, ok := backend.saved.GetResourceGroup("HomeBrewPackages", "tools")
+	if !ok || len(g.Items) != 1 {
+		t.Fatalf("state group missing: %+v", backend.saved.Resources)
+	}
+	if g.Items[0].AppliedAt.IsZero() {
+		t.Fatal("AppliedAt not recorded")
+	}
+}

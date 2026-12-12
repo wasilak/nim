@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/wasilak/nim/pkg/config"
@@ -174,6 +175,8 @@ func (l *Loader) loadResourceFile(path string) (Resource, error) {
 		restoreRawGeneratorTemplates(mf, rawGenTmpls)
 	}
 
+	resource.SetOrigin(Origin{File: path, Line: findNameLine(data, resource.GetMetadata().Name)})
+
 	// Validate the resource
 	if err := resource.Validate(); err != nil {
 		return nil, fmt.Errorf("validation failed: %w", err)
@@ -210,6 +213,7 @@ func (l *Loader) resolveSourceFiles(res Resource, dir string) error {
 	}
 	if rendered != nil {
 		mf.Spec.Source = *rendered
+		mf.Spec.TemplateSource = absPath(mf.Spec.SourceFile, dir)
 		mf.Spec.SourceFile = ""
 	} else if mf.Spec.SourceFile != "" && !filepath.IsAbs(mf.Spec.SourceFile) {
 		mf.Spec.SourceFile = filepath.Join(dir, mf.Spec.SourceFile)
@@ -222,6 +226,7 @@ func (l *Loader) resolveSourceFiles(res Resource, dir string) error {
 		}
 		if rendered != nil {
 			mf.Spec.Files[i].Source = *rendered
+			mf.Spec.Files[i].TemplateSource = absPath(f.SourceFile, dir)
 			mf.Spec.Files[i].SourceFile = ""
 		} else if f.SourceFile != "" && !filepath.IsAbs(f.SourceFile) {
 			mf.Spec.Files[i].SourceFile = filepath.Join(dir, f.SourceFile)
@@ -240,10 +245,7 @@ func (l *Loader) renderSourceFile(sourceFile string, isTemplate bool, dir string
 		return nil, nil
 	}
 
-	path := sourceFile
-	if !filepath.IsAbs(path) {
-		path = filepath.Join(dir, path)
-	}
+	path := absPath(sourceFile, dir)
 
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -261,6 +263,55 @@ func (l *Loader) renderSourceFile(sourceFile string, isTemplate bool, dir string
 	}
 
 	return &result, nil
+}
+
+// absPath joins a relative path with dir; absolute paths are returned as-is.
+func absPath(path, dir string) string {
+	if filepath.IsAbs(path) {
+		return path
+	}
+	return filepath.Join(dir, path)
+}
+
+// nameLineRe matches a "name:" key line, capturing indentation and value.
+var nameLineRe = regexp.MustCompile(`^(\s*)name:\s*["']?([^"'#]*?)["']?\s*(#.*)?$`)
+
+// findNameLine returns the 1-based line of metadata.name in the raw manifest,
+// or 0 when it cannot be found (for example when the name is templated).
+// Manifests are rendered as templates before parsing, so the parsed YAML has no
+// usable positions; the raw file is searched instead.
+func findNameLine(raw []byte, name string) int {
+	inMetadata := false
+	metaIndent := -1
+	for i, line := range strings.Split(string(raw), "\n") {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		indent := len(line) - len(strings.TrimLeft(line, " \t"))
+		if strings.HasPrefix(trimmed, "metadata:") {
+			inMetadata = true
+			metaIndent = indent
+			if rest := strings.TrimSpace(strings.TrimPrefix(trimmed, "metadata:")); strings.HasPrefix(rest, "{") {
+				// Flow mapping: metadata: {name: x, ...}
+				if strings.Contains(rest, "name: "+name) {
+					return i + 1
+				}
+				inMetadata = false
+			}
+			continue
+		}
+		if inMetadata && indent <= metaIndent {
+			inMetadata = false
+		}
+		if !inMetadata {
+			continue
+		}
+		if m := nameLineRe.FindStringSubmatch(line); m != nil && strings.TrimSpace(m[2]) == name {
+			return i + 1
+		}
+	}
+	return 0
 }
 
 // isYAMLFile checks if a path has a YAML extension.

@@ -81,7 +81,7 @@ func expandGenerator(mf *ManagedFile, ctx *config.TemplateContext, dir string) e
 			OS:     ctx.OS,
 		}
 
-		content, err := resolveGeneratorContent(mf.Metadata.Name, i, gen, tctx, dir)
+		content, from, err := resolveGeneratorContent(mf.Metadata.Name, i, gen, tctx, dir)
 		if err != nil {
 			return err
 		}
@@ -97,10 +97,13 @@ func expandGenerator(mf *ManagedFile, ctx *config.TemplateContext, dir string) e
 		}
 
 		files = append(files, FileSpec{
-			Source:      content,
-			Destination: dest,
-			Mode:        gen.Mode,
-			DependsOn:   gen.DependsOn,
+			Source:         content,
+			Destination:    dest,
+			Mode:           gen.Mode,
+			DependsOn:      gen.DependsOn,
+			GeneratorKey:   gen.SourceKey,
+			GeneratorIndex: i,
+			GeneratedFrom:  from,
 		})
 	}
 
@@ -113,20 +116,22 @@ func expandGenerator(mf *ManagedFile, ctx *config.TemplateContext, dir string) e
 // resolveGeneratorContent produces the file content for one generator item.
 // If gen.Template is set, renders it as a Go template.
 // If gen.SourceFilePattern is set, renders the pattern to get a path and reads the file raw.
-func resolveGeneratorContent(resourceName string, index int, gen *GeneratorSpec, tctx generatorContext, dir string) (string, error) {
+// The second return value is the path read for sourceFilePattern (empty for template).
+func resolveGeneratorContent(resourceName string, index int, gen *GeneratorSpec, tctx generatorContext, dir string) (string, string, error) {
 	if gen.Template != "" {
 		name := fmt.Sprintf("%s[%d].template", resourceName, index)
-		return renderGeneratorTemplate(name, gen.Template, tctx, dir)
+		content, err := renderGeneratorTemplate(name, gen.Template, tctx, dir)
+		return content, "", err
 	}
 
 	// SourceFilePattern: render pattern → path → read file bytes
 	name := fmt.Sprintf("%s[%d].sourceFilePattern", resourceName, index)
 	relPath, err := renderGeneratorTemplate(name, gen.SourceFilePattern, tctx, dir)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	if strings.TrimSpace(relPath) == "" {
-		return "", fmt.Errorf("resource %q: sourceFilePattern rendered to empty string at index %d", resourceName, index)
+		return "", "", fmt.Errorf("resource %q: sourceFilePattern rendered to empty string at index %d", resourceName, index)
 	}
 
 	absPath := relPath
@@ -136,10 +141,10 @@ func resolveGeneratorContent(resourceName string, index int, gen *GeneratorSpec,
 
 	data, err := os.ReadFile(absPath)
 	if err != nil {
-		return "", fmt.Errorf("resource %q: sourceFilePattern: failed to read %s at index %d: %w", resourceName, absPath, index, err)
+		return "", "", fmt.Errorf("resource %q: sourceFilePattern: failed to read %s at index %d: %w", resourceName, absPath, index, err)
 	}
 
-	return string(data), nil
+	return string(data), absPath, nil
 }
 
 // expandTilde replaces a leading "~" with the user's home directory.

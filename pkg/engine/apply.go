@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/wasilak/nim/pkg/graph"
 	"github.com/wasilak/nim/pkg/provider"
@@ -303,6 +304,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 	}
 
 	// STEP 3: Update state with successful provider operations
+	appliedAt := time.Now().UTC()
 	for _, plan := range result.ProviderPlans {
 		// InSync groups always update state (they require no apply action).
 		for _, inSync := range plan.InSync {
@@ -333,11 +335,12 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 					}
 				}
 				items = append(items, resource.ItemState{
-					Name:     item.Name,
-					Version:  item.Version,
-					Status:   "present",
-					Checksum: checksum,
-					Notes:    item.Notes,
+					Name:      item.Name,
+					Version:   item.Version,
+					Status:    "present",
+					Checksum:  checksum,
+					Notes:     item.Notes,
+					AppliedAt: appliedAt,
 				})
 			}
 			if len(items) > 0 {
@@ -378,6 +381,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 						if r.Items[ii].Name == change.ItemName {
 							r.Items[ii].Checksum = checksum
 							r.Items[ii].Status = "present"
+							r.Items[ii].AppliedAt = appliedAt
 							updated = true
 							break
 						}
@@ -390,7 +394,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 						Kind:  modification.Kind,
 						Group: modification.Group,
 						Items: []resource.ItemState{
-							{Name: change.ItemName, Version: "", Checksum: checksum, Status: "present", Notes: change.NewState.Notes},
+							{Name: change.ItemName, Version: "", Checksum: checksum, Status: "present", Notes: change.NewState.Notes, AppliedAt: appliedAt},
 						},
 					})
 				}

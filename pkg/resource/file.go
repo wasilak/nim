@@ -10,6 +10,18 @@ type FileItemExtra struct {
 	Template    bool   `json:"template,omitempty"`
 	Mode        string `json:"mode,omitempty"`
 	Destination string `json:"destination,omitempty"`
+
+	// TemplateSource is the absolute path of the template file when the content
+	// was rendered from sourceFile with template: true. Not persisted.
+	TemplateSource string `json:"-"`
+
+	// GeneratorKey and GeneratorIndex identify the values list entry a
+	// generator-produced file came from. Not persisted.
+	GeneratorKey   string `json:"-"`
+	GeneratorIndex int    `json:"-"`
+
+	// GeneratedFrom is the file a generator sourceFilePattern resolved to. Not persisted.
+	GeneratedFrom string `json:"-"`
 }
 
 // ManagedFile defines a single file to manage.
@@ -63,6 +75,10 @@ type ManagedFileSpec struct {
 	// Use this for post-install caveats or reminders (like Homebrew caveats).
 	// Notes are only displayed when a resource is created or modified.
 	Notes string `yaml:"notes,omitempty"`
+
+	// TemplateSource is set by the loader to the template path when sourceFile
+	// was rendered (template: true). Never read from YAML.
+	TemplateSource string `yaml:"-"`
 }
 
 // GeneratorSpec defines how to generate multiple files from a values list.
@@ -112,6 +128,16 @@ type FileSpec struct {
 	// Vars holds per-file variables that extend the template context as .Vars.*
 	// when template: true is set.
 	Vars map[string]any `yaml:"vars,omitempty"`
+
+	// TemplateSource is set by the loader to the template path when sourceFile
+	// was rendered (template: true). Never read from YAML.
+	TemplateSource string `yaml:"-"`
+
+	// GeneratorKey, GeneratorIndex and GeneratedFrom are set by generator
+	// expansion. Never read from YAML.
+	GeneratorKey   string `yaml:"-"`
+	GeneratorIndex int    `yaml:"-"`
+	GeneratedFrom  string `yaml:"-"`
 }
 
 // Validate implements Resource.Validate.
@@ -172,11 +198,13 @@ func (r ManagedFile) GetFiles() []FileSpec {
 		copy(files, r.Spec.Files)
 	} else {
 		files = []FileSpec{{
-			Source:      r.Spec.Source,
-			SourceFile:  r.Spec.SourceFile,
-			Destination: r.Spec.Destination,
-			Template:    r.Spec.Template,
-			Mode:        r.Spec.Mode,
+			Source:         r.Spec.Source,
+			SourceFile:     r.Spec.SourceFile,
+			Destination:    r.Spec.Destination,
+			Template:       r.Spec.Template,
+			Mode:           r.Spec.Mode,
+			Vars:           r.Spec.Vars,
+			TemplateSource: r.Spec.TemplateSource,
 		}}
 	}
 
@@ -210,11 +238,15 @@ func (r ManagedFile) ToGroup() ResourceGroup[any] {
 			Name:  itemName,
 			Notes: r.Spec.Notes, // Copy notes from spec to each item
 			FileExtra: &FileItemExtra{
-				Source:      source,
-				Inline:      inline,
-				Template:    f.Template,
-				Mode:        f.Mode,
-				Destination: f.Destination,
+				Source:         source,
+				Inline:         inline,
+				Template:       f.Template,
+				Mode:           f.Mode,
+				Destination:    f.Destination,
+				TemplateSource: f.TemplateSource,
+				GeneratorKey:   f.GeneratorKey,
+				GeneratorIndex: f.GeneratorIndex,
+				GeneratedFrom:  f.GeneratedFrom,
 			},
 		})
 	}

@@ -1,5 +1,7 @@
 package resource
 
+import "time"
+
 // ResourceGroup represents a level-2 entity (e.g., "core-tools" containing multiple packages).
 // The type parameter T is an extension point for provider-specific spec data; current providers
 // do not use RawSpec and T is always any at the Provider interface boundary.
@@ -28,6 +30,8 @@ type ItemState struct {
 	Status    string         `json:"status,omitempty"` // present, absent, etc.
 	FileExtra *FileItemExtra `json:"extra,omitempty"`  // json key "extra" preserves existing state-file format
 	Notes     string         `json:"notes,omitempty"`  // post-apply notes
+	// AppliedAt is when nim last added or modified this item (zero = unknown).
+	AppliedAt time.Time `json:"applied_at,omitzero"`
 }
 
 // ToGroup is a convenience helper for resources that carry no provider-specific spec.

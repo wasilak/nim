@@ -70,6 +70,33 @@ type Resource interface {
 	// Implements three-branch logic: regex match (if /pattern/), implicit default
 	// (if empty), or exact string match.
 	MatchesNamespace(activeNS string) bool
+
+	// GetOrigin returns where the resource was declared (zero when unknown).
+	GetOrigin() Origin
+
+	// SetOrigin records where the resource was declared. The loader calls it.
+	SetOrigin(o Origin)
+}
+
+// Origin records where a resource was declared. It is never read from or
+// written to YAML.
+type Origin struct {
+	// File is the absolute path of the manifest file.
+	File string
+	// Line is the 1-based line of metadata.name in the raw file (0 = unknown,
+	// e.g. when the name is produced by a template expression).
+	Line int
+}
+
+// String returns "file:line", or just the file when the line is unknown.
+func (o Origin) String() string {
+	if o.File == "" {
+		return ""
+	}
+	if o.Line == 0 {
+		return o.File
+	}
+	return fmt.Sprintf("%s:%d", o.File, o.Line)
 }
 
 // Metadata contains common metadata for all resources.
@@ -137,6 +164,17 @@ type BaseResource struct {
 	APIVersion string   `yaml:"apiVersion" validate:"required"`
 	Kind       string   `yaml:"kind" validate:"required"`
 	Metadata   Metadata `yaml:"metadata" validate:"required"`
+	Origin     Origin   `yaml:"-"`
+}
+
+// GetOrigin implements Resource.GetOrigin.
+func (r BaseResource) GetOrigin() Origin {
+	return r.Origin
+}
+
+// SetOrigin implements Resource.SetOrigin.
+func (r *BaseResource) SetOrigin(o Origin) {
+	r.Origin = o
 }
 
 // GetAPIVersion implements Resource.GetAPIVersion.
