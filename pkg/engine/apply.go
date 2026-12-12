@@ -269,7 +269,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 			plan.Skipped = append(plan.Skipped, provider.GroupSkip{
 				Kind:   kind,
 				Group:  group,
-				Reason: fmt.Sprintf("dependency failed"),
+				Reason: "dependency failed",
 			})
 			result.ProviderPlans[provName] = plan
 			continue

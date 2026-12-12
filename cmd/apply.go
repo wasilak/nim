@@ -8,11 +8,11 @@ import (
 )
 
 var (
-	confirmFlag         bool
-	applyOutputFlag     string
-	applyTargetFlags    []string
-	applyDiffFlag       bool
-	applyNamespaceFlag  string
+	confirmFlag        bool
+	applyOutputFlag    string
+	applyTargetFlags   []string
+	applyDiffFlag      bool
+	applyNamespaceFlag string
 )
 
 // applyCmd represents the apply command

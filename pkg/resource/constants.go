@@ -2,13 +2,13 @@ package resource
 
 const (
 	// Homebrew resource kinds (greenfield)
-	KindHomeBrewPackages = "HomeBrewPackages"
-	KindHomeBrewCasks    = "HomeBrewCasks"
-	KindHomeBrewTaps     = "HomeBrewTaps"
-	KindNpmPackages      = "NpmPackages"
-	KindGoPackages       = "GoPackages"
-	KindCargoPackages    = "CargoPackages"
-	KindManagedFile      = "ManagedFile"
+	KindHomeBrewPackages   = "HomeBrewPackages"
+	KindHomeBrewCasks      = "HomeBrewCasks"
+	KindHomeBrewTaps       = "HomeBrewTaps"
+	KindNpmPackages        = "NpmPackages"
+	KindGoPackages         = "GoPackages"
+	KindCargoPackages      = "CargoPackages"
+	KindManagedFile        = "ManagedFile"
 	KindAISkillPackages    = "AISkillPackages"
 	KindAppStoreApps       = "AppStoreApps"
 	KindManagedFilePartial = "ManagedFilePartial"

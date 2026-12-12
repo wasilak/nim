@@ -127,38 +127,38 @@ func (p *FileProvider) Reconcile(ctx context.Context,
 			// Existing group - compare items
 			additions, removals, modifications, inSync := p.compareGroupItems(group, stateGroup)
 
-		if len(additions) > 0 {
-			plan.Additions = append(plan.Additions, provider.GroupAddition{
-				Kind:  group.Kind,
-				Group: group.Name,
-				Items: additions,
-			})
+			if len(additions) > 0 {
+				plan.Additions = append(plan.Additions, provider.GroupAddition{
+					Kind:  group.Kind,
+					Group: group.Name,
+					Items: additions,
+				})
 
-			// Check for directory creation needed for additions to existing groups
-			for _, it := range additions {
-				dest := ""
-				if it.FileExtra != nil {
-					dest = it.FileExtra.Destination
-				}
-				if dest == "" {
-					dest = it.Name
-				}
-				dest = p.resolveDest(dest)
-				parentDir := filepath.Dir(dest)
-				if parentDir != "" && parentDir != "." {
-					if _, err := os.Stat(parentDir); os.IsNotExist(err) {
-						plan.Warnings = append(plan.Warnings, provider.PlanWarning{
-							GroupID:  group.Kind + "/" + group.Name,
-							ItemID:   it.Name,
-							Severity: "info",
-							Message:  fmt.Sprintf("Will create parent directory %s", parentDir),
-						})
+				// Check for directory creation needed for additions to existing groups
+				for _, it := range additions {
+					dest := ""
+					if it.FileExtra != nil {
+						dest = it.FileExtra.Destination
+					}
+					if dest == "" {
+						dest = it.Name
+					}
+					dest = p.resolveDest(dest)
+					parentDir := filepath.Dir(dest)
+					if parentDir != "" && parentDir != "." {
+						if _, err := os.Stat(parentDir); os.IsNotExist(err) {
+							plan.Warnings = append(plan.Warnings, provider.PlanWarning{
+								GroupID:  group.Kind + "/" + group.Name,
+								ItemID:   it.Name,
+								Severity: "info",
+								Message:  fmt.Sprintf("Will create parent directory %s", parentDir),
+							})
+						}
 					}
 				}
 			}
-		}
 
-		if len(removals) > 0 {
+			if len(removals) > 0 {
 				plan.Removals = append(plan.Removals, provider.GroupRemoval{
 					Kind:  group.Kind,
 					Group: group.Name,

@@ -10,7 +10,7 @@ import (
 func TestApply_CollectsNotesFromChangedItems(t *testing.T) {
 	// This test verifies that the apply logic correctly collects notes
 	// from items that are changed (additions or modifications)
-	
+
 	// Create a simple test to verify notes field exists and flows through
 	item := resource.ResourceItem{
 		Name:  "test-file",
