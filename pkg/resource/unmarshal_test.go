@@ -510,6 +510,7 @@ func TestValidResourceKinds(t *testing.T) {
 		"AppStoreApps",
 		"ManagedFilePartial",
 		"GitRepositories",
+		"LaunchAgents",
 		"MacOSDefaults",
 		"EditorExtensions",
 		"UvTools",

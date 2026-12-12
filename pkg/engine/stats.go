@@ -43,6 +43,7 @@ var allKinds = []string{
 	resource.KindManagedFile,
 	resource.KindAISkillPackages,
 	resource.KindGitRepositories,
+	resource.KindLaunchAgents,
 	resource.KindMacOSDefaults,
 	resource.KindEditorExtensions,
 	resource.KindUvTools,

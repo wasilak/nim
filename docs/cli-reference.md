@@ -124,6 +124,7 @@ nim discover --write resources/90-discovered  # discovered-<kind>.yaml + copied 
 | AppStoreApps | `mas list` |
 | UvTools | `uv tool list` (or `pipx list --json`) |
 | EditorExtensions | `<cli> --list-extensions --show-versions` for code, cursor, codium, … |
+| LaunchAgents | plists in `~/Library/LaunchAgents` |
 | GitRepositories | repos with an `origin` under `discover.gitRoots` (default `~/git`) |
 | ManagedFile | text files ≤ 256 KiB matching `discover.paths` (default `~/.config/*/`, `~/.*rc`, `~/.*profile`, `~/.gitconfig`) |
 

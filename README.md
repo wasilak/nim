@@ -55,6 +55,7 @@ nim apply --confirm
 | `HomeBrewCasks` | Homebrew casks | [→](docs/resources/homebrew-casks.md) |
 | `HomeBrewPackages` | Homebrew formulae | [→](docs/resources/homebrew-packages.md) |
 | `HomeBrewTaps` | Homebrew taps | [→](docs/resources/homebrew-taps.md) |
+| `LaunchAgents` | launchd agents | [→](docs/resources/launch-agents.md) |
 | `MacOSDefaults` | macOS defaults (Dock, Finder, …) | [→](docs/resources/macos-defaults.md) |
 | `ManagedFile` | Files with templating | [→](docs/resources/managedfile.md) |
 | `ManagedFilePartial` | Key-level file management | [→](docs/resources/managedfile-partial.md) |

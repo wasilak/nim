@@ -326,6 +326,9 @@ func ensureProvidersRegistered() {
 	if _, err := provider.Get("defaults"); err != nil {
 		provider.Register("defaults", providers.NewDefaultsProvider(), resource.KindMacOSDefaults)
 	}
+	if _, err := provider.Get("launchd"); err != nil {
+		provider.Register("launchd", providers.NewLaunchdProvider(), resource.KindLaunchAgents)
+	}
 	if _, err := provider.Get("git"); err != nil {
 		provider.Register("git", providers.NewGitProvider(), resource.KindGitRepositories)
 	}

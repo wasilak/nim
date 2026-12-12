@@ -96,6 +96,10 @@ func NewEngine(ctx context.Context) (*Engine, error) {
 	providerMap[providerDefaults] = defaultsProvider
 	provider.Register(providerDefaults, defaultsProvider, resource.KindMacOSDefaults)
 
+	launchdProvider := providers.NewLaunchdProvider()
+	providerMap[providerLaunchd] = launchdProvider
+	provider.Register(providerLaunchd, launchdProvider, resource.KindLaunchAgents)
+
 	return &Engine{
 		Config:          cfg,
 		TemplateContext: tctx,

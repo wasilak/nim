@@ -16,6 +16,7 @@ Nim manages system resources through a declarative YAML interface. Each resource
 | `HomeBrewCasks` | Homebrew casks (GUI apps) | `homebrew` | `brew` |
 | `HomeBrewPackages` | Homebrew formulae (CLI tools) | `homebrew` | `brew` |
 | `HomeBrewTaps` | Homebrew taps (repos) | `homebrew` | `brew` |
+| `LaunchAgents` | Per-user launchd agents | `launchd` | `launchctl` (macOS) |
 | `MacOSDefaults` | macOS defaults domain keys | `defaults` | `defaults` (macOS) |
 | `ManagedFile` | Individual files with templating | `file` | — |
 | `ManagedFilePartial` | Key-level file management | `file` | — |
@@ -65,6 +66,7 @@ See [../namespaces.md](namespaces.md) for full details.
 - [HomeBrewCasks](resources/homebrew-casks.md)
 - [HomeBrewPackages](resources/homebrew-packages.md)
 - [HomeBrewTaps](resources/homebrew-taps.md)
+- [LaunchAgents](resources/launch-agents.md)
 - [MacOSDefaults](resources/macos-defaults.md)
 - [ManagedFile](resources/managedfile.md)
 - [ManagedFilePartial](resources/managedfile-partial.md)

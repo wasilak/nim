@@ -209,6 +209,14 @@ func (l *Loader) loadResourceFile(path string) (Resource, error) {
 //   - When template: true the file content is rendered through the template engine
 //     and stored as inline Source, so downstream code sees pre-rendered content.
 func (l *Loader) resolveSourceFiles(res Resource, dir string) error {
+	if la, ok := res.(*LaunchAgents); ok {
+		for i, a := range la.Spec.Agents {
+			if a.Plist != "" {
+				la.Spec.Agents[i].Plist = absPath(expandTilde(a.Plist), dir)
+			}
+		}
+		return nil
+	}
 	mf, ok := res.(*ManagedFile)
 	if !ok {
 		return nil

@@ -10,6 +10,7 @@ const (
 	providerPartialFile = "partialfile"
 	providerAppStore    = "appstore"
 	providerGit         = "git"
+	providerLaunchd     = "launchd"
 	providerDefaults    = "defaults"
 	providerEditor      = "editor"
 	providerUv          = "uv"
