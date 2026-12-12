@@ -5,16 +5,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"io/fs"
-	"log/slog"
 	"os"
 	"strings"
 
 	"github.com/wasilak/nim/pkg/ui"
 
-	"github.com/wasilak/nim/pkg/config"
 	"github.com/wasilak/nim/pkg/diff"
 	"github.com/wasilak/nim/pkg/engine"
 	"github.com/wasilak/nim/pkg/output"
@@ -270,18 +266,13 @@ func runStateImport(ctx context.Context, id, actual string) error {
 	}
 
 	// Load current state
-	cfg, cfgErr := config.LoadConfigFromDefaultPath()
-	if cfgErr != nil && !errors.Is(cfgErr, fs.ErrNotExist) {
-		slog.Warn("failed to load config", "err", cfgErr)
+	backend, err := state.BackendFromConfig()
+	if err != nil {
+		return fmt.Errorf("cannot open state backend: %w", err)
 	}
-	statePath := os.ExpandEnv("$HOME/.config/nim/state.json")
-	if cfg != nil && cfg.State.Path != "" {
-		statePath = os.ExpandEnv(cfg.State.Path)
-	}
-	backend := state.NewLocalBackend(statePath)
 	currentState, err := backend.Load(ctx)
 	if err != nil {
-		currentState = state.NewState()
+		return fmt.Errorf("cannot load state: %w", err)
 	}
 
 	// Check if resource group already exists
@@ -443,15 +434,10 @@ func runStateRemoveByID(ctx context.Context, id string) error {
 		}
 	}
 
-	cfg, cfgErr := config.LoadConfigFromDefaultPath()
-	if cfgErr != nil && !errors.Is(cfgErr, fs.ErrNotExist) {
-		slog.Warn("failed to load config", "err", cfgErr)
+	backend, err := state.BackendFromConfig()
+	if err != nil {
+		return fmt.Errorf("cannot open state backend: %w", err)
 	}
-	statePath := os.ExpandEnv("$HOME/.config/nim/state.json")
-	if cfg != nil && cfg.State.Path != "" {
-		statePath = os.ExpandEnv(cfg.State.Path)
-	}
-	backend := state.NewLocalBackend(statePath)
 	if ctx == nil {
 		return fmt.Errorf("internal: context is nil")
 	}
@@ -507,15 +493,10 @@ func runStateList(ctx context.Context) error {
 	if ctx == nil {
 		return fmt.Errorf("internal: context is nil")
 	}
-	cfg, cfgErr := config.LoadConfigFromDefaultPath()
-	if cfgErr != nil && !errors.Is(cfgErr, fs.ErrNotExist) {
-		slog.Warn("failed to load config", "err", cfgErr)
+	backend, err := state.BackendFromConfig()
+	if err != nil {
+		return fmt.Errorf("cannot open state backend: %w", err)
 	}
-	statePath := os.ExpandEnv("$HOME/.config/nim/state.json")
-	if cfg != nil && cfg.State.Path != "" {
-		statePath = os.ExpandEnv(cfg.State.Path)
-	}
-	backend := state.NewLocalBackend(statePath)
 	var currentState *state.State
 	var loadErr error
 	// Use provided context so signal cancellation propagates to spinner and backend.Load

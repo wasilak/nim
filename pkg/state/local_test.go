@@ -55,3 +55,34 @@ func TestLocalBackendLoadNormalizesMissingStatus(t *testing.T) {
 }
 
 // no helpers
+
+func TestLocalBackendSaveReplacesAtomically(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "state.json")
+	if err := os.WriteFile(path, []byte("old"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	b := NewLocalBackend(path)
+	if err := b.Save(context.Background(), NewState()); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := info.Mode().Perm(); perm != 0600 {
+		t.Errorf("state file mode = %04o, want 0600", perm)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 {
+		t.Errorf("expected only state.json in dir, got %d entries", len(entries))
+	}
+	if _, err := b.Load(context.Background()); err != nil {
+		t.Errorf("Load after Save: %v", err)
+	}
+}

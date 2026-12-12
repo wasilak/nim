@@ -95,9 +95,28 @@ func (b *LocalBackend) Save(ctx context.Context, s *State) error {
 		return fmt.Errorf("failed to marshal state: %w", err)
 	}
 
-	// Write to file with restricted permissions (user only)
-	if err := os.WriteFile(b.path, data, 0600); err != nil {
+	// Write to a temp file in the same directory, then rename: a crash mid-write
+	// leaves the previous state intact instead of a truncated file.
+	tmp, err := os.CreateTemp(dir, ".state-*.json")
+	if err != nil {
+		return fmt.Errorf("failed to create temp state file: %w", err)
+	}
+	tmpPath := tmp.Name()
+	defer os.Remove(tmpPath) // no-op after a successful rename
+
+	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
 		return fmt.Errorf("failed to write state file: %w", err)
+	}
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		return fmt.Errorf("failed to sync state file: %w", err)
+	}
+	if err := tmp.Close(); err != nil {
+		return fmt.Errorf("failed to close state file: %w", err)
+	}
+	if err := os.Rename(tmpPath, b.path); err != nil {
+		return fmt.Errorf("failed to replace state file: %w", err)
 	}
 
 	return nil
