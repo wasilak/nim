@@ -32,6 +32,10 @@ type StateConfig struct {
 type UIConfig struct {
 	// Output determines the default output format (plain, tree, json)
 	Output string `yaml:"output,omitempty"`
+
+	// Picker selects the interactive target picker: auto (fzf when on PATH,
+	// else builtin), fzf or builtin. NIM_PICKER overrides it.
+	Picker string `yaml:"picker,omitempty"`
 }
 
 // Config holds the complete nim tool configuration from ~/.nim/config.yaml

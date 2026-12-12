@@ -35,6 +35,22 @@ nim apply --diff            # Show diffs during apply
 `nim plan` or `nim apply`; run `nim plan` to refresh it. In zsh, quote IDs that
 contain `[`.
 
+### Interactive picker
+
+```bash
+nim plan -i                 # pick targets, then plan them
+nim apply -i                # pick targets, then apply (with the usual confirmation)
+nim apply -t '?'            # same as -i
+nim apply -t '?' -t Kind    # picked IDs plus explicit targets
+```
+
+With fzf on `PATH`, the picker is fzf with a diff preview of the highlighted
+item (`nim plan --diff -t <ID>`). TAB selects several items. Without fzf, a
+built-in list opens: type to filter, SPACE to select, ENTER to confirm, ESC to
+cancel. ENTER with nothing selected picks the item under the cursor. Set
+`ui.picker` or `NIM_PICKER` to `auto`, `fzf` or `builtin`. The picker needs a
+terminal; in a pipe or CI, `-i` fails.
+
 ### Shell completion
 
 `--target` values and the ID arguments of `state remove` and `state move`

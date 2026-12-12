@@ -3,6 +3,7 @@ module github.com/wasilak/nim
 go 1.27.5
 
 require (
+	charm.land/bubbletea/v2 v2.3.0
 	github.com/Digital-Shane/treeview/v2 v2.0.1
 	github.com/Masterminds/sprig/v3 v3.3.0
 	github.com/alecthomas/chroma/v3 v3.1.1
@@ -20,7 +21,6 @@ require (
 
 require (
 	charm.land/bubbles/v2 v2.2.2 // indirect
-	charm.land/bubbletea/v2 v2.3.0 // indirect
 	charm.land/lipgloss/v2 v2.1.1 // indirect
 	dario.cat/mergo v1.0.2 // indirect
 	github.com/Masterminds/goutils v1.1.1 // indirect

@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"github.com/wasilak/nim/pkg/engine"
 	"github.com/wasilak/nim/pkg/lock"
 	"github.com/wasilak/nim/pkg/output"
+	"github.com/wasilak/nim/pkg/picker"
 	"github.com/wasilak/nim/pkg/style"
 	"github.com/wasilak/nim/pkg/targetindex"
 	"github.com/wasilak/nim/pkg/ui"
@@ -21,12 +23,32 @@ type PlanApplyOptions struct {
 	Targets      []string
 	ShowDiff     bool   // If true, print contextual (syntax) diffs in output
 	Namespace    string // Namespace is the active namespace for this invocation (resolved by config.GetActiveNamespace).
+	Interactive  bool   // Interactive opens the target picker before planning.
 }
 
 func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 	if ctx == nil {
 		return fmt.Errorf("internal: context is nil")
 	}
+
+	// Resolve the picker and @status targets before taking the process lock:
+	// the picker's preview runs `nim plan` as a separate process.
+	targets, err := pickTargets(ctx, opts.Targets, opts.Interactive, opts.Namespace)
+	if err != nil {
+		if errors.Is(err, picker.ErrCancelled) {
+			fmt.Println("→ Nothing selected.")
+			return nil
+		}
+		return err
+	}
+	targets, ok, err := resolveTargets(ctx, targets, opts.Namespace)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return nil
+	}
+	opts.Targets = targets
 
 	// Acquire process lock to prevent concurrent nim invocations
 	holdingPID, err := lock.Acquire()
@@ -48,15 +70,6 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 	}
 	// Always release lock on exit
 	defer lock.Release()
-
-	targets, ok, err := resolveTargets(ctx, opts.Targets, opts.Namespace)
-	if err != nil {
-		return err
-	}
-	if !ok {
-		return nil
-	}
-	opts.Targets = targets
 
 	eng, err := engine.NewEngine()
 	if err != nil {

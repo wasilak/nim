@@ -23,11 +23,14 @@ var planCmd = &cobra.Command{
 	},
 }
 
+var planInteractiveFlag bool
+
 func init() {
 	planCmd.Flags().StringVarP(&planOutputFlag, "output", "o", "", "Output format (plain, tree, json)")
 	planCmd.Flags().StringArrayVarP(&planTargetFlags, "target", "t", nil, "Target specific resources (Kind, Kind/Group, Kind/Group[Item], /regex/, or @changed|@drifted|@pending|@orphan)")
 	planCmd.Flags().BoolVarP(&planDiffFlag, "diff", "d", false, "Show contextual diffs for file/package changes (unified view)")
 	planCmd.Flags().StringVarP(&planNamespaceFlag, "namespace", "n", "", "Active namespace for this invocation (overrides NIM_NAMESPACE env var)")
+	planCmd.Flags().BoolVarP(&planInteractiveFlag, "interactive", "i", false, "Pick targets interactively (fzf when on PATH, else a built-in list); also -t '?'")
 	registerTargetCompletion(planCmd)
 }
 
@@ -39,6 +42,7 @@ func runPlan(ctx context.Context) error {
 		OutputFormat: string(outputFormat),
 		Targets:      planTargetFlags,
 		ShowDiff:     planDiffFlag,
+		Interactive:  planInteractiveFlag,
 		Namespace:    config.GetActiveNamespace(planNamespaceFlag),
 	})
 }

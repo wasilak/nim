@@ -127,3 +127,17 @@ func TestCompleteCommand(t *testing.T) {
 		t.Fatalf("state remove completion:\n%s", out)
 	}
 }
+
+func TestPickTargets(t *testing.T) {
+	got, err := pickTargets(t.Context(), []string{"A/b"}, false, "default")
+	if err != nil || len(got) != 1 || got[0] != "A/b" {
+		t.Fatalf("no picker requested: %v %v", got, err)
+	}
+	if !pickRequested([]string{"?"}, false) || pickRequested([]string{"A"}, false) || !pickRequested(nil, true) {
+		t.Fatal("pickRequested")
+	}
+	// go test runs without a terminal on stdin.
+	if _, err := pickTargets(t.Context(), []string{"?"}, false, "default"); err == nil || !strings.Contains(err.Error(), "needs a terminal") {
+		t.Fatalf("want terminal error, got %v", err)
+	}
+}

@@ -22,11 +22,14 @@ var diffCmd = &cobra.Command{
 	},
 }
 
+var diffInteractiveFlag bool
+
 func init() {
 	diffCmd.Flags().StringVarP(&diffOutputFlag, "output", "o", "", "Output format (plain, tree, json)")
 	diffCmd.Flags().StringArrayVarP(&diffTargetFlags, "target", "t", nil, "Target specific resources (Kind, Kind/Group, Kind/Group[Item], /regex/, or @changed|@drifted|@pending|@orphan)")
 	diffCmd.Flags().StringVarP(&diffNamespaceFlag, "namespace", "n", "", "Active namespace for this invocation (overrides NIM_NAMESPACE env var)")
 
+	diffCmd.Flags().BoolVarP(&diffInteractiveFlag, "interactive", "i", false, "Pick targets interactively (fzf when on PATH, else a built-in list); also -t '?'")
 	registerTargetCompletion(diffCmd)
 	rootCmd.AddCommand(diffCmd)
 }
@@ -38,6 +41,7 @@ func runDiff(ctx context.Context) error {
 		OutputFormat: string(output.Format(diffOutputFlag)),
 		Targets:      diffTargetFlags,
 		ShowDiff:     true,
+		Interactive:  diffInteractiveFlag,
 		Namespace:    config.GetActiveNamespace(diffNamespaceFlag),
 	})
 }
