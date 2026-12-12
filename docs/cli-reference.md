@@ -25,6 +25,49 @@ nim apply --diff            # Show diffs during apply
 nim apply --no-handlers     # Apply without running onChange handlers
 ```
 
+## Discover
+
+`nim discover` lists what is installed but not managed: not in state and not
+declared in any manifest, in any namespace.
+
+```bash
+nim discover                                  # every supported kind, as a table
+nim discover --kind HomeBrewPackages          # one kind (repeatable)
+nim discover --kind ManagedFile --since 30d   # files changed in the last 30 days
+nim discover --format yaml                    # ready-to-use manifests on stdout
+nim discover --format json
+nim discover --write resources/90-discovered  # discovered-<kind>.yaml + copied files
+```
+
+| Kind | Source |
+|---|---|
+| HomeBrewPackages | `brew leaves --installed-on-request` (no dependencies) |
+| HomeBrewCasks | `brew list --cask --versions` |
+| HomeBrewTaps | `brew tap` |
+| NpmPackages | `npm list -g --depth=0 --json` |
+| CargoPackages | `cargo install --list` |
+| GoPackages | binaries in `go env GOBIN` / `GOPATH/bin` |
+| AppStoreApps | `mas list` |
+| ManagedFile | text files ≤ 256 KiB matching `discover.paths` (default `~/.config/*/`, `~/.*rc`, `~/.*profile`, `~/.gitconfig`) |
+
+`AISkillPackages` is not supported: the skills CLI does not report source repos.
+
+`--write` refuses to overwrite existing files unless `--force`. For files it
+copies each one into `DIR/files/<path relative to home>` and writes a
+`ManagedFile` with `sourceFile`. Files that look like secrets (names like
+`*token*`, `*secret*`, `id_*`, `*.pem`, `.netrc`, `credentials`; content with a
+private key, an AWS access key or a token assignment) are listed with a warning
+and never copied.
+
+Config (`~/.nim/config.yaml`):
+
+```yaml
+discover:
+  ignore:
+    HomeBrewPackages: ["python@*"]   # name globs per kind
+  paths: [".config/*/", ".*rc"]      # file globs relative to home
+```
+
 ## Handlers
 
 ```bash

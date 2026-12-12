@@ -228,3 +228,20 @@ type CoverageProvider interface {
 	// Returns nil, nil when the kind is not handled by this provider.
 	InstalledForKind(ctx context.Context, kind string) (map[string]string, error)
 }
+
+// DiscoveredItem is something installed on the machine, reported by a
+// Discoverer. Name is the item name as a manifest would declare it.
+type DiscoveredItem struct {
+	Kind    string `json:"kind"`
+	Name    string `json:"name"`
+	Version string `json:"version,omitempty"`
+	// Detail is extra human-readable information (an app name, a path).
+	Detail string `json:"detail,omitempty"`
+}
+
+// Discoverer is an optional interface for providers that can list what is
+// installed, for `nim discover`. The engine removes managed items.
+type Discoverer interface {
+	// Discover lists installed items of every kind this provider handles.
+	Discover(ctx context.Context) ([]DiscoveredItem, error)
+}

@@ -2,6 +2,7 @@ package provider
 
 import (
 	"fmt"
+	"slices"
 	"sync"
 )
 
@@ -171,4 +172,23 @@ func (r *Registry) CheckAvailable() map[string]struct {
 	}
 
 	return results
+}
+
+// KindsForProvider returns the kinds registered for a provider name, sorted.
+func KindsForProvider(name string) []string {
+	return globalRegistry.KindsForProvider(name)
+}
+
+// KindsForProvider returns the kinds registered for a provider name, sorted.
+func (r *Registry) KindsForProvider(name string) []string {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	var out []string
+	for k, n := range r.kindToProvider {
+		if n == name {
+			out = append(out, k)
+		}
+	}
+	slices.Sort(out)
+	return out
 }

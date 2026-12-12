@@ -88,6 +88,19 @@ type Config struct {
 
 	// Facts controls machine fact collection.
 	Facts FactsConfig `yaml:"facts,omitempty"`
+
+	// Discover controls `nim discover`.
+	Discover DiscoverConfig `yaml:"discover,omitempty"`
+}
+
+// DiscoverConfig controls `nim discover`.
+type DiscoverConfig struct {
+	// Ignore lists name globs per kind that discover never reports,
+	// e.g. {HomeBrewPackages: ["python@*"]}.
+	Ignore map[string][]string `yaml:"ignore,omitempty"`
+	// Paths are file globs relative to home scanned for unmanaged files; a
+	// trailing "/" scans a directory two levels deep. Empty = defaults.
+	Paths []string `yaml:"paths,omitempty"`
 }
 
 // FactsConfig controls machine fact collection.
