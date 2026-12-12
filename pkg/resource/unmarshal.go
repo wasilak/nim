@@ -51,6 +51,8 @@ func UnmarshalYAML(data []byte) (Resource, error) {
 		resource = &ManagedFilePartial{}
 	case KindHandler:
 		resource = &Handler{}
+	case KindGitRepositories:
+		resource = &GitRepositories{}
 	default:
 		return nil, fmt.Errorf("unknown resource kind: %s", typeInfo.Kind)
 	}
@@ -81,5 +83,6 @@ func ValidResourceKinds() []string {
 		KindAISkillPackages,
 		KindAppStoreApps,
 		KindManagedFilePartial,
+		KindGitRepositories,
 	}
 }

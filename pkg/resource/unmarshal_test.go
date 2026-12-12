@@ -509,6 +509,7 @@ func TestValidResourceKinds(t *testing.T) {
 		"AISkillPackages",
 		"AppStoreApps",
 		"ManagedFilePartial",
+		"GitRepositories",
 	}
 
 	if len(kinds) != len(expected) {

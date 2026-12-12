@@ -78,6 +78,12 @@ func NewEngine(ctx context.Context) (*Engine, error) {
 	providerMap[providerAppStore] = appStoreProvider
 	provider.Register(providerAppStore, appStoreProvider, resource.KindAppStoreApps)
 
+	// GitProvider
+	gitProvider := providers.NewGitProvider()
+	gitProvider.DiscoverRoots = cfg.Discover.GitRoots
+	providerMap[providerGit] = gitProvider
+	provider.Register(providerGit, gitProvider, resource.KindGitRepositories)
+
 	return &Engine{
 		Config:          cfg,
 		TemplateContext: tctx,

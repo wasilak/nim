@@ -36,6 +36,8 @@ var modes = map[string]string{
 	resource.KindHomeBrewPackages: ModeRecord,
 	resource.KindHomeBrewCasks:    ModeRecord,
 	resource.KindAppStoreApps:     ModeRecord,
+	// Only repos with lock: true are pinned (others carry MetaNoLock).
+	resource.KindGitRepositories: ModeEnforce,
 }
 
 // ModeFor returns the lock mode of kind ("" = not locked).

@@ -22,6 +22,7 @@ up to date for the items it changes.
 | GoPackages | enforce | `go install path@version` (versions from `go version -m`) |
 | HomeBrewPackages, HomeBrewCasks | record | records the version; plan warns on a mismatch; never downgrades |
 | AppStoreApps | record | records only |
+| GitRepositories | enforce | checks out the recorded commit, only for repos with `lock: true` |
 
 Precedence: an explicit `version` in the manifest > the lock > latest. A
 manifest version that differs from the lock updates the lock on apply.

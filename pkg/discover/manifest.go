@@ -38,6 +38,13 @@ var specBuilders = map[string]func(items []provider.DiscoveredItem, home string)
 		}
 		return map[string]any{"apps": apps}
 	},
+	resource.KindGitRepositories: func(items []provider.DiscoveredItem, home string) map[string]any {
+		var repos []map[string]any
+		for _, it := range items {
+			repos = append(repos, map[string]any{"url": it.Detail, "path": TildePath(it.Name, home)})
+		}
+		return map[string]any{"repos": repos}
+	},
 	resource.KindManagedFile: func(items []provider.DiscoveredItem, home string) map[string]any {
 		var files []map[string]any
 		for _, it := range items {

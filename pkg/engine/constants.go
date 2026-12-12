@@ -9,4 +9,5 @@ const (
 	providerAISkill     = "aiskill"
 	providerPartialFile = "partialfile"
 	providerAppStore    = "appstore"
+	providerGit         = "git"
 )

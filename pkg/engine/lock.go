@@ -38,6 +38,9 @@ func applyLockToGroups(lock *versionlock.File, groups []resource.ResourceGroup[a
 		}
 		for ii := range g.Items {
 			it := &g.Items[ii]
+			if it.Metadata[resource.MetaNoLock] == "true" {
+				continue
+			}
 			id := itemID(g.Kind, g.Name, it.Name)
 			entry, has := lock.Entries[id]
 			switch {
@@ -103,6 +106,25 @@ func (e *Engine) installedVersions(ctx context.Context, kind string) (map[string
 	return nil, fmt.Errorf("%s cannot report installed versions", kind)
 }
 
+// itemVersion returns the installed version of one item, using the
+// provider's per-item lookup when it has one and a per-kind cache otherwise.
+func (e *Engine) itemVersion(ctx context.Context, kind string, it resource.ResourceItem, cache map[string]map[string]string) (string, error) {
+	if name, ok := provider.ProviderNameForKind(kind); ok {
+		if iv, ok := e.Providers[name].(provider.ItemVersioner); ok {
+			v, _ := iv.InstalledVersion(ctx, it)
+			return v, nil
+		}
+	}
+	if _, done := cache[kind]; !done {
+		v, err := e.installedVersions(ctx, kind)
+		if err != nil {
+			return "", err
+		}
+		cache[kind] = v
+	}
+	return cache[kind][it.Name], nil
+}
+
 // LockRow compares one locked item with the installed version.
 type LockRow struct {
 	ID        string `json:"id"`
@@ -138,19 +160,19 @@ func (e *Engine) LockStatus(ctx context.Context, activeNS string, targets []stri
 		if mode == "" {
 			continue
 		}
-		if _, done := installedByKind[g.Kind]; !done {
-			v, err := e.installedVersions(ctx, g.Kind)
-			if err != nil {
-				return nil, nil, false, fmt.Errorf("%s: %w", g.Kind, err)
-			}
-			installedByKind[g.Kind] = v
-		}
 		for _, it := range g.Items {
+			if it.Metadata[resource.MetaNoLock] == "true" {
+				continue
+			}
 			if len(matches) > 0 && !slices.ContainsFunc(matches, func(m TargetMatch) bool { return m.Matches(g.Kind, g.Name, it.Name) }) {
 				continue
 			}
+			installed, err := e.itemVersion(ctx, g.Kind, it, installedByKind)
+			if err != nil {
+				return nil, nil, false, fmt.Errorf("%s: %w", g.Kind, err)
+			}
 			id := itemID(g.Kind, g.Name, it.Name)
-			rows = append(rows, LockRow{ID: id, Kind: g.Kind, Mode: mode, Locked: lock.Entries[id].Version, Installed: installedByKind[g.Kind][it.Name]})
+			rows = append(rows, LockRow{ID: id, Kind: g.Kind, Mode: mode, Locked: lock.Entries[id].Version, Installed: installed})
 		}
 	}
 	slices.SortFunc(rows, func(a, b LockRow) int { return strings.Compare(a.ID, b.ID) })
@@ -194,21 +216,15 @@ func (e *Engine) updateLockAfterApply(ctx context.Context, result *PlanResult, c
 	now := time.Now()
 	dirty := false
 	installed := map[string]map[string]string{}
-	record := func(kind, group, item, version string) {
-		if versionlock.ModeFor(kind) == "" {
+	record := func(kind, group string, it resource.ResourceItem) {
+		if versionlock.ModeFor(kind) == "" || it.Metadata[resource.MetaNoLock] == "true" {
 			return
 		}
+		version := it.Version
 		if version == "" || version == "latest" {
-			if _, ok := installed[kind]; !ok {
-				v, err := e.installedVersions(ctx, kind)
-				if err != nil {
-					v = map[string]string{}
-				}
-				installed[kind] = v
-			}
-			version = installed[kind][item]
+			version, _ = e.itemVersion(ctx, kind, it, installed)
 		}
-		if version != "" && lock.Set(itemID(kind, group, item), kind, version, hostname, now) {
+		if version != "" && lock.Set(itemID(kind, group, it.Name), kind, version, hostname, now) {
 			dirty = true
 		}
 	}
@@ -216,14 +232,18 @@ func (e *Engine) updateLockAfterApply(ctx context.Context, result *PlanResult, c
 		for _, a := range p.Additions {
 			for _, it := range a.Items {
 				if changed[itemID(a.Kind, a.Group, it.Name)] {
-					record(a.Kind, a.Group, it.Name, it.Version)
+					record(a.Kind, a.Group, it)
 				}
 			}
 		}
 		for _, m := range p.Modifications {
 			for _, c := range m.Changes {
-				if changed[itemID(m.Kind, m.Group, c.ItemName)] {
-					record(m.Kind, m.Group, c.ItemName, c.NewState.Version)
+				id := itemID(m.Kind, m.Group, c.ItemName)
+				_, locked := lock.Entries[id]
+				// Item metadata is not in a change: only update existing
+				// entries or pinned versions (never pin an unlocked repo).
+				if changed[id] && (locked || c.NewState.Version != "") {
+					record(m.Kind, m.Group, resource.ResourceItem{Name: c.ItemName, Version: c.NewState.Version})
 				}
 			}
 		}

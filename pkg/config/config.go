@@ -101,6 +101,8 @@ type DiscoverConfig struct {
 	// Paths are file globs relative to home scanned for unmanaged files; a
 	// trailing "/" scans a directory two levels deep. Empty = defaults.
 	Paths []string `yaml:"paths,omitempty"`
+	// GitRoots are directories scanned for git repositories (default ~/git).
+	GitRoots []string `yaml:"gitRoots,omitempty"`
 }
 
 // FactsConfig controls machine fact collection.

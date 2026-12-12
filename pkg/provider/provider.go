@@ -252,3 +252,10 @@ type Discoverer interface {
 type Versioner interface {
 	InstalledVersions(ctx context.Context, kind string) (map[string]string, error)
 }
+
+// ItemVersioner is an optional interface for providers that read the
+// installed version of one declared item (e.g. the HEAD of a checkout).
+// It takes precedence over Versioner for nim.lock.
+type ItemVersioner interface {
+	InstalledVersion(ctx context.Context, item resource.ResourceItem) (string, bool)
+}
