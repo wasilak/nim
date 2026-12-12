@@ -4,7 +4,6 @@
 **Import Task Master's development workflow commands and guidelines, treat as if import is in the main CLAUDE.md file.**
 @./.taskmaster/CLAUDE.md
 
-<!-- GSD:project-start source:PROJECT.md -->
 ## Project
 
 **Nim**
@@ -16,16 +15,14 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 ### Constraints
 
 - **Compatibility**: Resources with no `metadata.namespace` must continue to work exactly as today when no namespace is set — zero breaking changes for existing dotfiles configs
-- **Tech stack**: Go 1.26, Cobra CLI, Sprig templates — no new dependencies preferred
+- **Tech stack**: Go 1.27, Cobra CLI, Sprig templates — no new dependencies preferred
 - **Testing**: stdlib `testing` only; table-driven tests following existing patterns in `pkg/providers/file_test.go` and `pkg/resource/generator_test.go`
 - **Architecture**: No `context.Background()` in `pkg/`; wrap all errors with `fmt.Errorf("...: %w", err)`
-<!-- GSD:project-end -->
 
-<!-- GSD:stack-start source:codebase/STACK.md -->
 ## Technology Stack
 
 ## Languages
-- Go 1.26.2 - Entire application (`main.go`, `cmd/`, `pkg/`)
+- Go 1.27.5 - Entire application (`main.go`, `cmd/`, `pkg/`)
 - Ruby - Homebrew formula (`Formula/nim.rb`)
 ## Runtime
 - Go runtime (CGO disabled; fully static binaries)
@@ -72,16 +69,14 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 - No `.nvmrc`, `.python-version`, or other language version files
 - `Makefile` — thin wrapper over Dagger pipeline invocations
 ## Platform Requirements
-- Go 1.26.2+
+- Go 1.27.5+
 - Dagger CLI (for `make build` / `make test`)
 - `brew` (optional, for Homebrew provider testing)
 - Static binaries, CGO disabled (`CGO_ENABLED=0`)
 - Cross-compiled targets: `linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`
 - Distributed via: GitHub Releases (zip archives), Homebrew tap (`Formula/nim.rb`)
 - No containerized runtime — pure CLI binary
-<!-- GSD:stack-end -->
 
-<!-- GSD:conventions-start source:CONVENTIONS.md -->
 ## Conventions
 
 ## Naming
@@ -123,9 +118,7 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 - No linter config (`.golangci.yml`) found — `go vet` is the enforced gate
 - Short variable names (`r`, `res`, `cfg`) acceptable in short scopes; descriptive names in long functions
 - Prefer early returns over deep nesting
-<!-- GSD:conventions-end -->
 
-<!-- GSD:architecture-start source:ARCHITECTURE.md -->
 ## Architecture
 
 ## Pattern
@@ -165,30 +158,3 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 - `pkg/providers/go.go` — `go install` packages
 - `pkg/providers/cargo.go` — `cargo install` packages
 - `pkg/providers/aiskill.go` — AI skill resources
-<!-- GSD:architecture-end -->
-
-<!-- GSD:skills-start source:skills/ -->
-## Project Skills
-
-No project skills found. Add skills to any of: `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, `.github/skills/`, or `.codex/skills/` with a `SKILL.md` index file.
-<!-- GSD:skills-end -->
-
-<!-- GSD:workflow-start source:GSD defaults -->
-## GSD Workflow Enforcement
-
-Before using Edit, Write, or other file-changing tools, start work through a GSD command so planning artifacts and execution context stay in sync.
-
-Use these entry points:
-- `/gsd-quick` for small fixes, doc updates, and ad-hoc tasks
-- `/gsd-debug` for investigation and bug fixing
-- `/gsd-execute-phase` for planned phase work
-
-Do not make direct repo edits outside a GSD workflow unless the user explicitly asks to bypass it.
-<!-- GSD:workflow-end -->
-
-<!-- GSD:profile-start -->
-## Developer Profile
-
-> Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
-> This section is managed by `generate-claude-profile` -- do not edit manually.
-<!-- GSD:profile-end -->

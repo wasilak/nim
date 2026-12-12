@@ -32,7 +32,7 @@ ci/ci
 # Taskmaster state (machine-specific) - keep out of git
 .taskmaster/state.json
 
-# GSD planning docs (local-only)
+# Local tool state - never commit
 .planning/
 .serena/
 .taskmaster/
