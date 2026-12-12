@@ -135,6 +135,8 @@ func runCapture(ctx context.Context, query string) error {
 	styled := diff.NewStyledEngine()
 	for _, in := range inputs {
 		in.Markers = providers.ResolveMarkers(in.Item.FileExtra, global)
+		in.Context = eng.TemplateContext
+		in.ValuesFile = filepath.Join(eng.Config.DotfilesRoot, "values.yaml")
 		res, err := capture.Prepare(in)
 		if err != nil {
 			return err

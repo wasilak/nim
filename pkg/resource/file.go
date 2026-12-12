@@ -26,6 +26,9 @@ type FileItemExtra struct {
 	// IgnoreMarkers is the merged spec-level marker override (nil = use the
 	// global config). Not persisted.
 	IgnoreMarkers *IgnoreMarkersSpec `json:"-"`
+
+	// Vars are the manifest variables the template was rendered with. Not persisted.
+	Vars map[string]any `json:"-"`
 }
 
 // ManagedFile defines a single file to manage.
@@ -283,6 +286,7 @@ func (r ManagedFile) ToGroup() ResourceGroup[any] {
 				GeneratorIndex: f.GeneratorIndex,
 				GeneratedFrom:  f.GeneratedFrom,
 				IgnoreMarkers:  overlayIgnoreMarkers(r.Spec.IgnoreMarkers, f.IgnoreMarkers),
+				Vars:           f.Vars,
 			},
 		})
 	}

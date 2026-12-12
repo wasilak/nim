@@ -10,6 +10,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/wasilak/nim/pkg/config"
 	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/textregion"
 	"gopkg.in/yaml.v3"
@@ -54,6 +55,10 @@ type Input struct {
 	Resource resource.Resource
 	Item     resource.ResourceItem
 	Markers  textregion.Markers
+	// Context is the template context, needed for templated sources.
+	Context *config.TemplateContext
+	// ValuesFile is values.yaml, for "value comes from" hints.
+	ValuesFile string
 }
 
 // Prepare computes the capture of one ManagedFile item.

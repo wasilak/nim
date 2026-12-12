@@ -42,6 +42,26 @@ nim capture ~/.zshrc --yes --git-add --commit -m "zsh: add alias"
 | `source: \|` (inline) | the block in the manifest, in place; the rest of the file is byte-identical |
 | `template: true`, generators | literal template text; parts from `{{ ... }}` are reported (see below) |
 
+### Templated files
+
+For `template: true` (and `generator.template`), capture renders the template
+with source mapping: every output byte is traced to literal template text or
+to a `{{ ... }}` action.
+
+- A changed line that comes only from literal text is patched in the template.
+- A changed line that comes from an action is not written. Capture prints the
+  template line and, for a simple `{{ .Values.x }}`, the `values.yaml` key and
+  line, e.g. `zshrc.tmpl:1: {{ .Values.editor }} (value comes from values.yaml key editor at values.yaml:12)`.
+- Literal text inside `if`/`with` branches is patched; text inside `range` is
+  treated as an action (it repeats).
+- `{{ template }}`/`{{ define }}` across files is not followed.
+- After patching, the template is rendered again and must produce exactly the
+  expected output; otherwise nothing is written.
+- Generator files from `sourceFilePattern` are copied raw, so capture writes
+  them back like a plain `sourceFile`.
+
+Summary example: `2 hunk(s): 1 patched in zshrc.tmpl, 1 need a manual change`.
+
 - Ignored regions and lines (`nim:ignore-*`) are never copied into the repo;
   the source keeps its own region bodies.
 - If an inline block contains template expressions, capture shows the change
