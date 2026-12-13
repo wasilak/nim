@@ -3,7 +3,7 @@ class Nim < Formula
   homepage "https://github.com/wasilak/nim"
   url "https://github.com/wasilak/nim/archive/refs/tags/v0.0.0.tar.gz"
   sha256 "TODO"
-  license "MIT"
+  license "GPL-3.0-only"
 
   depends_on "go" => :build
 

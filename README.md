@@ -3,7 +3,7 @@
 > **Declarative dotfiles management for developers who treat their environment like infrastructure.**
 
 [![Go Version](https://img.shields.io/badge/go-1.27+-00ADD8?style=flat&logo=go)](https://golang.org/)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
 Nim brings Terraform-inspired workflows to your dotfiles. Declare your desired state in YAML, compute diffs, and apply changes — including **clean removals** when you stop using a tool.
 
@@ -132,4 +132,4 @@ go test ./...
 
 ## License
 
-[MIT](LICENSE)
+[GPL-3.0](LICENSE) — free to use, change and share; changes you distribute must stay under GPL-3.0. Provided without any warranty or liability (sections 15–16).
