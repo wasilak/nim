@@ -178,7 +178,7 @@ New `AGENTS.md` in the repo root, one source for all agents. The repo has no
 2. `site/` with Docusaurus, theme, landing, guides migrated from `docs/`.
 3. Pages deploy workflow + `make docs-version` in the release flow.
 4. git-cliff, `CHANGELOG.md`, release notes in CI.
-5. `AGENTS.md`. README links to the site (done).
+5. `AGENTS.md` (done). README links to the site (done).
 
 ## Decisions (2026-12-13)
 
