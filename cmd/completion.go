@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -124,11 +125,7 @@ plan diff. NIM_FZF_TAB=0 keeps the standard completion.
 func writeCompletion(w io.Writer, shell string) error {
 	switch shell {
 	case "zsh":
-		if err := rootCmd.GenZshCompletion(w); err != nil {
-			return err
-		}
-		_, err := io.WriteString(w, zshFzfHook)
-		return err
+		return writeZshCompletion(w)
 	case "bash":
 		return rootCmd.GenBashCompletionV2(w, true)
 	case "fish":
@@ -137,6 +134,31 @@ func writeCompletion(w io.Writer, shell string) error {
 		return rootCmd.GenPowerShellCompletionWithDesc(w)
 	}
 	return fmt.Errorf("unknown shell %q (bash, zsh, fish, powershell)", shell)
+}
+
+// cobraZshTail is the end of cobra's zsh script: it runs _nim when the file
+// is autoloaded from fpath (e.g. installed by Homebrew).
+const cobraZshTail = "# don't run the completion function when being source-ed or eval-ed\n" +
+	"if [ \"$funcstack[1]\" = \"_nim\" ]; then\n    _nim\nfi\n"
+
+// writeZshCompletion writes cobra's script plus the fzf hook. The autoload
+// call at the end of cobra's script moves after the hook and goes through
+// _nim_with_fzf, so the first TAB already uses fzf when the file is
+// autoloaded from fpath; sourcing the script works as before.
+func writeZshCompletion(w io.Writer) error {
+	var buf strings.Builder
+	if err := rootCmd.GenZshCompletion(&buf); err != nil {
+		return err
+	}
+	script := buf.String()
+	if !strings.Contains(script, cobraZshTail) {
+		return fmt.Errorf("unexpected cobra zsh script layout (autoload block not found)")
+	}
+	script = strings.Replace(script, cobraZshTail, "", 1) + zshFzfHook +
+		"\n# Autoloaded from fpath: run the completion now.\n" +
+		"if [ \"$funcstack[1]\" = \"_nim\" ]; then\n    _nim_with_fzf \"$@\"\nfi\n"
+	_, err := io.WriteString(w, script)
+	return err
 }
 
 func init() {

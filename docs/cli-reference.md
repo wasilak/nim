@@ -211,9 +211,11 @@ kinds first, then `Kind/Group`, then items with their status and manifest
 location (`drifted · resources/10-shell/zsh.yaml:4`). It also covers the ID
 arguments of `state remove`, `state move`, `why` and `capture`.
 
+Homebrew (`brew install wasilak/tap/nim-cli`) installs the zsh completion
+file, so TAB works right away (fzf included, from the first TAB). Otherwise:
+
 ```bash
-# zsh (add to ~/.zshrc, after compinit; use this script, not an older one
-# installed by a package manager, to get the fzf TAB)
+# zsh (add to ~/.zshrc, after compinit)
 source <(nim completion zsh)
 # bash
 source <(nim completion bash)
