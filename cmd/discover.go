@@ -32,9 +32,10 @@ var (
 )
 
 var discoverCmd = &cobra.Command{
-	Use:          "discover",
-	Short:        "Find installed but unmanaged packages and files",
-	SilenceUsage: true,
+	ValidArgsFunction: cobra.NoFileCompletions,
+	Use:               "discover",
+	Short:             "Find installed but unmanaged packages and files",
+	SilenceUsage:      true,
 	Long: `discover lists what is installed on this machine but not managed by nim
 (not in state and not declared in any manifest, in any namespace), and can
 write ready-to-use manifests for it.

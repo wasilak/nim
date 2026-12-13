@@ -42,11 +42,7 @@ facts:
 # UI settings
 ui:
   output: plain        # default output format: plain, tree or json
-  picker: auto         # target picker for -i / -t '?': auto, fzf or builtin
 ```
-
-`NIM_PICKER` overrides `ui.picker`. `auto` uses fzf when it is on `PATH`,
-otherwise the built-in list.
 
 ## Values: `~/.config/nim/values.yaml`
 

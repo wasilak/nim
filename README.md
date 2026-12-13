@@ -27,7 +27,7 @@ Traditional dotfile managers (chezmoi, stow) apply changes forward but never cle
 
 ## Highlights
 
-- **Targets with completion** — `nim apply -t <TAB>`, `-t @drifted`, or pick interactively with `-i` (fzf or built-in).
+- **Targets with completion** — `nim apply -t <TAB>`, `-t @drifted`, or pick interactively with `-i`; fzf is built in (also on TAB in zsh), nothing to install.
 - **Ignore markers** — `nim:ignore-start` / `nim:ignore-end` / `nim:ignore-line` keep machine-local lines out of diffs and apply.
 - **Handlers** — `notify` / `onChange` run `skhd --reload`, `killall Dock` and friends once, only when something changed.
 - **Profiles from machine facts** — `profiles.yaml` picks `private` or `work` from hostname, MDM enrollment and your own checks; `nim whoami` explains it.

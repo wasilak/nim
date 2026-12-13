@@ -19,9 +19,10 @@ var (
 )
 
 var whoamiCmd = &cobra.Command{
-	Use:          "whoami",
-	Short:        "Show the active profile, why it was chosen, and machine facts",
-	SilenceUsage: true,
+	ValidArgsFunction: cobra.NoFileCompletions,
+	Use:               "whoami",
+	Short:             "Show the active profile, why it was chosen, and machine facts",
+	SilenceUsage:      true,
 	Example: `  nim whoami
   nim whoami --facts
   nim whoami --output json

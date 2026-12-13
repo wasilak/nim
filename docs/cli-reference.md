@@ -185,21 +185,27 @@ nim apply -t '?'            # same as -i
 nim apply -t '?' -t Kind    # picked IDs plus explicit targets
 ```
 
-With fzf on `PATH`, the picker is fzf with a diff preview of the highlighted
-item (`nim plan --diff -t <ID>`). TAB selects several items. Without fzf, a
-built-in list opens: type to filter, SPACE to select, ENTER to confirm, ESC to
-cancel. ENTER with nothing selected picks the item under the cursor. Set
-`ui.picker` or `NIM_PICKER` to `auto`, `fzf` or `builtin`. The picker needs a
-terminal; in a pipe or CI, `-i` fails.
+The picker is [fzf](https://github.com/junegunn/fzf), built into nim (nothing
+to install). It opens below the prompt, like fzf's Ctrl-R: type to filter, TAB
+to select several items, `?` to show the plan diff of the highlighted item,
+ENTER to confirm, ESC to cancel. `FZF_DEFAULT_OPTS` (colors, key bindings)
+applies. The picker needs a terminal; in a pipe or CI, `-i` fails.
 
 ### Shell completion
 
-`--target` values and the ID arguments of `state remove` and `state move`
-complete with TAB: kinds first, then `Kind/Group`, then items with their status
-and manifest location (`drifted · resources/10-shell/zsh.yaml:4`).
+In zsh, TAB after `-t`/`--target` opens the same built-in fzf below the prompt,
+pre-filled with what you typed. A single match is inserted at once; several
+picks are inserted as `'A' -t 'B'`. `NIM_FZF_TAB=0` keeps the standard
+completion.
+
+The standard completion (bash, fish, and zsh with `NIM_FZF_TAB=0`) completes
+kinds first, then `Kind/Group`, then items with their status and manifest
+location (`drifted · resources/10-shell/zsh.yaml:4`). It also covers the ID
+arguments of `state remove`, `state move`, `why` and `capture`.
 
 ```bash
-# zsh (add to ~/.zshrc)
+# zsh (add to ~/.zshrc, after compinit; use this script, not an older one
+# installed by a package manager, to get the fzf TAB)
 source <(nim completion zsh)
 # bash
 source <(nim completion bash)

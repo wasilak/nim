@@ -142,3 +142,14 @@ func TestApplyLockToGroupsRecordMode(t *testing.T) {
 		t.Fatalf("warnings = %v", warnings)
 	}
 }
+
+func TestPlanItemTargetNotInStateMatches(t *testing.T) {
+	e, _, _ := lockEngine(t, map[string]string{"npm.yaml": npmManifest}, nil)
+	result, err := e.Plan(t.Context(), PlanOptions{Namespace: "default", Targets: []string{"NpmPackages/dev[eslint]", "NpmPackages/dev[nope]"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(result.UnmatchedTargets, ",") != "NpmPackages/dev[nope]" {
+		t.Fatalf("unmatched = %v", result.UnmatchedTargets)
+	}
+}

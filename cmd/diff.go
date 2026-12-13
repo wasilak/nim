@@ -13,10 +13,11 @@ var diffTargetFlags []string
 var diffNamespaceFlag string
 
 var diffCmd = &cobra.Command{
-	Use:          "diff",
-	SilenceUsage: true,
-	Short:        "Alias for 'plan --diff'",
-	Long:         "Show contextual diffs for what would change. Equivalent to 'nim plan --diff'.",
+	ValidArgsFunction: cobra.NoFileCompletions,
+	Use:               "diff",
+	SilenceUsage:      true,
+	Short:             "Alias for 'plan --diff'",
+	Long:              "Show contextual diffs for what would change. Equivalent to 'nim plan --diff'.",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runDiff(cmd.Context())
 	},
