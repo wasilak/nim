@@ -56,12 +56,3 @@ func ParseResourceID(id string) (ResourceID, error) {
 
 	return rid, nil
 }
-
-// MustParseResourceID is like ParseResourceID but panics on error.
-func MustParseResourceID(id string) ResourceID {
-	rid, err := ParseResourceID(id)
-	if err != nil {
-		panic(err)
-	}
-	return rid
-}

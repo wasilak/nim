@@ -36,8 +36,7 @@ func (simplePublisher) Publish(level ui.MessageLevel, msg string) {
 // for long-running CLI flows. Usage: rootCmd.PersistentPreRunE = SpinnerMiddleware()
 func SpinnerMiddleware() func(cmd *cobra.Command, args []string) error {
 	return func(cmd *cobra.Command, args []string) error {
-		// Attach a Publisher implementation to the command context so
-		// subcommands can retrieve it using ui.PublisherFromContext.
+		// Attach a Publisher implementation to the command context.
 		ctx := ui.ContextWithPublisher(cmd.Context(), simplePublisher{})
 		cmd.SetContext(ctx)
 		fmt.Print("") // noop to satisfiy static checks

@@ -45,9 +45,6 @@ var modes = map[string]string{
 // ModeFor returns the lock mode of kind ("" = not locked).
 func ModeFor(kind string) string { return modes[kind] }
 
-// SetMode registers a lock mode for a kind (used by new kinds).
-func SetMode(kind, mode string) { modes[kind] = mode }
-
 // Entry is one locked item.
 type Entry struct {
 	Version  string    `json:"version"`

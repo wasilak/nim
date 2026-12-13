@@ -4,13 +4,10 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
-	"strings"
 
 	"github.com/wasilak/nim/pkg/audit"
 	"github.com/wasilak/nim/pkg/config"
 	"github.com/wasilak/nim/pkg/provider"
-	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/state"
 	"github.com/wasilak/nim/pkg/style"
 	"github.com/wasilak/nim/pkg/ui"
@@ -234,93 +231,6 @@ func runDoctor(ctx context.Context) error {
 	}
 
 	return nil
-}
-
-// validateResources scans all YAML files in the resources directory and validates them.
-// It returns a list of validation errors with file paths.
-func validateResources(ctx context.Context, configDir, valuesPath string) ([]string, error) {
-	var errors []string
-
-	// Load values for templating
-	values, _ := config.LoadValues(valuesPath)
-
-	// Create template context
-	envVars := make(map[string]string)
-	for _, e := range os.Environ() {
-		if i := strings.Index(e, "="); i > 0 {
-			envVars[e[:i]] = e[i+1:]
-		}
-	}
-	hostname, _ := os.Hostname()
-	tctx := &config.TemplateContext{
-		Env:    envVars,
-		OS:     config.OSInfo{Hostname: hostname},
-		Values: values,
-	}
-
-	// Create loader
-	loader := resource.NewLoader(configDir, tctx)
-	_ = loader // Not used directly, but we walk manually below
-
-	// Walk the directory manually to validate each file
-	resourcesDir := filepath.Join(configDir, "resources")
-	_, err := os.Stat(resourcesDir)
-	if os.IsNotExist(err) {
-		// No resources directory yet - that's OK
-		return errors, nil
-	}
-
-	err = filepath.Walk(resourcesDir, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-
-		// Skip directories
-		if info.IsDir() {
-			return nil
-		}
-
-		// Only process YAML files
-		ext := strings.ToLower(filepath.Ext(path))
-		if ext != ".yaml" && ext != ".yml" {
-			return nil
-		}
-
-		// Allow cancellation between files
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-
-		// Read file
-		data, err := os.ReadFile(path)
-		if err != nil {
-			errors = append(errors, fmt.Sprintf("%s: cannot read file: %v", path, err))
-			return nil
-		}
-
-		// Try to unmarshal (this validates apiVersion and kind)
-		res, err := resource.UnmarshalYAML(data)
-		if err != nil {
-			errors = append(errors, fmt.Sprintf("%s: %v", path, err))
-			return nil
-		}
-
-		// Validate the resource struct
-		if err := res.Validate(); err != nil {
-			errors = append(errors, fmt.Sprintf("%s: %v", path, err))
-			return nil
-		}
-
-		return nil
-	})
-
-	if err != nil {
-		errors = append(errors, fmt.Sprintf("failed to walk resources directory: %v", err))
-	}
-
-	return errors, nil
 }
 
 func init() {

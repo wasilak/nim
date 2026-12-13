@@ -50,13 +50,6 @@ func filterResourceGroupsByTargets(groups []resource.ResourceGroup[any], targets
 	return out
 }
 
-// matchesKind returns true if the target kind matches the resource kind.
-// Only the full/display kind (e.g. "HomebrewPackages") is accepted.
-// Matching is case-insensitive.
-func matchesKind(targetKind, resourceKind string) bool {
-	return strings.EqualFold(targetKind, resourceKind)
-}
-
 // (removed kindToFullKind) Full/display kinds are used directly in resources.
 
 // filterPlanByTargets trims a provider.GroupPlan to include only items that match targets.

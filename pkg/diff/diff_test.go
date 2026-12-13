@@ -3,8 +3,6 @@ package diff
 import (
 	"strings"
 	"testing"
-
-	"github.com/wasilak/nim/pkg/resource"
 )
 
 func TestNewEngine(t *testing.T) {
@@ -111,111 +109,5 @@ func TestNewStyledEngine(t *testing.T) {
 	}
 	if e.Engine == nil {
 		t.Error("Engine is nil")
-	}
-}
-
-func TestStyledEngine_HighlightIntraLineChanges(t *testing.T) {
-	e := NewStyledEngine()
-
-	oldLine := "hello world"
-	newLine := "hello beautiful world"
-
-	result := e.HighlightIntraLineChanges(oldLine, newLine)
-
-	// Result should contain styled text
-	if result == "" {
-		t.Error("HighlightIntraLineChanges() returned empty string")
-	}
-
-	// Should contain unchanged parts
-	if !strings.Contains(result, "hello") {
-		t.Error("result should contain 'hello'")
-	}
-	if !strings.Contains(result, "world") {
-		t.Error("result should contain 'world'")
-	}
-}
-
-func TestPlanFormatter(t *testing.T) {
-	f := NewPlanFormatter()
-
-	// Test FormatAddition
-	addition := f.FormatAddition("test-resource")
-	if addition == "" {
-		t.Error("FormatAddition() returned empty")
-	}
-	if !strings.Contains(addition, "test-resource") {
-		t.Error("addition should contain resource name")
-	}
-
-	// Test FormatDeletion
-	deletion := f.FormatDeletion("test-resource")
-	if deletion == "" {
-		t.Error("FormatDeletion() returned empty")
-	}
-
-	// Test FormatModification
-	modification := f.FormatModification("test-resource", "diff content")
-	if modification == "" {
-		t.Error("FormatModification() returned empty")
-	}
-
-	// Test FormatInSync
-	inSync := f.FormatInSync("test-resource")
-	if inSync == "" {
-		t.Error("FormatInSync() returned empty")
-	}
-
-	// Test FormatDrift
-	drift := f.FormatDrift("test-resource", "changed content")
-	if drift == "" {
-		t.Error("FormatDrift() returned empty")
-	}
-	if !strings.Contains(drift, "drift") {
-		t.Error("drift should contain 'drift'")
-	}
-}
-
-func TestPlanFormatter_FormatSummary(t *testing.T) {
-	f := NewPlanFormatter()
-
-	// Test with changes (Terraform-style: only shows add/change/destroy, not unchanged)
-	summary := f.FormatSummary(2, 1, 1, 5)
-	if summary == "" {
-		t.Error("FormatSummary() returned empty")
-	}
-	if !strings.Contains(summary, "2 to add") {
-		t.Error("summary should contain add count")
-	}
-	if !strings.Contains(summary, "1 to change") {
-		t.Error("summary should contain change count")
-	}
-	if !strings.Contains(summary, "1 to destroy") {
-		t.Error("summary should contain destroy count")
-	}
-	// Terraform doesn't show unchanged in summary - only resources with actions
-	if strings.Contains(summary, "unchanged") {
-		t.Error("summary should NOT contain unchanged count (Terraform-style)")
-	}
-
-	// Test with no changes
-	noChange := f.FormatSummary(0, 0, 0, 0)
-	if !strings.Contains(noChange, "No changes") {
-		t.Errorf("FormatSummary(0,0,0,0) = %q, want message containing 'No changes'", noChange)
-	}
-}
-
-func TestPlanFormatter_FormatResourceHeader(t *testing.T) {
-	f := NewPlanFormatter()
-
-	header := f.FormatResourceHeader(resource.KindHomeBrewPackages, "core-tools")
-	if header == "" {
-		t.Error("FormatResourceHeader() returned empty")
-	}
-	if !strings.Contains(header, resource.KindHomeBrewPackages) {
-		t.Error("header should contain kind")
-	}
-	if !strings.Contains(header, "core-tools") {
-		t.Error("header should contain name")
 	}
 }

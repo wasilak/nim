@@ -3,7 +3,6 @@ package diff
 import (
 	"strings"
 
-	"github.com/sergi/go-diff/diffmatchpatch"
 	"github.com/wasilak/nim/pkg/style"
 )
 
@@ -51,57 +50,6 @@ func NewStyledEngine() *StyledDiffEngine {
 		Engine: NewEngine(),
 		styles: DefaultStyles(),
 	}
-}
-
-// SetStyles allows customizing the color scheme.
-func (e *StyledDiffEngine) SetStyles(styles Styles) {
-	e.styles = styles
-}
-
-// FormatLineChanges formats line changes with colors.
-func (e *StyledDiffEngine) FormatLineChanges(changes []LineChange) string {
-	var result strings.Builder
-
-	for _, change := range changes {
-		prefix := change.Type.String()
-		content := change.Content
-		fullLine := prefix + " " + content
-
-		switch change.Type {
-		case LineAdded:
-			result.WriteString(e.styles.Addition.Render(fullLine))
-		case LineDeleted:
-			result.WriteString(e.styles.Deletion.Render(fullLine))
-		case LineModified:
-			result.WriteString(e.styles.Modification.Render(fullLine))
-		default:
-			result.WriteString(e.styles.Unchanged.Render(fullLine))
-		}
-		result.WriteString("\n")
-	}
-
-	return result.String()
-}
-
-// HighlightIntraLineChanges shows character-level differences within modified lines.
-func (e *StyledDiffEngine) HighlightIntraLineChanges(oldLine, newLine string) string {
-	dmp := diffmatchpatch.New()
-	diffs := dmp.DiffMain(oldLine, newLine, false)
-
-	var result strings.Builder
-	for _, diff := range diffs {
-		text := diff.Text
-		switch diff.Type {
-		case diffmatchpatch.DiffDelete:
-			result.WriteString(e.styles.Deletion.Render(text))
-		case diffmatchpatch.DiffInsert:
-			result.WriteString(e.styles.Addition.Render(text))
-		case diffmatchpatch.DiffEqual:
-			result.WriteString(e.styles.Unchanged.Render(text))
-		}
-	}
-
-	return result.String()
 }
 
 // FormatUnifiedDiff applies styling to a unified diff.

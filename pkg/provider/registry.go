@@ -98,11 +98,6 @@ func (r *Registry) ProviderNameForKind(kind string) (string, bool) {
 	return name, ok
 }
 
-// List returns all registered provider names from the global registry.
-func List() []string {
-	return globalRegistry.List()
-}
-
 // List returns all registered provider names.
 func (r *Registry) List() []string {
 	r.mu.RLock()
@@ -114,11 +109,6 @@ func (r *Registry) List() []string {
 	}
 
 	return names
-}
-
-// GetAll returns all registered providers from the global registry.
-func GetAll() []Provider {
-	return globalRegistry.GetAll()
 }
 
 // GetAll returns all registered providers.

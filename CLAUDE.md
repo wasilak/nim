@@ -23,7 +23,6 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 
 ## Languages
 - Go 1.27.5 - Entire application (`main.go`, `cmd/`, `pkg/`)
-- Ruby - Homebrew formula (`Formula/nim.rb`)
 ## Runtime
 - Go runtime (CGO disabled; fully static binaries)
 - No browser or server runtime — this is a CLI tool
@@ -38,9 +37,7 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 - `github.com/aquasecurity/table` v1.11.0 - Table rendering (`pkg/ui/table.go`)
 - `github.com/Digital-Shane/treeview/v2` v2.0.1 - Tree-view rendering (`pkg/diff/tree.go`)
 - `github.com/fatih/color` v1.19.0 (indirect) - Terminal colors
-- `github.com/alecthomas/chroma/v3` v3.1.1 - Syntax highlighting (`pkg/diff/highlighter.go`)
 - `github.com/martinohmann/go-difflib` v1.1.0 - Diff computation (`pkg/diff/diff.go`)
-- `github.com/sergi/go-diff` v1.4.0 - Secondary diff library
 - `github.com/Masterminds/sprig/v3` v3.3.0 - Template functions for config rendering (`pkg/config/template.go`)
 - `gopkg.in/yaml.v3` v3.0.1 - YAML parsing for config files
 - `github.com/go-playground/validator/v10` v10.30.6 - Struct validation
@@ -55,7 +52,7 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 - `github.com/Masterminds/sprig/v3` v3.3.0 - Required for config template rendering
 - `gopkg.in/yaml.v3` v3.0.1 - Required for all YAML config parsing
 - `github.com/go-playground/validator/v10` v10.30.6 - Required for resource validation
-- `github.com/mattn/go-runewidth` v0.0.33 - Terminal width calculations for UI
+- `github.com/mattn/go-runewidth` v0.0.33 (indirect) - Terminal width calculations
 - `github.com/rivo/uniseg` v0.4.7 (indirect) - Unicode segmentation for terminal output
 - `golang.org/x/term` v0.49.0 - Terminal state detection
 - `github.com/junegunn/fzf` v0.75.0 - Embedded fzf picker (`nim apply -i`, zsh TAB)
@@ -75,7 +72,7 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 - `brew` (optional, for Homebrew provider testing)
 - Static binaries, CGO disabled (`CGO_ENABLED=0`)
 - Cross-compiled targets: `linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`
-- Distributed via: GitHub Releases (zip archives), Homebrew tap (`Formula/nim.rb`)
+- Distributed via: GitHub Releases (zip archives), Homebrew tap (`wasilak/homebrew-tap`, formula `nim-cli`, updated by the release flow)
 - No containerized runtime — pure CLI binary
 
 ## Conventions

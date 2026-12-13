@@ -42,16 +42,16 @@ func NewLoader() (*Loader, error) {
 	}
 
 	return &Loader{
-		ConfigPath: filepath.Join(homeDir, ".nim", "config.yaml"),
-		DotfilesRoot:      filepath.Join(homeDir, ".config/nim"),
+		ConfigPath:   filepath.Join(homeDir, ".nim", "config.yaml"),
+		DotfilesRoot: filepath.Join(homeDir, ".config/nim"),
 	}, nil
 }
 
 // NewLoaderWithPaths creates a new Loader with custom paths.
 func NewLoaderWithPaths(nimConfigPath, dotfilesRoot string) *Loader {
 	return &Loader{
-		ConfigPath: nimConfigPath,
-		DotfilesRoot:      dotfilesRoot,
+		ConfigPath:   nimConfigPath,
+		DotfilesRoot: dotfilesRoot,
 	}
 }
 

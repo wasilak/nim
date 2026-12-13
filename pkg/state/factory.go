@@ -1,7 +1,6 @@
 package state
 
 import (
-	"context"
 	"fmt"
 
 	"github.com/wasilak/nim/pkg/config"
@@ -56,17 +55,5 @@ func BackendFromConfig() (StateBackend, error) {
 		return nil, fmt.Errorf("failed to load config: %w", err)
 	}
 
-	return NewBackend(cfg)
-}
-
-// BackendFromPath is a convenience function that creates a LocalBackend
-// at the specified path.
-func BackendFromPath(path string) StateBackend {
-	return NewLocalBackend(path)
-}
-
-// BackendFromContext creates a backend using context-based configuration.
-// This is useful when the backend needs to be reconfigured at runtime.
-func BackendFromContext(ctx context.Context, cfg *config.Config) (StateBackend, error) {
 	return NewBackend(cfg)
 }

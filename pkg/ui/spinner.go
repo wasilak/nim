@@ -4,15 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/briandowns/spinner"
-	"github.com/wasilak/nim/pkg/style"
 	"math/rand"
 	"os"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/spf13/cobra"
+	"github.com/briandowns/spinner"
+	"github.com/wasilak/nim/pkg/style"
 )
 
 // Spinner wraps the github.com/briandowns/spinner Spinner.
@@ -72,8 +71,7 @@ var NewSpinnerFunc = func() *Spinner { return NewSpinner() }
 
 // Publisher is an interface consumed by middleware and commands that want to
 // publish transient spinner messages. Implementations are safe for concurrent
-// use. Use ContextWithPublisher to attach a publisher to a context and
-// PublisherFromContext to retrieve it.
+// use. Use ContextWithPublisher to attach a publisher to a context.
 type Publisher interface {
 	Publish(level MessageLevel, msg string)
 }
@@ -89,44 +87,9 @@ func ContextWithPublisher(ctx context.Context, p Publisher) context.Context {
 	return context.WithValue(ctx, publisherCtxKey, p)
 }
 
-// PublisherFromContext retrieves a Publisher from ctx, if present.
-func PublisherFromContext(ctx context.Context) (Publisher, bool) {
-	if ctx == nil {
-		return nil, false
-	}
-	v := ctx.Value(publisherCtxKey)
-	if v == nil {
-		return nil, false
-	}
-	p, ok := v.(Publisher)
-	return p, ok
-}
-
-// PublishFromCmd is a small convenience wrapper for cobra command handlers.
-// It attempts to retrieve a Publisher from the command's context and, if
-// present, publishes the given message. Returns true when a publisher was
-// found and the message was sent; false otherwise.
-func PublishFromCmd(cmd *cobra.Command, level MessageLevel, msg string) bool {
-	if cmd == nil {
-		return false
-	}
-	if p, ok := PublisherFromContext(cmd.Context()); ok && p != nil {
-		p.Publish(level, msg)
-		return true
-	}
-	return false
-}
-
-func (s *Spinner) Start(msg string) {
-	s.s.Suffix = " " + msg
-	s.s.Start()
-}
 func (s *Spinner) StartWithStyle(st style.Style, msg string) {
 	s.s.Suffix = " " + st.Render(msg)
 	s.s.Start()
-}
-func (s *Spinner) UpdateText(msg string) {
-	s.s.Suffix = " " + msg
 }
 func (s *Spinner) UpdateTextWithStyle(st style.Style, msg string) {
 	s.s.Suffix = " " + st.Render(msg)
@@ -135,30 +98,6 @@ func (s *Spinner) Stop() {
 	// Delegate to the underlying spinner library. It will write FinalMSG
 	// to the configured writer when Stop() is called.
 	s.s.Stop()
-}
-func (s *Spinner) Success(msg string) {
-	// Ensure deterministic final output: clear FinalMSG so the underlying
-	// library doesn't attempt to print it, stop the spinner, then write
-	// the final message ourselves to the configured writer.
-	s.s.FinalMSG = ""
-	s.s.Stop()
-	if s.s.Writer != nil {
-		fmt.Fprintln(s.s.Writer, msg)
-	} else {
-		fmt.Fprintln(os.Stdout, msg)
-	}
-}
-func (s *Spinner) Fail(msg string) {
-	// Clear FinalMSG and stop, then write the failure final message
-	// directly to the configured writer. This avoids races where the
-	// underlying library might not synchronously flush FinalMSG.
-	s.s.FinalMSG = ""
-	s.s.Stop()
-	if s.s.Writer != nil {
-		fmt.Fprintln(s.s.Writer, msg)
-	} else {
-		fmt.Fprintln(os.Stdout, msg)
-	}
 }
 func (s *Spinner) SuccessWithStyle(st style.Style, msg string) {
 	s.s.FinalMSG = ""

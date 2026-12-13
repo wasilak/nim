@@ -122,10 +122,3 @@ func (e *TemplateEngine) LoadAndRenderValues(valuesPath string) error {
 
 	return nil
 }
-
-// RenderString is a convenience method to render a template string.
-// It creates a temporary engine with the given context.
-func RenderString(ctx *TemplateContext, content string) (string, error) {
-	engine := NewTemplateEngine(ctx)
-	return engine.RenderTemplate("string", content)
-}

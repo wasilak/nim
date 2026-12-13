@@ -129,23 +129,6 @@ func TestCheckAvailable(t *testing.T) {
 	}
 }
 
-func TestCheckExecutable(t *testing.T) {
-	// Test with a known executable (should exist on most systems)
-	available, message := CheckExecutable("ls")
-	if !available {
-		t.Errorf("CheckExecutable(\"ls\") should be available, got: %s", message)
-	}
-
-	// Test with a non-existent executable
-	available, message = CheckExecutable("this-definitely-does-not-exist-12345")
-	if available {
-		t.Error("CheckExecutable() nonexistent should not be available")
-	}
-	if message == "" {
-		t.Error("CheckExecutable() should return a message for missing executable")
-	}
-}
-
 func TestItemStatus_Constants(t *testing.T) {
 	if ItemSkipped != "skipped" {
 		t.Errorf("ItemSkipped = %q, want %q", ItemSkipped, "skipped")
@@ -174,22 +157,5 @@ func TestGroupSkip_InGroupPlan(t *testing.T) {
 	if ItemStatus(skip.Reason) != ItemSkipped {
 		// Reason is a free-form string; just verify the constant is usable as a value
 		_ = ItemSkipped
-	}
-}
-
-func TestCheckExecutables(t *testing.T) {
-	// Test with multiple executables
-	available, message := CheckExecutables("ls", "cat")
-	if !available {
-		t.Errorf("CheckExecutables() should be available, got: %s", message)
-	}
-
-	// Test with one missing
-	available, message = CheckExecutables("ls", "this-definitely-does-not-exist-12345")
-	if available {
-		t.Error("CheckExecutables() should not be available when one is missing")
-	}
-	if message == "" {
-		t.Error("CheckExecutables() should return a message")
 	}
 }

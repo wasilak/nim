@@ -1,10 +1,11 @@
 package ui
 
 import (
-	"github.com/wasilak/nim/pkg/style"
-	"golang.org/x/term"
 	"os"
 	"strings"
+
+	"github.com/wasilak/nim/pkg/style"
+	"golang.org/x/term"
 )
 
 // ReadSingleKey reads a single keypress from stdin without echoing it.
@@ -208,23 +209,4 @@ func max(a, b int) int {
 		return a
 	}
 	return b
-}
-
-// computeWrapWidth returns an approximate wrap width based on the current
-// terminal width. It reserves columns for the non-ID/Info columns and uses
-// the remaining space for wrapping. Falls back to 40 when the terminal can't
-// be queried or is very narrow.
-func computeWrapWidth() int {
-	fd := int(os.Stdout.Fd())
-	width, _, err := term.GetSize(fd)
-	if err != nil || width <= 0 {
-		return 40
-	}
-	// Reserve space for other columns (Status, Kind, Group, Name) and gutters
-	reserved := 30
-	avail := width - reserved
-	if avail < 20 {
-		return 20
-	}
-	return avail
 }

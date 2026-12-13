@@ -30,11 +30,6 @@ func NewEngine() *Engine {
 	}
 }
 
-// SetContext sets the number of context lines for unified diffs.
-func (e *Engine) SetContext(lines int) {
-	e.context = lines
-}
-
 // GenerateUnifiedDiff creates a unified diff between two strings.
 // Returns the diff in standard unified diff format.
 func (e *Engine) GenerateUnifiedDiff(oldName, newName, oldContent, newContent string) (string, error) {
