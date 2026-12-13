@@ -225,3 +225,26 @@ it. So:
 6. `nim state move` already exists for single items. It gets whole-group moves
    and module addresses, and that covers the migration (no new `state mv`).
 7. Implementation tasks: Task Master tag `modules` (local, not in git).
+
+## Findings (current behaviour)
+
+Recorded by tests on 2026-12-13, before any module code. Later tasks may
+change these assertions.
+
+- Two manifests with the same kind and `metadata.name` (`HomeBrewPackages/tools`
+  in two files): the loader returns both, without an error
+  (`pkg/resource` `TestCurrentDuplicateNameSameKind`). `plan` then fails with
+  `duplicate node: HomeBrewPackages/tools` when it builds the dependency graph
+  (`pkg/engine` `TestCurrentDuplicateNameFailsPlan`). The error does not name
+  the two files.
+- The same package in two groups of one kind (`ripgrep` in groups `a` and `b`):
+  while both declare it, both are in sync. When it is removed from `a`, `plan`
+  shows a removal of `HomeBrewPackages/a[ripgrep]` and `apply` runs
+  `brew uninstall ripgrep`, although `b` still declares it. The next `plan`
+  would install it again. No shared ownership exists today
+  (`pkg/engine` `TestCurrentSharedBrewItem`).
+- Two `ManagedFile` resources with the same `destination`: `plan` shows two
+  additions, `apply` writes the file twice without an error, and state records
+  the file in both groups. When one resource is removed, `apply` deletes the
+  file, although the other still declares it
+  (`pkg/engine` `TestCurrentSharedManagedFile`).
