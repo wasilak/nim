@@ -193,10 +193,18 @@ applies. The picker needs a terminal; in a pipe or CI, `-i` fails.
 
 ### Shell completion
 
-In zsh, TAB after `-t`/`--target` opens the same built-in fzf below the prompt,
-pre-filled with what you typed. A single match is inserted at once; several
-picks are inserted as `'A' -t 'B'`. `NIM_FZF_TAB=0` keeps the standard
-completion.
+In zsh, **every TAB** in a `nim` command opens the same built-in fzf below the
+prompt, pre-filled with what you typed:
+
+| Where | What fzf lists | Inserted |
+|---|---|---|
+| after `-t`/`--target` | every resource ID + `@status` targets, with status and manifest | `'A' -t 'B'` |
+| `nim plan|apply|diff <TAB>` or on `-i` | the same | `-t 'A' -t 'B'` |
+| arguments of `why`, `capture`, `state remove/move/import`, `lock update` | resource IDs | `'A'` |
+| commands, flags, `--namespace` (manifests + profiles), `--profile`, `--output`, `--kind`, `--domain`, `--log-level`, … | cobra's completions with descriptions | the value |
+
+A single match is inserted at once, without a window. File paths (and
+`--write`) keep the normal zsh completion. `NIM_FZF_TAB=0` turns fzf off.
 
 The standard completion (bash, fish, and zsh with `NIM_FZF_TAB=0`) completes
 kinds first, then `Kind/Group`, then items with their status and manifest

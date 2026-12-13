@@ -8,31 +8,91 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// zshFzfHook makes TAB after -t/--target open fzf when fzf is installed.
-// Without fzf (or with NIM_FZF_TAB=0) the standard completion runs.
-// fzf is used as an external command: candidates go in on stdin, the
-// selection comes back on stdout.
+// zshFzfHook makes TAB open the built-in fzf picker (nim __pick-targets):
+// after -t/--target it completes the value; on an empty word or -i of
+// plan/apply/diff it inserts -t 'ID'. NIM_FZF_TAB=0 keeps the standard
+// completion.
 const zshFzfHook = `
-# nim: TAB after -t/--target opens fzf (built into nim, nothing to install):
-# a compact list below the prompt, TAB selects several, "?" shows the diff.
-# A single match is inserted at once. NIM_FZF_TAB=0 keeps the standard completion.
+# nim: every TAB opens fzf, built into nim (nothing to install), below the
+# prompt like Ctrl-R. Resource IDs show status and manifest; TAB in fzf picks
+# several, "?" shows the plan diff. A single match is inserted at once; file
+# paths keep the normal completion. NIM_FZF_TAB=0 restores standard completion.
+
+# Resource IDs. $1: value (value of -t, typed word is the query), flag
+# (insert -t 'ID'), arg (positional IDs); $2=single allows one pick.
 _nim_fzf_targets() {
-  local out
-  out=$(nim __pick-targets --query "$PREFIX" 2>/dev/null) || return 1
+  local out query=$PREFIX prefix="" joiner=" -t "
+  case $1 in
+    flag) query="" prefix="-t " ;;
+    arg)  joiner=" " ;;
+  esac
+  local -a extra
+  [[ $1 == arg ]] && extra=(--ids-only)
+  [[ $2 == single ]] && extra+=(--single)
+  out=$(nim __pick-targets --query "$query" $extra 2>/dev/null) || return 1
   local -a ids
   ids=(${(f)out})
   (( ${#ids} )) || return 1
-  # Several picks become: 'A' -t 'B' -t 'C'
-  compadd -Q -U -S ' ' -- "${(pj: -t :)${(@qq)ids}}"
+  compadd -Q -U -S ' ' -- "${prefix}${(pj:$joiner:)${(@qq)ids}}"
+  return 0
+}
+
+# Anything else (commands, flags, flag values): cobra's candidates in fzf.
+_nim_fzf_generic() {
+  local out directive pick
+  local -a lines
+  out=$(nim __complete "${(@Q)words[2,CURRENT-1]}" "$PREFIX" 2>/dev/null) || return 1
+  lines=(${(f)out})
+  (( ${#lines} )) || return 1
+  directive=${lines[-1]#:}
+  lines=(${${lines[1,-2]}:#_activeHelp_*})
+  [[ $directive == <-> ]] || return 1
+  # Errors, files and directories keep the standard completion.
+  (( directive & 1 || directive & 8 || directive & 16 )) && return 1
+  if (( ! ${#lines} )); then
+    (( directive & 4 )) && return 0  # nothing to offer, and no files
+    return 1
+  fi
+  if (( ${#lines} == 1 )); then
+    pick=${lines[1]%%$'\t'*}
+  else
+    pick=$(print -rl -- $lines | nim __fzf --query "$PREFIX" 2>/dev/null) || return 0
+  fi
+  [[ -n $pick ]] || return 0
+  local suffix=' '
+  (( directive & 2 )) && suffix=''
+  compadd -Q -U -S "$suffix" -- "${(q-)pick}"
   return 0
 }
 
 _nim_with_fzf() {
-  if [[ ${NIM_FZF_TAB:-1} != 0 ]]; then
-    case ${words[CURRENT-1]} in
-      -t|--target) _nim_fzf_targets; return 0 ;;  # ESC cancels; no fallback menu
-    esac
+  if [[ ${NIM_FZF_TAB:-1} == 0 ]]; then
+    _nim "$@"; return
   fi
+  local prev=${words[CURRENT-1]} cmd=${words[2]} sub=${words[3]}
+  local pathlike=0
+  [[ $PREFIX == [/~.]* ]] && pathlike=1
+  if [[ $prev == (-t|--target) ]]; then
+    _nim_fzf_targets value; return 0   # ESC cancels; no fallback menu
+  fi
+  if [[ $prev != -* || $prev == (-i|--interactive|-d|--diff|--confirm|--no-handlers|--frozen-lock|--detailed-exitcode|-y|--yes|--dry-run|--git-add|--commit) ]]; then
+    case "$cmd $PREFIX" in
+      "plan "|"apply "|"diff "|"plan -i"|"apply -i"|"diff -i"|"plan --interactive"|"apply --interactive"|"diff --interactive")
+        _nim_fzf_targets flag; return 0 ;;
+    esac
+    if [[ $PREFIX != -* ]] && (( ! pathlike )) && (( CURRENT > 2 )); then
+      case "$cmd $sub" in
+        "why "*|"capture "*)                        _nim_fzf_targets arg single; return 0 ;;
+        "state remove"|"state rm"|"state move"|"state mv")
+          (( CURRENT > 3 )) && { _nim_fzf_targets arg single; return 0 } ;;
+        "state import")
+          (( CURRENT == 4 )) && { _nim_fzf_targets arg single; return 0 } ;;  # 2nd arg: file
+        "lock update")
+          (( CURRENT > 3 )) && { _nim_fzf_targets arg; return 0 } ;;
+      esac
+    fi
+  fi
+  _nim_fzf_generic && return 0
   _nim "$@"
 }
 

@@ -141,3 +141,54 @@ func TestPickTargets(t *testing.T) {
 		t.Fatalf("want terminal error, got %v", err)
 	}
 }
+
+func TestFlagValueCompletions(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CACHE_HOME", filepath.Join(home, "cache"))
+	t.Setenv("NIM_NAMESPACE", "")
+	root := filepath.Join(home, ".config", "nim")
+	if err := os.MkdirAll(filepath.Join(root, "resources"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "profiles.yaml"), []byte("profiles:\n  - name: work\n  - name: private\ndefault: private\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m := "apiVersion: github.com/wasilak/nim/v1\nkind: NpmPackages\nmetadata:\n  name: n\n  namespace: laptop\nspec:\n  packages:\n    - name: x\n"
+	if err := os.WriteFile(filepath.Join(root, "resources", "n.yaml"), []byte(m), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	registerFlagCompletions()
+	run := func(args ...string) string {
+		t.Helper()
+		var buf bytes.Buffer
+		rootCmd.SetOut(&buf)
+		rootCmd.SetErr(&bytes.Buffer{})
+		rootCmd.SetArgs(append([]string{cobra.ShellCompRequestCmd}, args...))
+		defer rootCmd.SetArgs(nil)
+		if err := rootCmd.Execute(); err != nil {
+			t.Fatal(err)
+		}
+		return buf.String()
+	}
+	tests := []struct {
+		args []string
+		want []string
+	}{
+		{[]string{"plan", "-o", ""}, []string{"plain\t", "tree\t", "json\t"}},
+		{[]string{"discover", "--format", ""}, []string{"table\t", "yaml\t"}},
+		{[]string{"plan", "--namespace", ""}, []string{"default\t", "laptop\tused in manifests", "work\tprofile", "private\tprofile"}},
+		{[]string{"--profile", ""}, []string{"work\t", "private\t"}},
+		{[]string{"doctor", "--severity", ""}, []string{"error", "warning", "info"}},
+		{[]string{"discover", "--kind", ""}, []string{"GitRepositories", "LaunchAgents"}},
+		{[]string{"why", "~/.zs"}, []string{":0"}}, // paths: default (file) completion
+	}
+	for _, tt := range tests {
+		out := run(tt.args...)
+		for _, w := range tt.want {
+			if !strings.Contains(out, w) {
+				t.Errorf("%v: missing %q in\n%s", tt.args, w, out)
+			}
+		}
+	}
+}

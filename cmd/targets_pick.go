@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 
@@ -27,10 +28,14 @@ func pickRequested(targets []string, interactive bool) bool {
 	return false
 }
 
-// pickerItems lists the virtual @status targets first, then every ID.
-func pickerItems(idx *targetindex.Index) []picker.Item {
+// pickerItems lists the virtual @status targets first (unless idsOnly),
+// then every ID.
+func pickerItems(idx *targetindex.Index, idsOnly bool) []picker.Item {
 	items := make([]picker.Item, 0, len(idx.Entries)+len(virtualTargetOrder))
 	for _, v := range virtualTargetOrder {
+		if idsOnly {
+			break
+		}
 		items = append(items, picker.Item{ID: v, Status: fmt.Sprintf("%d items (from last plan)", len(idx.Filter(virtualTargets[v]...)))})
 	}
 	for _, e := range idx.Entries {
@@ -68,7 +73,7 @@ func pickTargets(ctx context.Context, targets []string, interactive bool, namesp
 	if len(idx.Entries) == 0 {
 		return nil, fmt.Errorf("no resources to pick from")
 	}
-	picked, err := picker.Pick(pickerItems(idx), picker.Options{Preview: previewCommand(namespace)})
+	picked, err := picker.Pick(pickerItems(idx, false), picker.Options{Preview: previewCommand(namespace)})
 	if err != nil {
 		return nil, err
 	}
@@ -90,12 +95,14 @@ var pickTargetsCmd = &cobra.Command{
 	SilenceUsage: true,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		query, _ := cmd.Flags().GetString("query")
+		single, _ := cmd.Flags().GetBool("single")
+		idsOnly, _ := cmd.Flags().GetBool("ids-only")
 		ns := config.ExplicitNamespace("")
 		idx, err := loadTargetIndex(cmd.Context(), ns)
 		if err != nil {
 			return err
 		}
-		picked, err := picker.Pick(pickerItems(idx), picker.Options{Query: query, Preview: previewCommand(ns), SelectOne: true})
+		picked, err := picker.Pick(pickerItems(idx, idsOnly), picker.Options{Query: query, Preview: previewCommand(ns), SelectOne: true, Single: single})
 		if err != nil {
 			return withExitCode(1, "")
 		}
@@ -106,7 +113,40 @@ var pickTargetsCmd = &cobra.Command{
 	},
 }
 
+// fzfCmd runs the built-in fzf over "value<TAB>description" lines from
+// stdin and prints the chosen value. The zsh completion uses it for every
+// nim completion that is not a resource ID.
+var fzfCmd = &cobra.Command{
+	Use:          "__fzf",
+	Hidden:       true,
+	Args:         cobra.NoArgs,
+	SilenceUsage: true,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		query, _ := cmd.Flags().GetString("query")
+		data, err := io.ReadAll(cmd.InOrStdin())
+		if err != nil {
+			return err
+		}
+		var items []picker.Item
+		for line := range strings.SplitSeq(strings.TrimRight(string(data), "\n"), "\n") {
+			value, desc, _ := strings.Cut(line, "\t")
+			if value != "" {
+				items = append(items, picker.Item{ID: value, Status: desc})
+			}
+		}
+		picked, err := picker.Pick(items, picker.Options{Query: query, SelectOne: true, Single: true, Prompt: "nim> "})
+		if err != nil {
+			return withExitCode(1, "")
+		}
+		fmt.Println(picked[0])
+		return nil
+	},
+}
+
 func init() {
 	pickTargetsCmd.Flags().String("query", "", "Initial query")
-	rootCmd.AddCommand(pickTargetsCmd)
+	pickTargetsCmd.Flags().Bool("single", false, "Allow only one selection")
+	pickTargetsCmd.Flags().Bool("ids-only", false, "Leave out the virtual @status targets")
+	fzfCmd.Flags().String("query", "", "Initial query")
+	rootCmd.AddCommand(pickTargetsCmd, fzfCmd)
 }

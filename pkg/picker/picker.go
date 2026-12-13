@@ -27,6 +27,10 @@ type Options struct {
 	// SelectOne accepts a single match without showing fzf; with no match
 	// nothing is shown and ErrCancelled is returned (completion behaviour).
 	SelectOne bool
+	// Single allows only one selection (no TAB multi-select).
+	Single bool
+	// Prompt replaces the default "target> ".
+	Prompt string
 }
 
 // ErrCancelled is returned when the user leaves fzf without choosing, or
@@ -35,11 +39,24 @@ var ErrCancelled = errors.New("selection cancelled")
 
 // args builds the fzf command-line options for opts.
 func args(opts Options) []string {
+	prompt := opts.Prompt
+	if prompt == "" {
+		prompt = "target> "
+	}
+	header := "TAB select · ENTER confirm · ESC cancel"
+	if opts.Single {
+		header = "ENTER confirm · ESC cancel"
+	}
+	if opts.Preview != "" {
+		header = strings.Replace(header, "ESC cancel", "? diff · ESC cancel", 1)
+	}
 	a := []string{
-		"--multi", "--ansi", "--delimiter=\t", "--with-nth=1,2",
-		"--height=40%", "--layout=reverse", "--prompt=target> ",
-		"--header=TAB select · ENTER confirm · ? diff · ESC cancel",
-		"--query=" + opts.Query,
+		"--ansi", "--delimiter=\t", "--with-nth=1,2",
+		"--height=40%", "--layout=reverse", "--prompt=" + prompt,
+		"--header=" + header, "--query=" + opts.Query,
+	}
+	if !opts.Single {
+		a = append(a, "--multi")
 	}
 	if opts.SelectOne {
 		a = append(a, "--select-1", "--exit-0")

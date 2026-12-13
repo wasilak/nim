@@ -54,6 +54,7 @@ func Execute() {
 	defer stop()
 	rootCtx = ctx
 	rootCmd.SetContext(rootCtx)
+	registerFlagCompletions()
 	// No global app context anymore; callers should pass context explicitly.
 
 	// Errors are printed here (not by cobra) so intended exit codes such as

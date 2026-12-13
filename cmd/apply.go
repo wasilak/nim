@@ -53,7 +53,7 @@ func init() {
 	applyCmd.Flags().StringArrayVarP(&applyTargetFlags, "target", "t", nil, "Target specific resources (Kind, Kind/Group, Kind/Group[Item], /regex/, or @changed|@drifted|@pending|@orphan)")
 	applyCmd.Flags().BoolVarP(&applyDiffFlag, "diff", "d", false, "Show contextual diffs for file/package changes (unified view)")
 	applyCmd.Flags().StringVarP(&applyNamespaceFlag, "namespace", "n", "", "Active namespace for this invocation (overrides NIM_NAMESPACE env var)")
-	applyCmd.Flags().BoolVarP(&applyInteractiveFlag, "interactive", "i", false, "Pick targets interactively (fzf when on PATH, else a built-in list); also -t '?'")
+	applyCmd.Flags().BoolVarP(&applyInteractiveFlag, "interactive", "i", false, "Pick targets interactively (built-in fzf below the prompt); also -t '?'")
 	applyCmd.Flags().BoolVar(&applyFrozenLockFlag, "frozen-lock", false, "Fail if the apply would change nim.lock")
 	applyCmd.Flags().BoolVar(&applyNoHandlersFlag, "no-handlers", false, "Do not run onChange handlers after applying")
 	registerTargetCompletion(applyCmd)

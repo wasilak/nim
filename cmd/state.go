@@ -47,6 +47,12 @@ Examples:
   nim state import HomeBrewPackages/homebrew-packages/fd[fd]
   nim state import ManagedFile/dotfiles[zshrc] ~/.zshrc`,
 	Args: cobra.RangeArgs(1, 2),
+	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
+		if len(args) == 0 {
+			return completeResourceID(cmd, args, toComplete)
+		}
+		return nil, cobra.ShellCompDirectiveDefault // the actual file path
+	},
 	RunE: func(cmd *cobra.Command, args []string) error {
 		actual := ""
 		if len(args) == 2 {

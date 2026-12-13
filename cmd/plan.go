@@ -32,7 +32,7 @@ func init() {
 	planCmd.Flags().StringArrayVarP(&planTargetFlags, "target", "t", nil, "Target specific resources (Kind, Kind/Group, Kind/Group[Item], /regex/, or @changed|@drifted|@pending|@orphan)")
 	planCmd.Flags().BoolVarP(&planDiffFlag, "diff", "d", false, "Show contextual diffs for file/package changes (unified view)")
 	planCmd.Flags().StringVarP(&planNamespaceFlag, "namespace", "n", "", "Active namespace for this invocation (overrides NIM_NAMESPACE env var)")
-	planCmd.Flags().BoolVarP(&planInteractiveFlag, "interactive", "i", false, "Pick targets interactively (fzf when on PATH, else a built-in list); also -t '?'")
+	planCmd.Flags().BoolVarP(&planInteractiveFlag, "interactive", "i", false, "Pick targets interactively (built-in fzf below the prompt); also -t '?'")
 	planCmd.Flags().BoolVar(&planDetailedExitFlag, "detailed-exitcode", false, "Exit 0 when there are no changes, 2 when there are changes, 1 on error")
 	registerTargetCompletion(planCmd)
 }
