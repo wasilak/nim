@@ -7,7 +7,7 @@
   background: none;
   border: none;
   margin: 0 auto 1rem;
-  text-shadow: 0 0 12px rgba(255, 79, 216, 0.45);
+  text-shadow: var(--nim-glow);
 }
 
 .kudos {

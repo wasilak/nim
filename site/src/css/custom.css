@@ -1,8 +1,12 @@
 /* nim: dark, monospace, pink. */
 :root {
-  --nim-pink: #ff4fd8;
-  --nim-pink-soft: #ff9bea;
-  --nim-cyan: #5ff2ff;
+  /* Light theme: darker, saturated colours that stay readable on white. */
+  --nim-pink: #c2188f;
+  --nim-pink-soft: #d6249f;
+  --nim-cyan: #0b7285;
+  --nim-gold: #a35f00;
+  --nim-glow: none;
+  --nim-rainbow: linear-gradient(90deg, #c2188f, #d9480f, #a35f00, #2b8a3e, #0b7285, #5f3dc4, #c2188f);
   --ifm-color-primary: #d6249f;
   --ifm-color-primary-dark: #c1208f;
   --ifm-color-primary-darker: #b61f87;
@@ -17,6 +21,12 @@
 }
 
 [data-theme='dark'] {
+  --nim-pink: #ff4fd8;
+  --nim-pink-soft: #ff9bea;
+  --nim-cyan: #5ff2ff;
+  --nim-gold: #fff6a8;
+  --nim-glow: 0 0 12px rgba(255, 79, 216, 0.45);
+  --nim-rainbow: linear-gradient(90deg, #ff4fd8, #ffb84f, #f7ff4f, #4fff9b, #5ff2ff, #a74fff, #ff4fd8);
   --ifm-color-primary: var(--nim-pink);
   --ifm-color-primary-dark: #ff2fd0;
   --ifm-color-primary-darker: #ff1fcc;
@@ -32,7 +42,7 @@
 /* Rainbow page titles. */
 .markdown h1:first-child,
 .nim-rainbow {
-  background: linear-gradient(90deg, #ff4fd8, #ffb84f, #f7ff4f, #4fff9b, #5ff2ff, #a74fff, #ff4fd8);
+  background: var(--nim-rainbow);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -72,11 +82,11 @@
   animation: nim-twinkle 1.6s ease-in-out infinite;
 }
 
-.nim-sparkle:nth-child(2n) { animation-delay: 0.5s; color: #fff6a8; }
+.nim-sparkle:nth-child(2n) { animation-delay: 0.5s; color: var(--nim-gold); }
 .nim-sparkle:nth-child(3n) { animation-delay: 1s; color: var(--nim-pink-soft); }
 
 @keyframes nim-twinkle {
-  0%, 100% { opacity: 0.15; }
+  0%, 100% { opacity: 0.3; }
   50% { opacity: 1; text-shadow: 0 0 8px currentColor; }
 }
 
