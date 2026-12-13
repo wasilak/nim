@@ -125,13 +125,14 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 		for _, w := range result.Warnings {
 			fmt.Fprintf(os.Stderr, "%s %s\n", style.Warning.Render("Warning:"), w)
 		}
+		// JSON output stays machine-readable: print the (empty) plan, no card.
+		if output.Format(opts.OutputFormat) == output.FormatJSON {
+			if err := ui.DisplayPlanResult(result, output.FormatJSON, false); err != nil {
+				return fmt.Errorf("plan output failed: %w", err)
+			}
+			return nil
+		}
 		// Show the friendly no-changes card for both plan and apply flows.
-		// Previously apply printed a plain message while plan used the
-		// celebratory UI; unify behaviour so users see the same output.
-		ui.RenderNoChanges()
-		return nil
-	}
-	if !result.HasChanges && allEmpty {
 		ui.RenderNoChanges()
 		return nil
 	}
