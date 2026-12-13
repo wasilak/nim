@@ -38,5 +38,25 @@
   {
     "title": "🎲  ROLLED A NAT 20  🎲",
     "body": "Critical success on the dotfiles check.\nThe dungeon master nods in silent approval.\n\n   Your charisma modifier is: in sync. ⚔️"
+  },
+  {
+    "title": "🦄  GLITCHY APPROVES  🦄",
+    "body": "Nothing to change. Glitchy checked twice.\nHe also counted his legs. Still zero.\n\n   One of you is in sync. It's you. ✨"
+  },
+  {
+    "title": "🔍  SANITY CHECK PASSED  🔍",
+    "body": "Your config: found. Your state: found.\nGlitchy's sanity: still not really found.\n\n   Two out of three. Nothing to do. 🦄"
+  },
+  {
+    "title": "🌈  ZERO DRIFT  🌈",
+    "body": "No drift on this machine. None at all.\nGlitchy has all the drift you will ever need.\n\n   He's fine. Leave him. 🦄"
+  },
+  {
+    "title": "🧩  .Values.legs: \u003cno value\u003e  🧩",
+    "body": "Glitchy's template never set his legs.\nYours set everything. Plan is empty.\n\n   Use | default. Be you, not him. 🦄"
+  },
+  {
+    "title": "🌀  MORE STABLE THAN A UNICORN  🌀",
+    "body": "Your dotfiles match the config exactly.\nGlitchy cannot say that about his horn.\n\n   No changes. Stay straight. 📏"
   }
 ]

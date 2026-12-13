@@ -76,13 +76,44 @@ var noChangesMessages = []noChangesEntry{
 			"The dungeon master nods in silent approval.\n\n" +
 			"   Your charisma modifier is: in sync. ⚔️",
 	},
+	// Glitchy is the docs site mascot: a unicorn declared in YAML that has
+	// drift (no legs, wobbly horn, sanity not really found).
+	{
+		title: "🦄  GLITCHY APPROVES  🦄",
+		body: "Nothing to change. Glitchy checked twice.\n" +
+			"He also counted his legs. Still zero.\n\n" +
+			"   One of you is in sync. It's you. ✨",
+	},
+	{
+		title: "🔍  SANITY CHECK PASSED  🔍",
+		body: "Your config: found. Your state: found.\n" +
+			"Glitchy's sanity: still not really found.\n\n" +
+			"   Two out of three. Nothing to do. 🦄",
+	},
+	{
+		title: "🌈  ZERO DRIFT  🌈",
+		body: "No drift on this machine. None at all.\n" +
+			"Glitchy has all the drift you will ever need.\n\n" +
+			"   He's fine. Leave him. 🦄",
+	},
+	{
+		title: "🧩  .Values.legs: <no value>  🧩",
+		body: "Glitchy's template never set his legs.\n" +
+			"Yours set everything. Plan is empty.\n\n" +
+			"   Use | default. Be you, not him. 🦄",
+	},
+	{
+		title: "🌀  MORE STABLE THAN A UNICORN  🌀",
+		body: "Your dotfiles match the config exactly.\n" +
+			"Glitchy cannot say that about his horn.\n\n" +
+			"   No changes. Stay straight. 📏",
+	},
 }
 
 // purpleBorderRGB is the RGB color used for the single-color box border.
 // dark-ish purple used for the box border.
 // We'll construct the style inline where needed to keep usage obvious.
 
-// RenderNoChanges prints a random rainbow-bordered kudos card.
 // Kudos is one "nothing to do" card, exported for the docs site.
 type Kudos struct {
 	Title string `json:"title"`
@@ -98,6 +129,7 @@ func NoChangesKudos() []Kudos {
 	return out
 }
 
+// RenderNoChanges prints a random rainbow-bordered kudos card.
 func RenderNoChanges() {
 	entry := noChangesMessages[rand.Intn(len(noChangesMessages))]
 
