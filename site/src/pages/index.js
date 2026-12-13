@@ -5,30 +5,39 @@ import CodeBlock from '@theme/CodeBlock';
 import kudos from '@site/src/data/kudos.json';
 import styles from './index.module.css';
 
-// Original art. Each * becomes a twinkling sparkle.
-const UNICORN = String.raw`        *        \         *
-                  \\
-     *             \\    *
-           ,,,,,,,,,\\
-         ,;;;;;;;;;;;;\__
-       ,;;;;;;;;;;;;;( o  \_
-      ;;;;;;;;;;;;;;;/      \___
-     ;;;;;;  ;;;;;;;|   ____    O
-    ;;;;;    ;;;;;;;;\_/    \___/     *
-   ;;;;      ;;;;;;;;;;
-    ;;   *    ;;;;;;;;;;
-`;
+// Original art, rendered by Unicorn().
+const UNICORN = [
+  "                          *",
+  "              *          /",
+  "                        //",
+  "                       //       *",
+  "             ,,,  /\\  //",
+  "          ,;;;;;;/  \\//__",
+  "        ,;;;;;;;;        `--.__",
+  "       ;;;;;;;;;;    @         `-._",
+  "      ;;;;;;;;;;;                  `.",
+  "     ;;;;;;;;;;;;|                   )",
+  "    ;;;;;;;;;;;;;|             ,  _.-'",
+  "   ;;;;;;;;;;;;;;\\        __.---'",
+  "  ;;;;;;;;;;;;;;;;\\      /",
+  " ;;;;;;;;;;;;;;;;;;|     |          *",
+  ";;;;;;;;;;;;;;;;;;;|     |",
+].join('\n');
 
 function Unicorn() {
-  const parts = UNICORN.split('*');
+  // * is a sparkle, runs of ; are the rainbow mane.
+  const parts = UNICORN.split(/(\*|;+)/);
   return (
     <pre className={styles.unicorn} aria-label="a pink ASCII unicorn">
-      {parts.map((p, i) => (
-        <React.Fragment key={i}>
-          {p}
-          {i < parts.length - 1 && <span className="nim-sparkle">✦</span>}
-        </React.Fragment>
-      ))}
+      {parts.map((p, i) =>
+        p === '*' ? (
+          <span key={i} className="nim-sparkle">✦</span>
+        ) : p.startsWith(';') ? (
+          <span key={i} className="nim-rainbow">{p}</span>
+        ) : (
+          p
+        ),
+      )}
     </pre>
   );
 }

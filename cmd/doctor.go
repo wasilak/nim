@@ -99,8 +99,8 @@ func runDoctor(ctx context.Context) error {
 	// 3. Check Config Files
 	fmt.Println("Checking configuration files...")
 
-	// Check ~/.config/nim/config.yaml
-	configPath := os.ExpandEnv("$HOME/.config/nim/config.yaml")
+	// Check ~/.nim/config.yaml (the file nim reads; see config.LoadConfigFromDefaultPath)
+	configPath := os.ExpandEnv("$HOME/.nim/config.yaml")
 	_, err := os.Stat(configPath)
 	if err != nil {
 		if os.IsNotExist(err) {

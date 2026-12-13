@@ -133,7 +133,7 @@ facts:
 
 | Backend | Setting | Description |
 |---------|---------|-------------|
-| Local | `state.backend: local` | Stores state in `state.json` next to config (default) |
+| Local | `state.backend: local` | Stores state in `~/.config/nim/state.json` (default; `state.path` changes it) |
 | S3 | `state.backend: s3` | Stores state in an S3-compatible bucket |
 
 Manage state with:

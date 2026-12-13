@@ -19,7 +19,7 @@ var initCmd = &cobra.Command{
 	Short:        "Initialize nim configuration",
 	Example: `  nim init
   nim init --force                   # add missing files, keep existing ones`,
-	Long: "Create default configuration and example files under ~/.config/nim/ (config.yaml, values.yaml, resources/)",
+	Long: "Create the machine config ~/.nim/config.yaml and starter dotfiles under ~/.config/nim/ (values.yaml, resources/)",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runInit()
 	},
@@ -33,7 +33,10 @@ func runInit() error {
 
 	configDir := filepath.Join(homeDir, ".config", "nim")
 	resourcesDir := filepath.Join(configDir, "resources")
-	configPath := filepath.Join(configDir, "config.yaml")
+	// Machine config stays outside the dotfiles dir, which is usually a git
+	// repo shared by all machines.
+	machineDir := filepath.Join(homeDir, ".nim")
+	configPath := filepath.Join(machineDir, "config.yaml")
 	valuesPath := filepath.Join(configDir, "values.yaml")
 
 	welcomeBanner := style.SuccessBox.Render(
@@ -58,18 +61,21 @@ func runInit() error {
 	fmt.Println(style.Iconf(style.StyledIconSuccess, style.Success, "Created %s", resourcesDir))
 
 	// Create default config.yaml if it doesn't exist
+	if err := os.MkdirAll(machineDir, 0755); err != nil {
+		return fmt.Errorf("failed to create directory %s: %w", machineDir, err)
+	}
 	if _, err := os.Stat(configPath); os.IsNotExist(err) || initForceFlag {
-		configContent := `# Dotisan Configuration
-# This is the tool-level configuration file.
-# For resource definitions, create YAML files in the resources/ subdirectory.
+		configContent := `# nim machine configuration (this machine only, keep it out of git).
+# Resources, values.yaml and profiles.yaml live in dotfiles_root.
+# Paths may use ${HOME}; "~" is not expanded.
 
-# Dotfiles/resources location (default: ~/.config/nim)
-# dotfiles_root: ~/.config/nim
+# Dotfiles/resources location (default: ${HOME}/.config/nim)
+# dotfiles_root: ${HOME}/.config/nim
 
 # State backend configuration
 state:
   backend: local  # Options: local, s3
-  path: ~/.config/nim/state.json
+  # path: ${HOME}/.config/nim/state.json  # default
 
   # For S3 backend, uncomment and configure:
   # s3:
@@ -90,7 +96,7 @@ state:
 
 	// Create sample values.yaml if it doesn't exist
 	if _, err := os.Stat(valuesPath); os.IsNotExist(err) || initForceFlag {
-		valuesContent := `# Dotisan Values
+		valuesContent := `# nim values
 # Define variables here to use in your resource templates.
 # Access them with {{ .Values.key }} in your YAML files.
 
@@ -150,16 +156,16 @@ state:
 #   mode: "0644"
 #   template: true
 
-    # Example 3: Install packages with Homebrew
-    # ---
-    # apiVersion: github.com/wasilak/nim/v1
-    # kind: HomeBrewPackages
-    # metadata:
-    #   name: cli-tools
-    # spec:
-    #   formulae:
-    #     - name: ripgrep
-    #     - name: fzf
+# Example 3: Install packages with Homebrew
+# ---
+# apiVersion: github.com/wasilak/nim/v1
+# kind: HomeBrewPackages
+# metadata:
+#   name: cli-tools
+# spec:
+#   formulae:
+#     - name: ripgrep
+#     - name: fzf
 #     - name: fd
 `
 		if err := os.WriteFile(sampleResourcePath, []byte(sampleContent), 0644); err != nil {
@@ -170,8 +176,8 @@ state:
 
 	fmt.Println()
 	fmt.Println(style.Header.Render("Directory structure:"))
-	fmt.Println("  " + style.DimStyle.Render("~/.config/nim/"))
-	fmt.Println("  " + style.DimStyle.Render("├── config.yaml"))
+	fmt.Println("  " + style.DimStyle.Render("~/.nim/config.yaml   (this machine)"))
+	fmt.Println("  " + style.DimStyle.Render("~/.config/nim/       (dotfiles, put it in git)"))
 	fmt.Println("  " + style.DimStyle.Render("├── values.yaml"))
 	fmt.Println("  " + style.DimStyle.Render("└── resources/"))
 	fmt.Println("      " + style.DimStyle.Render("└── sample.yaml"))
