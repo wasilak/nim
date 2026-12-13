@@ -1,0 +1,196 @@
+# Modules: design (2026-12-13)
+
+Status: proposal, not implemented. Breaking changes are allowed: nim has one
+user, and the dotfiles repo migrates with the change.
+
+## Goal
+
+Split manifests into modules that can be shared and versioned: an organization
+module (internal certificates), a team module (git config), and the personal
+config. All of them apply on one machine, in one plan.
+
+The model follows Terraform. The dotfiles root becomes the **root module**.
+The root declares child modules, and a child can declare its own children.
+
+Not in scope here: shared state, remote locking, the `http` state backend.
+State stays per machine. Those topics come after modules (see "Later").
+
+## What a module is
+
+A module is a directory with the same layout as today's dotfiles root:
+
+```
+certs/
+  values.yaml          # defaults for this module's .Values
+  resources/**.yaml    # manifests
+  files/...            # source files, relative to the manifest that uses them
+```
+
+The root module also keeps `profiles.yaml` and `nim.lock`. Profiles are a
+decision about the machine, so only the root has them.
+
+## Declaring a module
+
+A child module is a manifest of a new kind, `Module`, in the parent's
+`resources/`:
+
+```yaml
+apiVersion: github.com/wasilak/nim/v1
+kind: Module
+metadata:
+  name: corp-certs
+  namespace: work                    # namespaces and templates work as for any manifest
+spec:
+  source: git::https://git.example.com/it/nim-modules.git//certs
+  ref: v1.4.0                        # tag, branch or commit SHA
+  values:
+    caBundleURL: https://pki.example.com/ca.pem
+```
+
+`source` forms:
+
+- `path:../shared/git`: a local directory, relative to the declaring manifest.
+- `git::<url>//<subdir>`: a git repository. nim runs the system `git` (as
+  `GitRepositories` does), so no new dependency is needed.
+
+Because `Module` is a normal manifest, the existing tools choose where it
+applies: `metadata.namespace`, `{{ if hasProfile "work" }}` and generators.
+
+## Values
+
+Values are encapsulated, as in Terraform. A module sees its own `values.yaml`
+deep-merged with `spec.values` from its `Module` manifest. It does not see
+the parent's values. `.Facts`, `.Profile`, `.Env` and `.OS` are global.
+
+## Addresses
+
+Root resources keep their addresses: `HomeBrewPackages/tools[ripgrep]`.
+Module resources get a prefix:
+
+```
+module.corp-certs.HomeBrewPackages/tools[openssl]
+module.team.module.git.ManagedFile/gitconfig
+```
+
+`-t module.corp-certs` targets the whole module. `plan` groups changes by
+module and shows the source and ref of each one.
+
+## State
+
+Every `ResourceState` gets a `module` field: empty for the root and
+`corp-certs` or `team.git` for children. A resource is identified by
+module + kind + group.
+
+The current state needs no migration, because all of it belongs to the root.
+
+Moving a group between modules looks like "remove from root, add to the
+module" to the plan. For packages, that means an uninstall and a reinstall.
+Two tools prevent this:
+
+- `nim state mv <from> <to>` moves an entry without touching the machine.
+- `moved:` in a manifest does the same in the plan (Terraform `moved` blocks).
+  This is optional. `state mv` is enough for the migration.
+
+## Conflicts
+
+These rules apply across modules:
+
+- Two modules manage the same file (`ManagedFile` with the same `path`):
+  `plan` fails and lists both manifests.
+- `ManagedFilePartial` on the same file with different keys is allowed.
+  This is how the layers share one file, for example the organization sets
+  `http.sslCAInfo` in `.gitconfig` and you set `user.name`. The same key in
+  two modules is an error.
+- The same package in two modules (`ripgrep` in a team and a personal
+  module) is allowed, with shared ownership. A removal from one module does not
+  uninstall it while another active module still declares it.
+  To check first: how this works today between two groups of the root.
+
+## Lockfile
+
+`nim.lock` in the root gets a `modules:` section with the resolved commit SHA
+of every git module in the whole tree. Child modules do not have their own
+lock: the root decides, as the main module does in Go.
+
+- `apply` uses the locked SHA. It does not fetch on its own.
+- `nim module update [name]` fetches, pins the new SHA and shows the commit
+  log since the old one.
+- `nim module list` shows the tree: name, source, ref, locked SHA, replaced
+  yes or no.
+
+Cache: `~/.nim/modules/<host>/<repo>/<sha>/`.
+
+## Branches
+
+In a module, `ref` can be a branch. The lock still pins a SHA, so a branch
+moves only on `nim module update`. Updates stay reproducible and visible.
+Tags are the recommended form for organization and team modules.
+
+To develop a module on a branch, use a local override in `~/.nim/config.yaml`,
+like `replace` in `go.mod`:
+
+```yaml
+modules:
+  replace:
+    corp-certs: ~/git/nim-modules/certs   # any branch checked out there
+```
+
+`plan` marks a replaced module, and `--frozen-lock` fails while a replace is
+active.
+
+In the root, nim reads the working tree, so the branch is whatever is checked
+out. nim does not switch branches in the root: you can have work in progress
+there. Two small additions:
+
+- The `plan` header shows the root branch and a dirty marker when it is not
+  the default branch.
+- `--root <dir>` (or `NIM_ROOT`) runs nim on another directory, for example a
+  `git worktree` of a branch, without touching the main checkout.
+
+## Nesting
+
+A module can declare modules. nim rejects a cycle and the same source pinned
+to two different SHAs in one tree. Depth limit: 5.
+
+## Trust
+
+A module runs code on the machine: handlers, `brew install`, scripts. A
+compromised module repository means code execution on every machine that uses
+it. So:
+
+- Git modules are always pinned to a SHA in `nim.lock`.
+- `plan` shows which module each change comes from. Handlers from modules
+  stand out.
+- `nim module update` shows the commit log before it pins.
+- Later: signed tags.
+
+## Phases
+
+1. `nim state mv`, with tests. This comes first, so that groups can move into
+   modules without reinstalls.
+2. `Module` kind with `path:` sources: loader, values scoping, addresses,
+   `module` in state, conflict checks, plan grouped by module. Then migrate
+   the dotfiles repo into local modules.
+3. `git::` sources, `nim.lock` modules section, `nim module update` and
+   `nim module list`, `replace`.
+4. Nesting.
+5. Root branch in the `plan` header, `--root` and `NIM_ROOT`.
+6. Docs: a Modules guide on the site. `docgen` documents the `Module` kind by
+   itself.
+
+## Later
+
+- State per module, or synced central state per machine
+  (`<org>/<host>.json`) for reporting.
+- Locking for the S3 backend (a lock object written with `If-None-Match: *`).
+- An `http` state backend that speaks the Terraform HTTP backend protocol.
+
+## Open questions
+
+1. Address format: `module.x.Kind/Group[item]` (Terraform style) or something
+   shorter?
+2. Encapsulated values (proposed) or inherited from the parent?
+3. Should a module have a `module.yaml` with a description and declared inputs
+   (for docs and validation), or is `values.yaml` enough at the start?
+4. Shared ownership of a package declared in two modules (proposed), or an
+   error?
