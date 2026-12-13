@@ -68,7 +68,8 @@ export function MascotPlan() {
     + legs: 4                  # .Values.legs was undefined
     ~ horn: wobbly → straight
     ~ face: "@" → "^_^"
-Plan: +1 to add, ~2 to change
+    ? sanity: not really found   # nim why sanity: never declared
+Plan: +1 to add, ~2 to change, ?1 beyond help
 
 $ nim apply --confirm
 ✋ not today. ${MASCOT} is fine. Leave him.`}</pre>
