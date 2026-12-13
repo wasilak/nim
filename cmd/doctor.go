@@ -27,7 +27,10 @@ var doctorCmd = &cobra.Command{
 	Use:          "doctor",
 	SilenceUsage: true,
 	Short:        "Check system prerequisites",
-	Long:         "Check system prerequisites, provider availability, and configuration validity.",
+	Example: `  nim doctor
+  nim doctor --validate --severity info
+  nim doctor --check-env-usage       # run from a shell without ~/.env`,
+	Long: "Check system prerequisites, provider availability, and configuration validity.",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if doctorCheckEnvFlag {
 			return runCheckEnvUsage()

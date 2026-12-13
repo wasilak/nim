@@ -18,18 +18,22 @@ type UvTools struct {
 // UvToolsSpec contains the tools.
 type UvToolsSpec struct {
 	// Backend is auto (uv when on PATH, else pipx), uv or pipx.
-	Backend string   `yaml:"backend,omitempty" validate:"omitempty,oneof=auto uv pipx"`
-	Tools   []UvTool `yaml:"tools" validate:"required,dive"`
+	Backend string `yaml:"backend,omitempty" validate:"omitempty,oneof=auto uv pipx"`
+	// Tools are the Python CLI tools to install.
+	Tools []UvTool `yaml:"tools" validate:"required,dive"`
 }
 
 // UvTool is one tool.
 type UvTool struct {
-	Name    string `yaml:"name" validate:"required"`
+	// Name is the PyPI package that provides the tool.
+	Name string `yaml:"name" validate:"required"`
+	// Version pins the tool (name==version). Default: latest.
 	Version string `yaml:"version,omitempty"`
 	// With lists extra packages (uv --with / pipx inject).
 	With []string `yaml:"with,omitempty"`
 	// Python selects the interpreter (uv --python / pipx --python).
-	Python string   `yaml:"python,omitempty"`
+	Python string `yaml:"python,omitempty"`
+	// Notify lists Handler names to run when this tool changes.
 	Notify []string `yaml:"notify,omitempty"`
 }
 

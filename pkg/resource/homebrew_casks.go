@@ -12,6 +12,7 @@ type HomeBrewCasks struct {
 
 // HomeBrewCasksSpec contains the HomeBrewCasks configuration.
 type HomeBrewCasksSpec struct {
+	// Casks are the Homebrew casks to install.
 	Casks []Package `yaml:"casks,omitempty" validate:"dive"`
 }
 

@@ -20,6 +20,9 @@ var (
 var statsCmd = &cobra.Command{
 	Use:   "stats",
 	Short: "Show statistics about nim-managed resources",
+	Example: `  nim stats
+  nim stats --all                    # coverage: managed vs installed
+  nim stats -o json`,
 	Long: `Display per-kind resource counts from nim state.
 
 Use --all to query each package manager for all installed packages and

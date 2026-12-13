@@ -47,6 +47,12 @@ var rootCtx context.Context
 
 // Execute adds all child commands to the root command and sets flags appropriately.
 // This is called by main.main(). It only needs to happen once to the rootCmd.
+// Root returns the root command, for tools that walk the command tree
+// (tools/docgen).
+func Root() *cobra.Command {
+	return rootCmd
+}
+
 func Execute() {
 	// Create a root context that is cancelled on SIGINT/SIGTERM and set it on
 	// the root command so subcommands can derive from it.

@@ -21,7 +21,12 @@ var applyCmd = &cobra.Command{
 	Use:               "apply",
 	SilenceUsage:      true,
 	Short:             "Apply changes",
-	Long:              "Run plan and optionally apply changes to synchronize resources with the desired state.",
+	Example: `  nim apply                          # plan, ask, apply
+  nim apply --confirm                # no prompt (scripts)
+  nim apply -t HomeBrewPackages/cli  # one group only
+  nim apply -t @drifted -d           # fix drift, show diffs
+  nim apply -i                       # pick targets with fzf`,
+	Long: "Run plan and optionally apply changes to synchronize resources with the desired state.",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runApply(cmd.Context())
 	},

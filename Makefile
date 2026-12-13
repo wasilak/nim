@@ -1,4 +1,4 @@
-.PHONY: ci vet test build zip clean
+.PHONY: ci vet test build zip clean docs
 
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 DIST    := dist
@@ -22,6 +22,10 @@ zip: build
 		zip "$${f}.zip" "$$f"; \
 		echo " ✓ $${f}.zip"; \
 	done
+
+# Regenerate the reference docs (site/) from the Go source.
+docs:
+	go run ./tools/docgen
 
 clean:
 	rm -rf $(DIST)

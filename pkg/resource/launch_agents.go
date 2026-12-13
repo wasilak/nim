@@ -13,29 +13,40 @@ type LaunchAgents struct {
 
 // LaunchAgentsSpec lists the agents.
 type LaunchAgentsSpec struct {
+	// Agents are the per-user launchd agents.
 	Agents []LaunchAgent `yaml:"agents" validate:"required,dive"`
 }
 
 // LaunchAgent is one agent. Either Program or Plist is required.
 type LaunchAgent struct {
-	Label   string   `yaml:"label" validate:"required"`
+	// Label is the launchd label; the plist is
+	// ~/Library/LaunchAgents/<label>.plist.
+	Label string `yaml:"label" validate:"required"`
+	// Program is the command and its arguments (ProgramArguments). ~ is
+	// expanded.
 	Program []string `yaml:"program,omitempty"`
 	// StartInterval runs the agent every N seconds.
 	StartInterval int `yaml:"startInterval,omitempty"`
 	// StartCalendarInterval runs it at a time, e.g. {Hour: 2, Minute: 0}.
-	StartCalendarInterval map[string]int    `yaml:"startCalendarInterval,omitempty"`
-	RunAtLoad             bool              `yaml:"runAtLoad,omitempty"`
-	KeepAlive             bool              `yaml:"keepAlive,omitempty"`
-	Environment           map[string]string `yaml:"environment,omitempty"`
-	Stdout                string            `yaml:"stdout,omitempty"`
-	Stderr                string            `yaml:"stderr,omitempty"`
+	StartCalendarInterval map[string]int `yaml:"startCalendarInterval,omitempty"`
+	// RunAtLoad starts the agent when it is loaded (at login).
+	RunAtLoad bool `yaml:"runAtLoad,omitempty"`
+	// KeepAlive restarts the agent whenever it exits.
+	KeepAlive bool `yaml:"keepAlive,omitempty"`
+	// Environment sets environment variables for the program.
+	Environment map[string]string `yaml:"environment,omitempty"`
+	// Stdout is the file that receives standard output.
+	Stdout string `yaml:"stdout,omitempty"`
+	// Stderr is the file that receives standard error.
+	Stderr string `yaml:"stderr,omitempty"`
 	// Plist is a full plist file (relative to the manifest) used as-is
 	// instead of the fields above.
 	Plist string `yaml:"plist,omitempty"`
 	// RestartOnChange restarts a changed agent (launchctl kickstart -k).
 	// Default true.
-	RestartOnChange *bool    `yaml:"restartOnChange,omitempty"`
-	Notify          []string `yaml:"notify,omitempty"`
+	RestartOnChange *bool `yaml:"restartOnChange,omitempty"`
+	// Notify lists Handler names to run when this agent changes.
+	Notify []string `yaml:"notify,omitempty"`
 }
 
 // Restart reports whether a changed agent is restarted.

@@ -173,10 +173,14 @@ func (m Metadata) ResourceID() string {
 // BaseResource provides common fields embedded in all resource structs.
 // It partially implements the Resource interface.
 type BaseResource struct {
-	APIVersion string   `yaml:"apiVersion" validate:"required"`
-	Kind       string   `yaml:"kind" validate:"required"`
-	Metadata   Metadata `yaml:"metadata" validate:"required"`
-	Origin     Origin   `yaml:"-"`
+	// APIVersion is always github.com/wasilak/nim/v1.
+	APIVersion string `yaml:"apiVersion" validate:"required"`
+	// Kind selects the resource type and its spec.
+	Kind string `yaml:"kind" validate:"required"`
+	// Metadata names the resource and controls when and in which order
+	// it applies.
+	Metadata Metadata `yaml:"metadata" validate:"required"`
+	Origin   Origin   `yaml:"-"`
 }
 
 // GetOrigin implements Resource.GetOrigin.

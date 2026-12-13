@@ -40,12 +40,10 @@ the state file without making any changes to the system.
 
 ACTUAL_VALUE is optional. When omitted, the item name from the ID is used.
 It is only needed when the logical state name differs from the actual resource
-on the system (e.g. a managed file whose path differs from its state name).
-
-Examples:
-  nim state import HomeBrewPackages/homebrew-packages[ripgrep]
-  nim state import HomeBrewPackages/homebrew-packages/fd[fd]
-  nim state import ManagedFile/dotfiles[zshrc] ~/.zshrc`,
+on the system (e.g. a managed file whose path differs from its state name).`,
+	Example: `  nim state import 'HomeBrewPackages/homebrew-packages[ripgrep]'
+  nim state import 'HomeBrewPackages/homebrew-packages/fd[fd]'
+  nim state import 'ManagedFile/dotfiles[zshrc]' ~/.zshrc`,
 	Args: cobra.RangeArgs(1, 2),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
 		if len(args) == 0 {
@@ -70,10 +68,8 @@ var stateImportAllCmd = &cobra.Command{
 	Long: `all discovers installed resources not yet tracked in state and imports them.
 
 Runs a plan to find resources already installed on the system but not tracked
-in the state file, then imports each one automatically.
-
-Examples:
-  nim state import all
+in the state file, then imports each one automatically.`,
+	Example: `  nim state import all
   nim state import all --confirm`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runStateImportAll(cmd.Context())
@@ -353,10 +349,8 @@ Source and destination format: Kind/Group[Item] or Kind/Group
 If destination item name is not provided, the source item name is used.
 Quote IDs that contain [ ] in zsh, for example 'Kind/Group[Item]'.
 
-The destination group must exist in the desired configuration.
-
-Examples:
-  nim state mv 'HomeBrewPackages/core-tools[ripgrep]' 'HomeBrewPackages/homebrew-packages[ripgrep]'
+The destination group must exist in the desired configuration.`,
+	Example: `  nim state mv 'HomeBrewPackages/core-tools[ripgrep]' 'HomeBrewPackages/homebrew-packages[ripgrep]'
   nim state mv 'HomeBrewPackages/core-tools[ripgrep]' HomeBrewPackages/homebrew-packages`,
 	Args: cobra.ExactArgs(2),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
@@ -413,10 +407,8 @@ var stateRemoveCmd = &cobra.Command{
 	SilenceUsage: true,
 	Short:        "Remove resource group or item from state",
 	Long: `remove deletes a resource group or a single item from the state file
-without affecting the actual system.
-
-Examples:
-  nim state remove HomeBrewPackages/homebrew-packages
+without affecting the actual system.`,
+	Example: `  nim state remove HomeBrewPackages/homebrew-packages
   nim state remove 'HomeBrewPackages/homebrew-packages[fd]'`,
 	Args: cobra.ExactArgs(1),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
@@ -517,6 +509,8 @@ var stateListCmd = &cobra.Command{
 	Aliases:      []string{"ls"},
 	SilenceUsage: true,
 	Short:        "List all managed resources",
+	Example: `  nim state list
+  nim state ls -o json | jq -r '.resources[].kind'`,
 	Long: `list displays all resources currently tracked in the state file
 along with their status.`,
 	RunE: func(cmd *cobra.Command, args []string) error {

@@ -2,6 +2,8 @@ package resource
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 
 	"gopkg.in/yaml.v3"
 )
@@ -26,43 +28,9 @@ func UnmarshalYAML(data []byte) (Resource, error) {
 		return nil, fmt.Errorf("unsupported apiVersion: %s (supported: %s)", typeInfo.APIVersion, SupportedAPIVersion)
 	}
 
-	// Create the appropriate resource type based on kind
-	var resource Resource
-	switch typeInfo.Kind {
-	case KindHomeBrewPackages:
-		resource = &HomeBrewPackages{}
-	case KindHomeBrewCasks:
-		resource = &HomeBrewCasks{}
-	case KindHomeBrewTaps:
-		resource = &HomeBrewTaps{}
-	case KindNpmPackages:
-		resource = &NpmPackages{}
-	case KindGoPackages:
-		resource = &GoPackages{}
-	case KindCargoPackages:
-		resource = &CargoPackages{}
-	case KindManagedFile:
-		resource = &ManagedFile{}
-	case KindAISkillPackages:
-		resource = &AISkillPackages{}
-	case KindAppStoreApps:
-		resource = &AppStoreApps{}
-	case KindManagedFilePartial:
-		resource = &ManagedFilePartial{}
-	case KindHandler:
-		resource = &Handler{}
-	case KindLaunchAgents:
-		resource = &LaunchAgents{}
-	case KindMacOSDefaults:
-		resource = &MacOSDefaults{}
-	case KindEditorExtensions:
-		resource = &EditorExtensions{}
-	case KindUvTools:
-		resource = &UvTools{}
-	case KindGitRepositories:
-		resource = &GitRepositories{}
-	default:
-		return nil, fmt.Errorf("unknown resource kind: %s", typeInfo.Kind)
+	resource, err := New(typeInfo.Kind)
+	if err != nil {
+		return nil, err
 	}
 
 	// Unmarshal the full document into the resource
@@ -97,4 +65,38 @@ func ValidResourceKinds() []string {
 		KindEditorExtensions,
 		KindUvTools,
 	}
+}
+
+// constructors maps every manifest kind to a constructor of its type.
+var constructors = map[string]func() Resource{
+	KindHomeBrewPackages:   func() Resource { return &HomeBrewPackages{} },
+	KindHomeBrewCasks:      func() Resource { return &HomeBrewCasks{} },
+	KindHomeBrewTaps:       func() Resource { return &HomeBrewTaps{} },
+	KindNpmPackages:        func() Resource { return &NpmPackages{} },
+	KindGoPackages:         func() Resource { return &GoPackages{} },
+	KindCargoPackages:      func() Resource { return &CargoPackages{} },
+	KindManagedFile:        func() Resource { return &ManagedFile{} },
+	KindAISkillPackages:    func() Resource { return &AISkillPackages{} },
+	KindAppStoreApps:       func() Resource { return &AppStoreApps{} },
+	KindManagedFilePartial: func() Resource { return &ManagedFilePartial{} },
+	KindHandler:            func() Resource { return &Handler{} },
+	KindLaunchAgents:       func() Resource { return &LaunchAgents{} },
+	KindMacOSDefaults:      func() Resource { return &MacOSDefaults{} },
+	KindEditorExtensions:   func() Resource { return &EditorExtensions{} },
+	KindUvTools:            func() Resource { return &UvTools{} },
+	KindGitRepositories:    func() Resource { return &GitRepositories{} },
+}
+
+// New returns an empty resource of the given kind.
+func New(kind string) (Resource, error) {
+	c, ok := constructors[kind]
+	if !ok {
+		return nil, fmt.Errorf("unknown resource kind: %s", kind)
+	}
+	return c(), nil
+}
+
+// Kinds returns every manifest kind, sorted.
+func Kinds() []string {
+	return slices.Sorted(maps.Keys(constructors))
 }

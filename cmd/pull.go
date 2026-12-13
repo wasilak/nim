@@ -17,6 +17,7 @@ var pullCmd = &cobra.Command{
 	Use:          "pull",
 	SilenceUsage: true,
 	Short:        "Pull latest changes from git remote",
+	Example:      `  nim pull && nim plan`,
 	Long:         "If ~/.config/nim is a git repository, pulls the latest changes from its remote origin.",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runPull(cmd.Context())

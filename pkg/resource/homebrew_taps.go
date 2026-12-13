@@ -8,6 +8,7 @@ type HomeBrewTaps struct {
 
 // HomeBrewTapsSpec contains the HomeBrewTaps configuration.
 type HomeBrewTapsSpec struct {
+	// Taps are the Homebrew taps to add (user/repo).
 	Taps []Tap `yaml:"taps,omitempty" validate:"dive"`
 }
 

@@ -17,7 +17,9 @@ var diffCmd = &cobra.Command{
 	Use:               "diff",
 	SilenceUsage:      true,
 	Short:             "Alias for 'plan --diff'",
-	Long:              "Show contextual diffs for what would change. Equivalent to 'nim plan --diff'.",
+	Example: `  nim diff
+  nim diff -t 'ManagedFile/dotfiles[zshrc]'`,
+	Long: "Show contextual diffs for what would change. Equivalent to 'nim plan --diff'.",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runDiff(cmd.Context())
 	},

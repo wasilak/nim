@@ -11,10 +11,16 @@ import (
 // next level: file entry > resource spec > generator spec > global config >
 // defaults.
 type IgnoreMarkersSpec struct {
-	Start    string `yaml:"start,omitempty"`
-	End      string `yaml:"end,omitempty"`
-	Line     string `yaml:"line,omitempty"`
-	Disabled *bool  `yaml:"disabled,omitempty"`
+	// Start opens a region that belongs to the destination. Default:
+	// nim:ignore-start.
+	Start string `yaml:"start,omitempty"`
+	// End closes the region. Default: nim:ignore-end.
+	End string `yaml:"end,omitempty"`
+	// Line marks a single line that belongs to the destination. Default:
+	// nim:ignore-line.
+	Line string `yaml:"line,omitempty"`
+	// Disabled turns markers off: the whole file is managed.
+	Disabled *bool `yaml:"disabled,omitempty"`
 }
 
 // Overlay returns base with the fields set in s applied. A nil s returns base.

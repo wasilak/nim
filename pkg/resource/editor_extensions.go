@@ -18,7 +18,8 @@ type EditorExtensions struct {
 type EditorExtensionsSpec struct {
 	// Editors are CLIs: code, cursor, codium, ... Missing CLIs are skipped
 	// with a warning.
-	Editors    []string          `yaml:"editors" validate:"required,min=1"`
+	Editors []string `yaml:"editors" validate:"required,min=1"`
+	// Extensions are installed in every editor listed in Editors.
 	Extensions []EditorExtension `yaml:"extensions" validate:"required,dive"`
 	// RemoveUnmanaged uninstalls extensions of these editors that are not
 	// listed. Default false.
@@ -27,9 +28,13 @@ type EditorExtensionsSpec struct {
 
 // EditorExtension is one extension.
 type EditorExtension struct {
-	ID      string   `yaml:"id" validate:"required"`
-	Version string   `yaml:"version,omitempty"`
-	Notify  []string `yaml:"notify,omitempty"`
+	// ID is the marketplace ID, publisher.name (golang.go). Compared
+	// lower-case.
+	ID string `yaml:"id" validate:"required"`
+	// Version pins the extension (installed as id@version). Default: latest.
+	Version string `yaml:"version,omitempty"`
+	// Notify lists Handler names to run when this extension changes.
+	Notify []string `yaml:"notify,omitempty"`
 }
 
 // Validate implements Resource.Validate.

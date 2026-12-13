@@ -37,22 +37,28 @@ type GitRepositoriesSpec struct {
 	// Prune deletes a repository removed from this list, but only when its
 	// worktree is clean and it has no unpushed commits. Default: stop
 	// managing it and leave it on disk.
-	Prune bool      `yaml:"prune,omitempty"`
+	Prune bool `yaml:"prune,omitempty"`
+	// Repos are the repositories to clone.
 	Repos []GitRepo `yaml:"repos" validate:"required,dive"`
 }
 
 // GitRepo is one repository.
 type GitRepo struct {
+	// URL is the clone URL (https or ssh).
 	URL string `yaml:"url" validate:"required"`
 	// Path is relative to Root, or absolute. Default: the repo name from URL.
 	Path string `yaml:"path,omitempty"`
 	// Branch is checked out on clone and is the branch ff-only updates.
 	Branch string `yaml:"branch,omitempty"`
 	// Update is never (default), fetch or ff-only.
-	Update     string   `yaml:"update,omitempty" validate:"omitempty,oneof=never fetch ff-only"`
-	Lock       bool     `yaml:"lock,omitempty"`
-	Submodules bool     `yaml:"submodules,omitempty"`
-	Notify     []string `yaml:"notify,omitempty"`
+	Update string `yaml:"update,omitempty" validate:"omitempty,oneof=never fetch ff-only"`
+	// Lock pins the repository to the commit recorded in nim.lock (nim lock
+	// records HEAD; apply checks that commit out).
+	Lock bool `yaml:"lock,omitempty"`
+	// Submodules clones with --recurse-submodules.
+	Submodules bool `yaml:"submodules,omitempty"`
+	// Notify lists Handler names to run when this repository changes.
+	Notify []string `yaml:"notify,omitempty"`
 }
 
 // Validate implements Resource.Validate.

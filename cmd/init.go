@@ -17,7 +17,9 @@ var initCmd = &cobra.Command{
 	Use:          "init",
 	SilenceUsage: true,
 	Short:        "Initialize nim configuration",
-	Long:         "Create default configuration and example files under ~/.config/nim/ (config.yaml, values.yaml, resources/)",
+	Example: `  nim init
+  nim init --force                   # add missing files, keep existing ones`,
+	Long: "Create default configuration and example files under ~/.config/nim/ (config.yaml, values.yaml, resources/)",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runInit()
 	},

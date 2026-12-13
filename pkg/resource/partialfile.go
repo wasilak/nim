@@ -21,6 +21,7 @@ type ManagedFilePartialSpec struct {
 // PartialKey represents a single key-value pair to manage.
 // The value is rendered as a Go template before being applied.
 type PartialKey struct {
+	// Key is the key to manage in the destination file.
 	Key   string `yaml:"key" validate:"required"`
 	Value string `yaml:"value"` // Can be empty string or a template
 }

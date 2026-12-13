@@ -4,8 +4,13 @@ import "fmt"
 
 // Package represents a generic named package with optional version.
 type Package struct {
-	Name      string   `yaml:"name"`
-	Version   string   `yaml:"version,omitempty"`
+	// Name is the package name as the package manager knows it.
+	Name string `yaml:"name"`
+	// Version pins the package. Default: latest. The accepted format
+	// depends on the package manager.
+	Version string `yaml:"version,omitempty"`
+	// DependsOn is parsed but not used yet; use metadata.dependsOn to order
+	// resources.
 	DependsOn []string `yaml:"dependsOn,omitempty"`
 
 	// Executable, when true, means the package is run ephemerally via a runner
@@ -38,7 +43,11 @@ func requireNonExecutable(kind string, pkgs []Package) error {
 
 // Tap represents a Homebrew tap entry.
 type Tap struct {
-	Name      string   `yaml:"name"`
-	Version   string   `yaml:"version,omitempty"`
+	// Name is the tap, user/repo.
+	Name string `yaml:"name"`
+	// Version is parsed but not used: taps are not versioned.
+	Version string `yaml:"version,omitempty"`
+	// DependsOn is parsed but not used yet; use metadata.dependsOn to order
+	// resources.
 	DependsOn []string `yaml:"dependsOn,omitempty"`
 }
