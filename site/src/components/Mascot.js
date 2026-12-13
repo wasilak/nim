@@ -58,7 +58,7 @@ export function Kudos() {
 }
 
 // The mascot's own plan. Its name is in one place on purpose.
-export const MASCOT = 'Drift';
+export const MASCOT = 'Glitchy';
 
 export function MascotPlan() {
   return (

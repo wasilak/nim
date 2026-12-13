@@ -190,7 +190,11 @@ there is one source for all agents. Content:
 4. Release highlights come from the annotated tag message; git-cliff puts
    them on top of the generated section.
 5. `/nim/docs/` shows the newest release; main is "next (unstable)".
-6. Docusaurus instead of Starlight, native versioning like secan (user,
+6. Mascot name: **Glitchy**, a slightly broken unicorn that is declared in
+   YAML and has drift (missing legs, wobbly horn, sanity not really found).
+   The name lives in `MASCOT` in `site/src/components/Mascot.js`. He appears
+   on the landing page and the 404 page only, not in the reference docs.
+7. Docusaurus instead of Starlight, native versioning like secan (user,
    2026-12-13).
 
 ## Sources
