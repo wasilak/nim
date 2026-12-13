@@ -61,9 +61,21 @@ applies: `metadata.namespace`, `{{ if hasProfile "work" }}` and generators.
 
 ## Values
 
-Values are encapsulated, as in Terraform. A module sees its own `values.yaml`
-deep-merged with `spec.values` from its `Module` manifest. It does not see
-the parent's values. `.Facts`, `.Profile`, `.Env` and `.OS` are global.
+A module inherits the values of its parent. A key declared again lower down
+overrides the inherited one. nim deep-merges in this order, last wins:
+
+1. the parent's effective values (for a top-level module: the root `values.yaml`);
+2. the module's own `values.yaml` (optional, the module's defaults);
+3. `spec.values` in the `Module` manifest.
+
+Maps merge key by key. Lists and scalars are replaced. Step 3 lets the parent
+override a default that the module sets in step 2.
+
+`.Facts`, `.Profile`, `.Env` and `.OS` are global.
+
+Because a module sees all values of its parent, a module from another
+organization can read them too. Do not keep secrets in values; use `.Env`.
+`nim why` shows where each value of a module comes from (to add in phase 2).
 
 ## Addresses
 
@@ -105,8 +117,11 @@ These rules apply across modules:
   `http.sslCAInfo` in `.gitconfig` and you set `user.name`. The same key in
   two modules is an error.
 - The same package in two modules (`ripgrep` in a team and a personal
-  module) is allowed, with shared ownership. A removal from one module does not
-  uninstall it while another active module still declares it.
+  module) is allowed, with shared ownership, when both declarations are
+  identical (same version and same options). A removal from one module does
+  not uninstall it while another active module still declares it.
+  Any difference, for example two versions, makes `plan` fail and list both
+  manifests.
   To check first: how this works today between two groups of the root.
 
 ## Lockfile
@@ -190,12 +205,12 @@ it. So:
 - Locking for the S3 backend (a lock object written with `If-None-Match: *`).
 - An `http` state backend that speaks the Terraform HTTP backend protocol.
 
-## Open questions
+## Decisions (2026-12-13)
 
-1. Address format: `module.x.Kind/Group[item]` (Terraform style) or something
-   shorter?
-2. Encapsulated values (proposed) or inherited from the parent?
-3. Should a module have a `module.yaml` with a description and declared inputs
-   (for docs and validation), or is `values.yaml` enough at the start?
-4. Shared ownership of a package declared in two modules (proposed), or an
-   error?
+1. Addresses use the Terraform style: `module.x.Kind/Group[item]`.
+2. Values are inherited from the parent; a key declared again overrides it
+   (see "Values").
+3. A module can have its own `values.yaml`. It is optional and inherits from
+   the parent. No `module.yaml` for now.
+4. Shared ownership of a package is allowed only for identical declarations;
+   a difference is an error.
