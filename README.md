@@ -4,6 +4,9 @@
 
 [![Go Version](https://img.shields.io/badge/go-1.27+-00ADD8?style=flat&logo=go)](https://golang.org/)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-wasilak.github.io%2Fnim-ff4fd8?style=flat)](https://wasilak.github.io/nim/)
+
+📖 **Docs: [wasilak.github.io/nim](https://wasilak.github.io/nim/)**: getting started, every manifest field and every command.
 
 Nim brings Terraform-inspired workflows to your dotfiles. Declare your desired state in YAML, compute diffs, and apply changes — including **clean removals** when you stop using a tool.
 
@@ -40,7 +43,8 @@ Traditional dotfile managers (chezmoi, stow) apply changes forward but never cle
 
 ```bash
 # Install
-go install github.com/wasilak/nim@latest
+brew install wasilak/tap/nim-cli
+# or: go install github.com/wasilak/nim@latest
 
 # Initialize
 nim init
@@ -57,22 +61,28 @@ nim apply --confirm
 
 | Kind | Description | Docs |
 |------|-------------|------|
-| `AppStoreApps` | Mac App Store apps (via `mas`) | [→](docs/resources/appstore-apps.md) |
-| `AISkillPackages` | AI skill packages | [→](docs/resources/aiskill-packages.md) |
-| `CargoPackages` | Rust CLI tools | [→](docs/resources/cargo-packages.md) |
-| `EditorExtensions` | VS Code / Cursor extensions | [→](docs/resources/editor-extensions.md) |
-| `GitRepositories` | Git checkouts | [→](docs/resources/git-repositories.md) |
-| `GoPackages` | Go CLI tools | [→](docs/resources/go-packages.md) |
-| `Handler` | Command run after apply when a notifying resource changed | [→](docs/resources/handler.md) |
-| `HomeBrewCasks` | Homebrew casks | [→](docs/resources/homebrew-casks.md) |
-| `HomeBrewPackages` | Homebrew formulae | [→](docs/resources/homebrew-packages.md) |
-| `HomeBrewTaps` | Homebrew taps | [→](docs/resources/homebrew-taps.md) |
-| `LaunchAgents` | launchd agents | [→](docs/resources/launch-agents.md) |
-| `MacOSDefaults` | macOS defaults (Dock, Finder, …) | [→](docs/resources/macos-defaults.md) |
-| `ManagedFile` | Files with templating | [→](docs/resources/managedfile.md) |
-| `ManagedFilePartial` | Key-level file management | [→](docs/resources/managedfile-partial.md) |
-| `NpmPackages` | Global npm packages | [→](docs/resources/npm-packages.md) |
-| `UvTools` | Python CLI tools (uv / pipx) | [→](docs/resources/uv-tools.md) |
+| `AppStoreApps` | Mac App Store apps (via `mas`) | [→](https://wasilak.github.io/nim/docs/reference/kinds/appstoreapps) |
+| `AISkillPackages` | AI skill packages | [→](https://wasilak.github.io/nim/docs/reference/kinds/aiskillpackages) |
+| `CargoPackages` | Rust CLI tools | [→](https://wasilak.github.io/nim/docs/reference/kinds/cargopackages) |
+| `EditorExtensions` | VS Code / Cursor extensions | [→](https://wasilak.github.io/nim/docs/reference/kinds/editorextensions) |
+| `GitRepositories` | Git checkouts | [→](https://wasilak.github.io/nim/docs/reference/kinds/gitrepositories) |
+| `GoPackages` | Go CLI tools | [→](https://wasilak.github.io/nim/docs/reference/kinds/gopackages) |
+| `Handler` | Command run after apply when a notifying resource changed | [→](https://wasilak.github.io/nim/docs/reference/kinds/handler) |
+| `HomeBrewCasks` | Homebrew casks | [→](https://wasilak.github.io/nim/docs/reference/kinds/homebrewcasks) |
+| `HomeBrewPackages` | Homebrew formulae | [→](https://wasilak.github.io/nim/docs/reference/kinds/homebrewpackages) |
+| `HomeBrewTaps` | Homebrew taps | [→](https://wasilak.github.io/nim/docs/reference/kinds/homebrewtaps) |
+| `LaunchAgents` | launchd agents | [→](https://wasilak.github.io/nim/docs/reference/kinds/launchagents) |
+| `MacOSDefaults` | macOS defaults (Dock, Finder, …) | [→](https://wasilak.github.io/nim/docs/reference/kinds/macosdefaults) |
+| `ManagedFile` | Files with templating | [→](https://wasilak.github.io/nim/docs/reference/kinds/managedfile) |
+| `ManagedFilePartial` | Key-level file management | [→](https://wasilak.github.io/nim/docs/reference/kinds/managedfilepartial) |
+| `NpmPackages` | Global npm packages | [→](https://wasilak.github.io/nim/docs/reference/kinds/npmpackages) |
+| `UvTools` | Python CLI tools (uv / pipx) | [→](https://wasilak.github.io/nim/docs/reference/kinds/uvtools) |
+
+Every field of every kind, generated from the code: [manifest reference](https://wasilak.github.io/nim/docs/reference/kinds). Add this line to a manifest for completion and validation in editors that use yaml-language-server:
+
+```yaml
+# yaml-language-server: $schema=https://wasilak.github.io/nim/schema/manifest.schema.json
+```
 
 ## Example
 
@@ -113,13 +123,15 @@ spec:
 
 ## Documentation
 
+- **[Docs site](https://wasilak.github.io/nim/)**: getting started, [manifest reference](https://wasilak.github.io/nim/docs/reference/kinds), [CLI reference](https://wasilak.github.io/nim/docs/reference/cli)
+
 - **[Resources](docs/resources.md)** — all resource kinds with YAML examples
 - **[Architecture](docs/architecture.md)** — how Nim works (Mermaid diagrams)
 - **[Configuration](docs/configuration.md)** — config.yaml, values.yaml, state backends
 - **[Namespaces](docs/namespaces.md)** — per-machine resource sets
 - **[Profiles](docs/profiles.md)** — machine facts, `profiles.yaml`, migrating from env vars
 - **[Lockfile](docs/lockfile.md)** — `nim.lock`, enforced and recorded versions
-- **[CLI Reference](docs/cli-reference.md)** — all commands, targets, completion, discover, capture, why
+- **[CLI guide](docs/cli-reference.md)** — targets, completion, discover, capture, why
 
 ## Development
 
@@ -128,7 +140,16 @@ git clone https://github.com/wasilak/nim.git
 cd nim
 go build -o nim .
 go test ./...
+make docs        # regenerate the reference pages and the JSON Schema from the code
+make site-dev    # preview the docs site (needs Node; run make site-install once)
 ```
+
+## Glitchy
+
+The docs site has a mascot: **Glitchy**, a unicorn declared in YAML. His
+`.Values.legs` was undefined, his horn is wobbly and his sanity is not really
+found. `nim plan` wants to fix him. He's fine. Leave him. 🦄
+He also turns up in some of the "no changes" cards.
 
 ## License
 
