@@ -80,6 +80,7 @@ var constructors = map[string]func() Resource{
 	KindAppStoreApps:       func() Resource { return &AppStoreApps{} },
 	KindManagedFilePartial: func() Resource { return &ManagedFilePartial{} },
 	KindHandler:            func() Resource { return &Handler{} },
+	KindModule:             func() Resource { return &Module{} },
 	KindLaunchAgents:       func() Resource { return &LaunchAgents{} },
 	KindMacOSDefaults:      func() Resource { return &MacOSDefaults{} },
 	KindEditorExtensions:   func() Resource { return &EditorExtensions{} },

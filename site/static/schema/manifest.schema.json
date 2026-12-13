@@ -1176,6 +1176,61 @@
       ],
       "type": "object"
     },
+    "Module": {
+      "additionalProperties": false,
+      "description": "Module declares a child module: a directory with the layout of the dotfiles root (values.yaml, resources/, files/). The resources of the module apply on this machine together with the resources of the declaring module.",
+      "properties": {
+        "apiVersion": {
+          "description": "Always github.com/wasilak/nim/v1.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Selects the resource type and its spec.",
+          "type": "string"
+        },
+        "metadata": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Metadata"
+            }
+          ],
+          "description": "Names the resource and controls when and in which order it applies."
+        },
+        "spec": {
+          "$ref": "#/$defs/ModuleSpec"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "kind",
+        "metadata",
+        "spec"
+      ],
+      "type": "object"
+    },
+    "ModuleSpec": {
+      "additionalProperties": false,
+      "description": "ModuleSpec contains the Module configuration.",
+      "properties": {
+        "ref": {
+          "description": "A tag, branch or commit SHA. It is only valid with a git:: source.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Where the module comes from. \"path:\u003cdir\u003e\" is a local directory: relative to the root directory of the declaring module, absolute, or starting with ~. \"git::\u003curl\u003e//\u003csubdir\u003e\" is a git repository (the subdirectory is optional).",
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": {},
+          "description": "The values of the module. They override the module's own values.yaml, which overrides the values inherited from the declaring module. Maps merge key by key; lists and scalars are replaced.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
     "NpmPackages": {
       "additionalProperties": false,
       "description": "NpmPackages defines global npm packages to install.",
@@ -1617,6 +1672,21 @@
       "if": {
         "properties": {
           "kind": {
+            "const": "Module"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/Module"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
             "const": "NpmPackages"
           }
         },
@@ -1665,6 +1735,7 @@
         "MacOSDefaults",
         "ManagedFile",
         "ManagedFilePartial",
+        "Module",
         "NpmPackages",
         "UvTools"
       ]

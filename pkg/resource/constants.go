@@ -20,6 +20,9 @@ const (
 	// KindHandler is a command that runs once after an apply when a resource
 	// that notifies it changed. It has no provider and no state.
 	KindHandler = "Handler"
+	// KindModule declares a child module (a directory or a git repository
+	// with the layout of the dotfiles root). It has no provider and no state.
+	KindModule = "Module"
 )
 
 // IsBrewKind reports whether the provided kind corresponds to the
