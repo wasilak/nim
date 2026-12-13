@@ -56,7 +56,7 @@ User-defined template variables:
 user: "{{ .Env.USER }}"
 home: "{{ .Env.HOME }}"
 hostname: "{{ .OS.Hostname }}"
-arch: "{{ .OS.Arch }}"
+arch: "{{ .OS.GOARCH }}"
 full_name: Piotr
 email: piotr@example.com
 editor: nvim
@@ -71,7 +71,7 @@ Available variables in resource `source` fields (when `template: true`):
 | `{{ .Values }}` | All keys from `values.yaml` |
 | `{{ .Env.VAR }}` | Environment variables |
 | `{{ .OS.Hostname }}` | System hostname |
-| `{{ .OS.Arch }}` | Architecture (amd64, arm64) |
+| `{{ .OS.GOARCH }}` | Architecture (amd64, arm64) |
 | `{{ .OS.GOOS }}` | Operating system (darwin, linux) |
 | `{{ .Namespace }}` | Active namespace |
 | `{{ .Facts.os.name }}` | Machine facts (see below) |
