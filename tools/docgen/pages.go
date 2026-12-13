@@ -35,7 +35,14 @@ func mdx(s string) string {
 		r := strings.NewReplacer("{", "&#123;", "}", "&#125;", "<", "&lt;", ">", "&gt;")
 		parts[i] = r.Replace(parts[i])
 	}
-	return strings.Join(parts, "`")
+	lines := strings.Split(strings.Join(parts, "`"), "\n")
+	for i, l := range lines {
+		// MDX reads a line starting with import/export as an ES module.
+		if strings.HasPrefix(l, "import ") || strings.HasPrefix(l, "export ") {
+			lines[i] = fmt.Sprintf("&#%d;%s", l[0], l[1:])
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 
 // cell makes text safe inside a markdown table cell.
@@ -62,21 +69,22 @@ func writeKindPages(files map[string][]byte, kinds []kind, meta []field) {
 	var idx strings.Builder
 	idx.WriteString(frontmatter("Manifest kinds", "Every manifest kind nim understands, with all fields."))
 	idx.WriteString(generatedNote)
-	idx.WriteString("Every manifest has the same header (`apiVersion`, `kind`, [`metadata`](metadata/)) and a `spec` that depends on the kind.\n\n")
+	idx.WriteString("Every manifest has the same header (`apiVersion`, `kind`, [`metadata`](metadata.mdx)) and a `spec` that depends on the kind.\n\n")
 	idx.WriteString("Editors with the YAML language server validate and complete manifests with this line at the top of the file:\n\n")
-	idx.WriteString("```yaml\n# yaml-language-server: $schema=https://wasilak.github.io/nim/latest/schema/manifest.schema.json\n```\n\n")
+	idx.WriteString("```yaml\n# yaml-language-server: $schema=https://wasilak.github.io/nim/schema/manifest.schema.json\n```\n\n")
 	idx.WriteString("| Kind | What it manages |\n|---|---|\n")
 	for _, k := range kinds {
-		fmt.Fprintf(&idx, "| [%s](%s/) | %s |\n", k.Name, slug(k.Name), cell(firstSentence(k.Doc)))
+		fmt.Fprintf(&idx, "| [%s](%s.mdx) | %s |\n", k.Name, slug(k.Name), cell(firstSentence(k.Doc)))
 	}
-	files["src/content/docs/reference/kinds/index.mdx"] = []byte(idx.String())
+	files["docs/reference/kinds/index.mdx"] = []byte(idx.String())
+	files["docs/reference/kinds/_category_.json"] = []byte(`{"label": "Manifest kinds", "position": 1}` + "\n")
 
 	var m strings.Builder
 	m.WriteString(frontmatter("Common fields", "apiVersion, kind and metadata: the header every manifest shares."))
 	m.WriteString(generatedNote)
 	m.WriteString("These fields are the same in every kind.\n\n")
 	fieldTable(&m, meta)
-	files["src/content/docs/reference/kinds/metadata.mdx"] = []byte(m.String())
+	files["docs/reference/kinds/metadata.mdx"] = []byte(m.String())
 
 	for _, k := range kinds {
 		var b strings.Builder
@@ -86,9 +94,9 @@ func writeKindPages(files map[string][]byte, kinds []kind, meta []field) {
 		b.WriteString("## Skeleton\n\nEvery field, with its type. Delete what you do not need.\n\n```yaml\n")
 		b.WriteString(skeleton(k))
 		b.WriteString("```\n\n## Fields\n\n")
-		b.WriteString("The header fields (`apiVersion`, `kind`, `metadata.*`) are described in [Common fields](../metadata/).\n\n")
+		b.WriteString("The header fields (`apiVersion`, `kind`, `metadata.*`) are described in [Common fields](metadata.mdx).\n\n")
 		fieldTable(&b, k.Fields)
-		files["src/content/docs/reference/kinds/"+slug(k.Name)+".mdx"] = []byte(b.String())
+		files["docs/reference/kinds/"+slug(k.Name)+".mdx"] = []byte(b.String())
 	}
 }
 
@@ -175,11 +183,12 @@ func writeCommandPages(files map[string][]byte, cmds []command) {
 	idx.WriteString(generatedNote)
 	idx.WriteString("| Command | What it does |\n|---|---|\n")
 	for _, c := range cmds {
-		fmt.Fprintf(&idx, "| [`%s`](%s/) | %s |\n", c.Path, c.Slug, cell(c.Short))
+		fmt.Fprintf(&idx, "| [`%s`](%s.mdx) | %s |\n", c.Path, c.Slug, cell(c.Short))
 	}
 	idx.WriteString("\n## Global flags\n\nThese work with every command.\n\n")
 	flagTable(&idx, globalFlags())
-	files["src/content/docs/reference/cli/index.mdx"] = []byte(idx.String())
+	files["docs/reference/cli/index.mdx"] = []byte(idx.String())
+	files["docs/reference/cli/_category_.json"] = []byte(`{"label": "CLI commands", "position": 2}` + "\n")
 
 	for _, c := range cmds {
 		var b strings.Builder
@@ -204,12 +213,12 @@ func writeCommandPages(files map[string][]byte, cmds []command) {
 		if len(c.Subs) > 0 {
 			b.WriteString("## Subcommands\n\n")
 			for _, s := range c.Subs {
-				fmt.Fprintf(&b, "- [`nim %s`](../%s/)\n", strings.ReplaceAll(s, "-", " "), s)
+				fmt.Fprintf(&b, "- [`nim %s`](%s.mdx)\n", strings.ReplaceAll(s, "-", " "), s)
 			}
 			b.WriteString("\n")
 		}
-		b.WriteString("Global flags: see [CLI commands](../#global-flags).\n")
-		files["src/content/docs/reference/cli/"+c.Slug+".mdx"] = []byte(b.String())
+		b.WriteString("Global flags: see [CLI commands](index.mdx#global-flags).\n")
+		files["docs/reference/cli/"+c.Slug+".mdx"] = []byte(b.String())
 	}
 }
 

@@ -9,7 +9,7 @@ Status: accepted, decisions below.
 3. A full "API" reference for every manifest kind: every field, type,
    allowed values, default, and an example.
 4. As much as possible generated from the code, so it cannot drift.
-5. Versioned: `latest` built from `main`, one build per release tag, a
+5. Versioned: main as "next (unstable)", a snapshot per release minor, a
    version switcher.
 6. A changelog page, plus generated release notes for every tag.
 7. `AGENTS.md`: how to develop in this repo, including how to document
@@ -34,34 +34,41 @@ Status: accepted, decisions below.
 
 ## Tool choice
 
-| Tool | Versioning | Fit | Verdict |
-|---|---|---|---|
-| **Starlight** (Astro, MIT) | none built in; plugin `starlight-versions` archives old docs as folders in the source tree, pre-1.0 | component overrides (Header, Footer, ...), MDX, Expressive Code, search (Pagefind) built in; you have shipped it to Pages before | **recommended** |
-| Docusaurus (MIT) | built in, also folder snapshots | React, heavier, more config | ok, no gain for us |
-| Material for MkDocs + mike | mike = one build per version in `gh-pages` subfolders | in maintenance mode since Nov 2025, successor Zensical is young | no |
-| VitePress | none | lighter than Starlight, fewer docs features | no |
+**Docusaurus 3** (MIT), the same setup as `~/git/secan/docs` and
+`~/git/loomae/docs`. Starlight was the first pick, but secan moved away from
+it because of frequent random build failures (secan commit `78148b37`,
+`docs/MIGRATION.md`). Docusaurus also has native versioning.
 
-Both built-in versioning approaches (Docusaurus, `starlight-versions`) copy
-old docs into the source tree. We want the opposite: **build each tag from
-its own commit**. That is the "mike" model and it does not need a plugin:
+| Tool | Versioning | Verdict |
+|---|---|---|
+| **Docusaurus** | native: `docs:version` snapshots into `versioned_docs/` | **chosen** |
+| Starlight | plugin `starlight-versions`, pre-1.0 | flaky builds in secan |
+| Material for MkDocs + mike | one build per version in `gh-pages` | maintenance mode |
+| VitePress, Retype, Rspress | plugin / proprietary / young | no |
+
+## Versioning (native Docusaurus)
 
 ```
-gh-pages branch
-├── index.html          → redirect to /latest/ (or the newest release)
-├── versions.json       → [{"id":"latest","ref":"main"},{"id":"v0.25","ref":"v0.25.1"}, ...]
-├── latest/             → built from main on every push
-├── v0.25/              → built from the newest v0.25.x tag
-└── v0.24/
+site/
+├── docs/                         → "next (unstable)", built from main
+├── versioned_docs/version-0.25/  → snapshot taken at release
+├── versioned_sidebars/
+├── versions.json                 → ["0.25", "0.24"]
+└── static/schema/                → manifest.schema.json (main), v0.25/ (release copy)
 ```
 
-- Each build sets Astro `base: '/nim/<version>/'`.
-- A small override of Starlight's `Header` (or `SiteTitle`) adds the
-  version dropdown. It fetches `/nim/versions.json` at runtime, so old
-  builds also see newer versions without a rebuild.
-- A CI job checks out `gh-pages`, replaces one folder, updates
-  `versions.json`, and pushes. Pages is served from the `gh-pages` branch
-  (not the Actions artifact mode, which replaces the whole site on each
-  deploy).
+- One build from `main` contains all versions. It is deployed as a Pages
+  artifact (`actions/deploy-pages`), like secan.
+- `lastVersion` = `versions.json[0]`, served at `/nim/docs/`. `current`
+  (main) is "next (unstable)" at `/nim/docs/next/` with the unreleased
+  banner. Before the first snapshot, `current` is served at `/nim/docs/`.
+- Release flow, before tagging: `make docs-version V=0.25` runs
+  `docusaurus docs:version 0.25` (a patch release first removes the old
+  `0.25` snapshot and takes it again) and copies the schema to
+  `static/schema/v0.25/`. The snapshot is committed with the release commit,
+  so CI never pushes to `main`.
+- `static/` is not versioned, so the per-release schema copy is the stable
+  URL for editors.
 
 ## Generated content (the "API" part)
 
@@ -70,9 +77,10 @@ the right format is **JSON Schema**:
 
 ```
 pkg/resource/*.go ──(go/parser: structs, yaml + validate tags, doc comments)──┐
-                                                                             ├─► schema/<kind>.json   (JSON Schema)
-                                                                             └─► site/src/content/docs/reference/kinds/<kind>.mdx
-cmd/*  ──(walk the Cobra command tree: Use, Short, Long, Example, flags)──────► site/src/content/docs/reference/cli/<cmd>.mdx
+                                                                             ├─► site/static/schema/manifest.schema.json
+                                                                             └─► site/docs/reference/kinds/<kind>.mdx
+cmd/*  ──(walk the Cobra command tree: Use, Short, Long, Example, flags)──────► site/docs/reference/cli/<cmd>.mdx
+pkg/ui/nochanges.go ──(ui.NoChangesKudos)─────────────────────────────────────► site/src/data/kudos.json
 ```
 
 - `tools/docgen` (Go, stdlib `go/parser` + `go/doc` + `reflect`, no new
@@ -86,7 +94,7 @@ cmd/*  ──(walk the Cobra command tree: Use, Short, Long, Example, flags)─�
   (`git diff --exit-code`), so the docs PR always contains them.
 - Bonus from JSON Schema: editor autocomplete and validation in manifests
   with one line at the top of the file
-  (`# yaml-language-server: $schema=https://wasilak.github.io/nim/latest/schema/git-repositories.json`).
+  (`# yaml-language-server: $schema=https://wasilak.github.io/nim/schema/manifest.schema.json`).
   `nim init` can write that line.
 - Examples on kind pages come from real, tested manifests
   (`docs/examples/*.yaml`), which a Go test loads and validates. Examples
@@ -152,40 +160,43 @@ there is one source for all agents. Content:
   (doc comments, `Example:`) + guide or reference page when user-visible +
   example manifest + changelog-worthy commit message.
 - Docs workflow: where each page lives, what is generated, how to preview
-  (`npm run dev` in `site/`).
+  (`make site-dev`).
 - Release checklist: changelog, tag, CI, tap update, docs version.
 
 ## CI jobs
 
 | Trigger | Job |
 |---|---|
-| push to `main` | test, docgen check, build site → `gh-pages:/latest/` |
-| tag `vX.Y.Z` | release binaries, release notes (git-cliff), build site → `gh-pages:/vX.Y/`, update `versions.json` |
+| push to `main` | test (incl. docgen up-to-date check), build site, deploy to Pages |
+| tag `vX.Y.Z` | release binaries, release notes (git-cliff). The docs snapshot is already in the tagged commit; the push to main deploys it. |
 | PR (if ever used) | build site only, no deploy |
 
 ## Phases
 
 1. `tools/docgen` + JSON Schema + CI gate; fill missing doc comments and
    `Example:` fields.
-2. `site/` with Starlight, theme, landing, guides migrated from `docs/`.
-3. Versioned deploy to `gh-pages` + version switcher.
+2. `site/` with Docusaurus, theme, landing, guides migrated from `docs/`.
+3. Pages deploy workflow + `make docs-version` in the release flow.
 4. git-cliff, `CHANGELOG.md`, release notes in CI.
 5. `AGENTS.md`, slim `CLAUDE.md`, README links to the site.
 
 ## Decisions (2026-12-13)
 
-1. Versions per minor: `v0.24/`; a patch tag rebuilds its minor folder.
+1. Versions per minor (`0.25`); a patch release retakes its minor snapshot.
 2. Mascot: original pink ASCII unicorn (blink + sparkle), SVG for favicon
    and social card.
 3. `docs/*.md` user docs move into `site/` (one source). Dated design notes
    stay in `docs/`. README stays short and links to the site.
 4. Release highlights come from the annotated tag message; git-cliff puts
    them on top of the generated section.
-5. Root URL redirects to the newest release; `latest` (main) is labelled
-   unstable in the switcher. (Default chosen, not asked.)
+5. `/nim/docs/` shows the newest release; main is "next (unstable)".
+6. Docusaurus instead of Starlight, native versioning like secan (user,
+   2026-12-13).
 
 ## Sources
 
-- Starlight component overrides and `base` handling: context7 `/withastro/starlight`.
-- `starlight-versions` (folder-based, pre-1.0): https://starlight-versions.vercel.app/guides/about-versioning
+- Docusaurus versioning options (`lastVersion`, `versions`, banners):
+  context7 `/meta/docusaurus`, `guides/docs/versioning.mdx`.
+- Reference setups: `~/git/secan/docs`, `~/git/loomae/docs`, their
+  `.github/workflows/docs.yml`.
 - Material for MkDocs maintenance mode / Zensical: https://squidfunk.github.io/mkdocs-material/blog/2025/11/05/zensical/

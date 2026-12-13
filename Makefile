@@ -1,4 +1,4 @@
-.PHONY: ci vet test build zip clean docs
+.PHONY: ci vet test build zip clean docs site-install site-dev site-build docs-version
 
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 DIST    := dist
@@ -26,6 +26,25 @@ zip: build
 # Regenerate the reference docs (site/) from the Go source.
 docs:
 	go run ./tools/docgen
+
+# Docs site (Docusaurus in site/).
+site-install:
+	cd site && npm ci
+
+site-dev:
+	cd site && npm run start
+
+site-build:
+	cd site && npm run build
+
+# Snapshot the docs for a release minor, e.g. make docs-version V=0.25.
+# A patch release retakes the snapshot of its minor.
+docs-version:
+	@test -n "$(V)" || { echo "usage: make docs-version V=0.25"; exit 1; }
+	cd site && rm -rf versioned_docs/version-$(V) versioned_sidebars/version-$(V)-sidebars.json && \
+		node -e 'const f="versions.json",fs=require("fs");if(fs.existsSync(f))fs.writeFileSync(f,JSON.stringify(JSON.parse(fs.readFileSync(f)).filter(v=>v!==process.argv[1]),null,2)+"\n")' $(V) && \
+		npx docusaurus docs:version $(V) && \
+		mkdir -p static/schema/v$(V) && cp static/schema/manifest.schema.json static/schema/v$(V)/
 
 clean:
 	rm -rf $(DIST)

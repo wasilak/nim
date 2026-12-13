@@ -83,6 +83,21 @@ var noChangesMessages = []noChangesEntry{
 // We'll construct the style inline where needed to keep usage obvious.
 
 // RenderNoChanges prints a random rainbow-bordered kudos card.
+// Kudos is one "nothing to do" card, exported for the docs site.
+type Kudos struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+// NoChangesKudos returns every card RenderNoChanges can show.
+func NoChangesKudos() []Kudos {
+	out := make([]Kudos, len(noChangesMessages))
+	for i, m := range noChangesMessages {
+		out[i] = Kudos{Title: m.title, Body: m.body}
+	}
+	return out
+}
+
 func RenderNoChanges() {
 	entry := noChangesMessages[rand.Intn(len(noChangesMessages))]
 

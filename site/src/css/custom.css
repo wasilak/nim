@@ -1,0 +1,85 @@
+/* nim: dark, monospace, pink. */
+:root {
+  --nim-pink: #ff4fd8;
+  --nim-pink-soft: #ff9bea;
+  --nim-cyan: #5ff2ff;
+  --ifm-color-primary: #d6249f;
+  --ifm-color-primary-dark: #c1208f;
+  --ifm-color-primary-darker: #b61f87;
+  --ifm-color-primary-darkest: #96196f;
+  --ifm-color-primary-light: #e432ad;
+  --ifm-color-primary-lighter: #e63db1;
+  --ifm-color-primary-lightest: #ea5dbf;
+  --ifm-font-family-base: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  --ifm-heading-font-family: var(--ifm-font-family-base);
+  --ifm-code-font-size: 95%;
+  --ifm-global-radius: 0;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: var(--nim-pink);
+  --ifm-color-primary-dark: #ff2fd0;
+  --ifm-color-primary-darker: #ff1fcc;
+  --ifm-color-primary-darkest: #e600b4;
+  --ifm-color-primary-light: #ff6fe0;
+  --ifm-color-primary-lighter: #ff7fe4;
+  --ifm-color-primary-lightest: var(--nim-pink-soft);
+  --ifm-background-color: #0d0b12;
+  --ifm-navbar-background-color: #0d0b12;
+  --ifm-footer-background-color: #08070c;
+}
+
+/* Rainbow page titles. */
+.markdown h1:first-child,
+.nim-rainbow {
+  background: linear-gradient(90deg, #ff4fd8, #ffb84f, #f7ff4f, #4fff9b, #5ff2ff, #a74fff, #ff4fd8);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nim-shine 6s linear infinite;
+}
+
+@keyframes nim-shine {
+  to { background-position: 200% center; }
+}
+
+/* Box borders, like a terminal UI. */
+.markdown table,
+.markdown pre,
+.admonition {
+  border: 1px solid var(--ifm-color-primary-darkest);
+}
+
+.markdown h2::before {
+  content: '## ';
+  color: var(--ifm-color-primary);
+  opacity: 0.6;
+}
+
+.nim-cursor::after {
+  content: '█';
+  margin-left: 0.15em;
+  animation: nim-blink 1s steps(1) infinite;
+}
+
+@keyframes nim-blink {
+  50% { opacity: 0; }
+}
+
+.nim-sparkle {
+  color: var(--nim-cyan);
+  animation: nim-twinkle 1.6s ease-in-out infinite;
+}
+
+.nim-sparkle:nth-child(2n) { animation-delay: 0.5s; color: #fff6a8; }
+.nim-sparkle:nth-child(3n) { animation-delay: 1s; color: var(--nim-pink-soft); }
+
+@keyframes nim-twinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; text-shadow: 0 0 8px currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nim-rainbow, .markdown h1:first-child, .nim-cursor::after, .nim-sparkle { animation: none; }
+}

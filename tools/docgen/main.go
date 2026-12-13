@@ -1,6 +1,6 @@
 // Command docgen generates the reference part of the docs site from the code:
-// one page per manifest kind, one page per CLI command, and a JSON Schema for
-// manifests. It exits non-zero when a manifest field or a command is not
+// one page per manifest kind, one page per CLI command, a JSON Schema for
+// manifests and the "no changes" kudos cards. It exits non-zero when a manifest field or a command is not
 // documented, so new features cannot ship without docs.
 //
 //	go run ./tools/docgen            # write into site/
@@ -8,11 +8,14 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
+
+	"github.com/wasilak/nim/pkg/ui"
 )
 
 func main() {
@@ -52,7 +55,12 @@ func run(site, src string, lintOnly bool) error {
 		if err != nil {
 			return err
 		}
-		files["public/schema/manifest.schema.json"] = schema
+		files["static/schema/manifest.schema.json"] = schema
+		kudos, err := json.MarshalIndent(ui.NoChangesKudos(), "", "  ")
+		if err != nil {
+			return fmt.Errorf("encoding kudos: %w", err)
+		}
+		files["src/data/kudos.json"] = append(kudos, '\n')
 		if err := writeTree(site, files); err != nil {
 			return err
 		}
@@ -70,8 +78,8 @@ func run(site, src string, lintOnly bool) error {
 // generatedDirs are owned by docgen: they are emptied before each run so a
 // removed kind or command does not leave a stale page behind.
 var generatedDirs = []string{
-	"src/content/docs/reference/kinds",
-	"src/content/docs/reference/cli",
+	"docs/reference/kinds",
+	"docs/reference/cli",
 }
 
 func writeTree(root string, files map[string][]byte) error {

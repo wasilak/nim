@@ -22,7 +22,7 @@ func TestGeneratedUpToDate(t *testing.T) {
 	if err := run(tmp, "../../pkg/resource", false); err != nil {
 		t.Fatal(err)
 	}
-	dirs := append([]string{"public/schema"}, generatedDirs...)
+	dirs := append([]string{"static/schema", "src/data"}, generatedDirs...)
 	for _, d := range dirs {
 		want := map[string][]byte{}
 		readDir(t, filepath.Join(tmp, d), want)

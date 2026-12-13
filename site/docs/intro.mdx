@@ -1,0 +1,61 @@
+---
+title: Getting started
+description: Install nim, write your first manifest, plan and apply.
+sidebar_position: 0
+slug: /
+---
+
+nim manages your dotfiles and machine setup the way Terraform manages
+infrastructure. You declare the state in YAML. nim shows a plan. You apply it.
+When you delete something from the YAML, nim removes it from the machine too.
+
+## Install
+
+```bash
+brew install wasilak/tap/nim-cli
+```
+
+Or with Go:
+
+```bash
+go install github.com/wasilak/nim@latest
+```
+
+## Create the starter files
+
+```bash
+nim init
+```
+
+## Write a manifest
+
+Put this in `~/.config/nim/resources/dev-tools.yaml`:
+
+```yaml
+# yaml-language-server: $schema=https://wasilak.github.io/nim/schema/manifest.schema.json
+apiVersion: github.com/wasilak/nim/v1
+kind: HomeBrewPackages
+metadata:
+  name: core-tools
+spec:
+  formulae:
+    - name: git
+    - name: ripgrep
+```
+
+The `$schema` line gives you completion and validation in editors that use
+yaml-language-server (VS Code, Neovim, Zed).
+
+## Plan and apply
+
+```bash
+nim plan               # what would change
+nim apply --confirm    # do it
+```
+
+Run `nim plan` again. Nothing to do? Enjoy the kudos card. 🦄
+
+## Next
+
+- [Manifest kinds](reference/kinds/index.mdx): every kind and every field.
+- [CLI commands](reference/cli/index.mdx): every command with examples.
