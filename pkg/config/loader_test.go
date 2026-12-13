@@ -17,8 +17,8 @@ func TestNewLoader(t *testing.T) {
 	}
 
 	// Verify default paths are set
-	if loader.DotisanConfigPath == "" {
-		t.Error("DotisanConfigPath is empty")
+	if loader.ConfigPath == "" {
+		t.Error("ConfigPath is empty")
 	}
 
 	if loader.DotfilesRoot == "" {
@@ -26,8 +26,8 @@ func TestNewLoader(t *testing.T) {
 	}
 
 	// Verify paths contain expected components
-	if !contains(loader.DotisanConfigPath, ".nim") {
-		t.Errorf("DotisanConfigPath %q does not contain '.nim'", loader.DotisanConfigPath)
+	if !contains(loader.ConfigPath, ".nim") {
+		t.Errorf("ConfigPath %q does not contain '.nim'", loader.ConfigPath)
 	}
 
 	if !contains(loader.DotfilesRoot, ".config/nim") {
@@ -38,8 +38,8 @@ func TestNewLoader(t *testing.T) {
 func TestNewLoaderWithPaths(t *testing.T) {
 	loader := NewLoaderWithPaths("/custom/config.yaml", "/custom/dotfiles")
 
-	if loader.DotisanConfigPath != "/custom/config.yaml" {
-		t.Errorf("DotisanConfigPath = %q, want %q", loader.DotisanConfigPath, "/custom/config.yaml")
+	if loader.ConfigPath != "/custom/config.yaml" {
+		t.Errorf("ConfigPath = %q, want %q", loader.ConfigPath, "/custom/config.yaml")
 	}
 
 	if loader.DotfilesRoot != "/custom/dotfiles" {

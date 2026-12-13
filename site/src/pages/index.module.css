@@ -3,17 +3,6 @@
   text-align: center;
 }
 
-.unicorn {
-  display: inline-block;
-  text-align: left;
-  color: var(--nim-pink);
-  font-size: 0.95rem;
-  line-height: 1.25;
-  background: none;
-  border: none;
-  margin: 0 auto 1rem;
-  text-shadow: 0 0 12px rgba(255, 79, 216, 0.45);
-}
 
 .title {
   font-size: 4rem;
@@ -59,23 +48,5 @@
   opacity: 0.6;
 }
 
-.kudos {
-  border: 2px double var(--nim-pink);
-  padding: 1rem 1.25rem;
-  cursor: pointer;
-  user-select: none;
-  white-space: pre-wrap;
-}
 
-.kudosTitle {
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: 0.75rem;
-}
 
-.hint {
-  font-size: 0.8rem;
-  opacity: 0.6;
-  text-align: center;
-  margin-top: 0.5rem;
-}

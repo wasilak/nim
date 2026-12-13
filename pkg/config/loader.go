@@ -27,8 +27,8 @@ func SetProfileFlag(name string) { profileFlag = name }
 // Loader orchestrates the loading of all configuration files and preparation
 // of the TemplateContext for resource rendering.
 type Loader struct {
-	// DotisanConfigPath is the path to ~/.nim/config.yaml
-	DotisanConfigPath string
+	// ConfigPath is the path to ~/.nim/config.yaml
+	ConfigPath string
 
 	// DotfilesRoot is the path to the dotfiles directory (e.g., ~/.config/nim)
 	DotfilesRoot string
@@ -42,7 +42,7 @@ func NewLoader() (*Loader, error) {
 	}
 
 	return &Loader{
-		DotisanConfigPath: filepath.Join(homeDir, ".nim", "config.yaml"),
+		ConfigPath: filepath.Join(homeDir, ".nim", "config.yaml"),
 		DotfilesRoot:      filepath.Join(homeDir, ".config/nim"),
 	}, nil
 }
@@ -50,7 +50,7 @@ func NewLoader() (*Loader, error) {
 // NewLoaderWithPaths creates a new Loader with custom paths.
 func NewLoaderWithPaths(nimConfigPath, dotfilesRoot string) *Loader {
 	return &Loader{
-		DotisanConfigPath: nimConfigPath,
+		ConfigPath: nimConfigPath,
 		DotfilesRoot:      dotfilesRoot,
 	}
 }
@@ -62,7 +62,7 @@ func NewLoaderWithPaths(nimConfigPath, dotfilesRoot string) *Loader {
 // 4. Returns the prepared TemplateContext
 func (l *Loader) Load(goctx context.Context) (*Config, *TemplateContext, error) {
 	// Step 1: Load nim config
-	cfg, err := LoadConfig(l.DotisanConfigPath)
+	cfg, err := LoadConfig(l.ConfigPath)
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to load config: %w", err)
 	}

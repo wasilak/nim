@@ -36,28 +36,29 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 - `charm.land/bubbles/v2` v2.1.0 (indirect) - UI components
 - `github.com/briandowns/spinner` v1.23.2 - Spinner animations (`pkg/ui/spinner.go`)
 - `github.com/aquasecurity/table` v1.11.0 - Table rendering (`pkg/ui/table.go`)
-- `github.com/Digital-Shane/treeview/v2` v2.0.0 - Tree-view rendering (`pkg/diff/tree.go`)
+- `github.com/Digital-Shane/treeview/v2` v2.0.1 - Tree-view rendering (`pkg/diff/tree.go`)
 - `github.com/fatih/color` v1.19.0 (indirect) - Terminal colors
-- `github.com/alecthomas/chroma/v2` v2.24.1 - Syntax highlighting (`pkg/diff/highlighter.go`)
+- `github.com/alecthomas/chroma/v3` v3.1.1 - Syntax highlighting (`pkg/diff/highlighter.go`)
 - `github.com/martinohmann/go-difflib` v1.1.0 - Diff computation (`pkg/diff/diff.go`)
 - `github.com/sergi/go-diff` v1.4.0 - Secondary diff library
 - `github.com/Masterminds/sprig/v3` v3.3.0 - Template functions for config rendering (`pkg/config/template.go`)
 - `gopkg.in/yaml.v3` v3.0.1 - YAML parsing for config files
-- `github.com/go-playground/validator/v10` v10.30.2 - Struct validation
-- `github.com/minio/minio-go/v7` v7.1.0 - S3-compatible state backend (`pkg/state/s3.go`)
+- `github.com/go-playground/validator/v10` v10.30.6 - Struct validation
+- `github.com/minio/minio-go/v7` v7.4.1 - S3-compatible state backend (`pkg/state/s3.go`)
 - `dagger.io/dagger` v0.20.8 - CI pipeline (containerized build/test/vet in `ci/`)
 - Dagger CLI v0.20.x - Orchestrates pipeline stages
 - Go standard `testing` package - All unit and integration tests
 - No third-party assertion library (stdlib only)
 ## Key Dependencies
 - `github.com/spf13/cobra` v1.10.2 - Without this the entire CLI collapses
-- `github.com/minio/minio-go/v7` v7.1.0 - Required for S3 state backend
+- `github.com/minio/minio-go/v7` v7.4.1 - Required for S3 state backend
 - `github.com/Masterminds/sprig/v3` v3.3.0 - Required for config template rendering
 - `gopkg.in/yaml.v3` v3.0.1 - Required for all YAML config parsing
-- `github.com/go-playground/validator/v10` v10.30.2 - Required for resource validation
-- `github.com/mattn/go-runewidth` v0.0.23 - Terminal width calculations for UI
+- `github.com/go-playground/validator/v10` v10.30.6 - Required for resource validation
+- `github.com/mattn/go-runewidth` v0.0.33 - Terminal width calculations for UI
 - `github.com/rivo/uniseg` v0.4.7 (indirect) - Unicode segmentation for terminal output
-- `golang.org/x/term` v0.43.0 - Terminal state detection
+- `golang.org/x/term` v0.49.0 - Terminal state detection
+- `github.com/junegunn/fzf` v0.75.0 - Embedded fzf picker (`nim apply -i`, zsh TAB)
 ## Configuration
 - File: `~/.nim/config.yaml` (loaded by `pkg/config/config.go`)
 - Format: YAML with env var expansion
@@ -127,7 +128,7 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 ```
 ## Entry Points
 - `main.go` — wires Cobra root command; no business logic
-- `cmd/root.go` — registers subcommands: `plan`, `apply`, `state`, `version`
+- `cmd/root.go` — root command, `--version` and `plan`; every other subcommand registers itself in its own file's `init()`: apply, capture, completion, diff, discover, doctor, handlers, init, lock, pull, state, stats, whoami, why
 - `cmd/plan.go` — loads config → builds engine → calls `engine.Plan()`
 - `cmd/apply.go` — loads config → builds engine → calls `engine.Apply()`
 ## Data Flow
@@ -151,9 +152,7 @@ Nim is a declarative dotfiles and machine configuration manager for personal use
 ```go
 ```
 - `pkg/providers/file.go` — managed dotfiles
-- `pkg/providers/brew.go` — Homebrew formulae
-- `pkg/providers/cask.go` — Homebrew casks
-- `pkg/providers/tap.go` — Homebrew taps
+- `pkg/providers/brew.go` — Homebrew formulae, casks and taps
 - `pkg/providers/npm.go` — npm global packages
 - `pkg/providers/go.go` — `go install` packages
 - `pkg/providers/cargo.go` — `cargo install` packages

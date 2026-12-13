@@ -252,7 +252,7 @@ nim state push                                          # Upload state to S3 bac
 ## Other
 
 ```bash
-nim version     # Print version
+nim --version    # Print version
 nim stats        # Show resource statistics
 nim stats --all  # Include coverage (installed vs tracked)
 ```

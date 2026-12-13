@@ -1,64 +1,9 @@
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import CodeBlock from '@theme/CodeBlock';
-import kudos from '@site/src/data/kudos.json';
+import {Unicorn, Kudos, MascotPlan} from '@site/src/components/Mascot';
 import styles from './index.module.css';
-
-// Original art, rendered by Unicorn().
-const UNICORN = [
-  "                          *",
-  "              *          /",
-  "                        //",
-  "                       //       *",
-  "             ,,,  /\\  //",
-  "          ,;;;;;;/  \\//__",
-  "        ,;;;;;;;;        `--.__",
-  "       ;;;;;;;;;;    @         `-._",
-  "      ;;;;;;;;;;;                  `.",
-  "     ;;;;;;;;;;;;|                   )",
-  "    ;;;;;;;;;;;;;|             ,  _.-'",
-  "   ;;;;;;;;;;;;;;\\        __.---'",
-  "  ;;;;;;;;;;;;;;;;\\      /",
-  " ;;;;;;;;;;;;;;;;;;|     |          *",
-  ";;;;;;;;;;;;;;;;;;;|     |",
-].join('\n');
-
-function Unicorn() {
-  // * is a sparkle, runs of ; are the rainbow mane.
-  const parts = UNICORN.split(/(\*|;+)/);
-  return (
-    <pre className={styles.unicorn} aria-label="a pink ASCII unicorn">
-      {parts.map((p, i) =>
-        p === '*' ? (
-          <span key={i} className="nim-sparkle">✦</span>
-        ) : p.startsWith(';') ? (
-          <span key={i} className="nim-rainbow">{p}</span>
-        ) : (
-          p
-        ),
-      )}
-    </pre>
-  );
-}
-
-function Kudos() {
-  const [i, setI] = useState(0);
-  // Random pick after hydration, so the server HTML matches the first render.
-  useEffect(() => setI(Math.floor(Math.random() * kudos.length)), []);
-  const k = kudos[i];
-  return (
-    <div>
-      <div className={styles.kudos} onClick={() => setI((i + 1) % kudos.length)}>
-        <div className={`${styles.kudosTitle} nim-rainbow`}>{k.title}</div>
-        {k.body}
-      </div>
-      <div className={styles.hint}>
-        what nim plan says when there is nothing to do · click for another ({kudos.length} in total)
-      </div>
-    </div>
-  );
-}
 
 const FEATURES = [
   ['Plan, then apply', 'See every change before it happens. Files, packages, casks, taps, repos, macOS defaults, launch agents.'],
@@ -74,6 +19,7 @@ export default function Home() {
     <Layout title="Dotfiles with plan & apply" description="Declarative dotfiles and machine setup, Terraform style.">
       <header className={styles.hero}>
         <Unicorn />
+        <MascotPlan />
         <h1 className={`${styles.title} nim-rainbow`}>nim</h1>
         <p className={styles.tagline}>
           Terraform-style plan &amp; apply for your dotfiles. With clean removals.
