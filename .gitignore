@@ -36,3 +36,7 @@ ci/ci
 .planning/
 .serena/
 .taskmaster/
+.codebase-memory/
+.spec-workflow/
+.claude/commands/tm/
+.opencode/command/
