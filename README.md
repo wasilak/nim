@@ -8,6 +8,10 @@
 
 📖 **Docs: [wasilak.github.io/nim](https://wasilak.github.io/nim/)**: getting started, every manifest field and every command.
 
+<p align="center">
+  <a href="#glitchy"><img src="site/static/img/glitchy.svg" alt="Glitchy, the nim unicorn: nim plan wants to give him legs and a straight horn, nim apply says leave him" width="760"></a>
+</p>
+
 Nim brings Terraform-inspired workflows to your dotfiles. Declare your desired state in YAML, compute diffs, and apply changes — including **clean removals** when you stop using a tool.
 
 ```bash
@@ -146,10 +150,11 @@ make site-dev    # preview the docs site (needs Node; run make site-install once
 
 ## Glitchy
 
-The docs site has a mascot: **Glitchy**, a unicorn declared in YAML. His
+That unicorn at the top is **Glitchy**, the nim mascot, declared in YAML. His
 `.Values.legs` was undefined, his horn is wobbly and his sanity is not really
 found. `nim plan` wants to fix him. He's fine. Leave him. 🦄
-He also turns up in some of the "no changes" cards.
+He lives on the [docs site](https://wasilak.github.io/nim/) and its 404 page, and turns
+up in some of the "no changes" cards.
 
 ## License
 

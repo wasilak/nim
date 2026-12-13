@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="904" height="338" viewBox="0 0 904 338" role="img" aria-label="Glitchy, the nim unicorn, and his plan">
+<defs><linearGradient id="r" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="360" y2="0">
+<stop offset="0" stop-color="#ff4fd8"/><stop offset="0.2" stop-color="#ffb84f"/><stop offset="0.4" stop-color="#f7ff4f"/><stop offset="0.6" stop-color="#4fff9b"/><stop offset="0.8" stop-color="#5ff2ff"/><stop offset="1" stop-color="#a74fff"/>
+</linearGradient></defs>
+<rect width="904" height="338" rx="12" fill="#14101c"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">
+<text x="24" y="38"><tspan fill="#ff4fd8">                          </tspan><tspan fill="#f7ff4f">✦</tspan></text>
+<text x="24" y="56"><tspan fill="#ff4fd8">              </tspan><tspan fill="#f7ff4f">✦</tspan><tspan fill="#ff4fd8">          /</tspan></text>
+<text x="24" y="74"><tspan fill="#ff4fd8">                        //</tspan></text>
+<text x="24" y="92"><tspan fill="#ff4fd8">                       //       </tspan><tspan fill="#f7ff4f">✦</tspan></text>
+<text x="24" y="110"><tspan fill="#ff4fd8">             ,,,  /\  //</tspan></text>
+<text x="24" y="128"><tspan fill="#ff4fd8">          ,</tspan><tspan fill="url(#r)">;;;;;;</tspan><tspan fill="#ff4fd8">/  \//__</tspan></text>
+<text x="24" y="146"><tspan fill="#ff4fd8">        ,</tspan><tspan fill="url(#r)">;;;;;;;;</tspan><tspan fill="#ff4fd8">        `--.__</tspan></text>
+<text x="24" y="164"><tspan fill="#ff4fd8">       </tspan><tspan fill="url(#r)">;;;;;;;;;;</tspan><tspan fill="#ff4fd8">    @         `-._</tspan></text>
+<text x="24" y="182"><tspan fill="#ff4fd8">      </tspan><tspan fill="url(#r)">;;;;;;;;;;;</tspan><tspan fill="#ff4fd8">                  `.</tspan></text>
+<text x="24" y="200"><tspan fill="#ff4fd8">     </tspan><tspan fill="url(#r)">;;;;;;;;;;;;</tspan><tspan fill="#ff4fd8">|                   )</tspan></text>
+<text x="24" y="218"><tspan fill="#ff4fd8">    </tspan><tspan fill="url(#r)">;;;;;;;;;;;;;</tspan><tspan fill="#ff4fd8">|             ,  _.-'</tspan></text>
+<text x="24" y="236"><tspan fill="#ff4fd8">   </tspan><tspan fill="url(#r)">;;;;;;;;;;;;;;</tspan><tspan fill="#ff4fd8">\        __.---'</tspan></text>
+<text x="24" y="254"><tspan fill="#ff4fd8">  </tspan><tspan fill="url(#r)">;;;;;;;;;;;;;;;;</tspan><tspan fill="#ff4fd8">\      /</tspan></text>
+<text x="24" y="272"><tspan fill="#ff4fd8"> </tspan><tspan fill="url(#r)">;;;;;;;;;;;;;;;;;;</tspan><tspan fill="#ff4fd8">|     |          </tspan><tspan fill="#f7ff4f">✦</tspan></text>
+<text x="24" y="290"><tspan fill="url(#r)">;;;;;;;;;;;;;;;;;;;</tspan><tspan fill="#ff4fd8">|     |</tspan></text>
+<text x="360.0" y="74"><tspan fill="#e6e6e6">$ nim plan -t ManagedUnicorn/glitchy</tspan></text>
+<text x="360.0" y="92"><tspan fill="#ffd84f" font-weight="bold">~ ManagedUnicorn/glitchy</tspan></text>
+<text x="360.0" y="110"><tspan fill="#4fff9b">    + legs: 4</tspan><tspan fill="#8a8399">                  # .Values.legs was undefined</tspan></text>
+<text x="360.0" y="128"><tspan fill="#ffd84f">    ~ horn: wobbly → straight</tspan></text>
+<text x="360.0" y="146"><tspan fill="#ffd84f">    ~ face: "@" → "^_^"</tspan></text>
+<text x="360.0" y="164"><tspan fill="#c78bff">    ? sanity: not really found</tspan><tspan fill="#8a8399"> # nim why sanity: never declared</tspan></text>
+<text x="360.0" y="182"><tspan fill="#ffffff" font-weight="bold">Plan: +1 to add, ~2 to change, ?1 beyond help</tspan></text>
+<text x="360.0" y="218"><tspan fill="#e6e6e6">$ nim apply --confirm</tspan></text>
+<text x="360.0" y="236"><tspan fill="#ff4fd8">✋ not today. Glitchy is fine. Leave him.</tspan></text>
+<text x="880" y="320" fill="#8a8399" text-anchor="end" font-style="italic">Meet Glitchy. He is declared in YAML. He also has drift.</text>
+</g></svg>
