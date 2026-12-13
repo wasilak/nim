@@ -1,6 +1,5 @@
 # git-cliff config: CHANGELOG.md and GitHub release notes from Conventional Commits.
 # Release highlights come from the annotated tag message (git tag -a vX.Y.Z -m "...").
-# See AGENTS.md (release checklist).
 
 [changelog]
 header = """

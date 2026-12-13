@@ -40,3 +40,4 @@ ci/ci
 .spec-workflow/
 .claude/commands/tm/
 .opencode/command/
+.cgcignore

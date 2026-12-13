@@ -150,12 +150,12 @@ Terminal-first, but colourful:
 
 ## AGENTS.md
 
-New `AGENTS.md` in the repo root, `CLAUDE.md` imports it (`@AGENTS.md`), so
-there is one source for all agents. Content:
+New `AGENTS.md` in the repo root, one source for all agents. The repo has no
+`CLAUDE.md` (removed 2026-12-13; agent tool files stay local). Content:
 
 - Stack, layout, build/test/vet gates (`go test ./...`, `go vet ./...`,
   `make docs`, site build).
-- Conventions from the current `CLAUDE.md` (errors, context, slog, tests).
+- Conventions from the removed `CLAUDE.md` (in git history) (errors, context, slog, tests).
 - **Definition of done for a feature:** code + test + field/command docs
   (doc comments, `Example:`) + guide or reference page when user-visible +
   example manifest + changelog-worthy commit message.
@@ -178,7 +178,7 @@ there is one source for all agents. Content:
 2. `site/` with Docusaurus, theme, landing, guides migrated from `docs/`.
 3. Pages deploy workflow + `make docs-version` in the release flow.
 4. git-cliff, `CHANGELOG.md`, release notes in CI.
-5. `AGENTS.md`, slim `CLAUDE.md`, README links to the site.
+5. `AGENTS.md`. README links to the site (done).
 
 ## Decisions (2026-12-13)
 

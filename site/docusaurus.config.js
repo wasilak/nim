@@ -3,7 +3,7 @@ const fs = require('fs');
 const {themes} = require('prism-react-renderer');
 
 // Released versions, newest first. `npm run docusaurus docs:version 0.25`
-// adds one (the release flow does this, see AGENTS.md).
+// adds one (`make docs-version V=X.Y` in the release flow).
 const released = fs.existsSync('./versions.json') ? require('./versions.json') : [];
 
 /** @type {import('@docusaurus/types').Config} */
