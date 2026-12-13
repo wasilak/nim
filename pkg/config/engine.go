@@ -97,22 +97,13 @@ func (e *TemplateEngine) RenderTemplateWithVars(name, content string, vars map[s
 // using the current context (Env and OS), and parses the result into ctx.Values.
 // This is the first-pass templating step.
 func (e *TemplateEngine) LoadAndRenderValues(valuesPath string) error {
-	// Check if file exists
-	if _, err := os.Stat(valuesPath); os.IsNotExist(err) {
+	rendered, exists, err := e.renderValuesFile(valuesPath)
+	if err != nil {
+		return err
+	}
+	if !exists {
 		slog.Warn("values.yaml not found — .Values will be empty in templates", "path", valuesPath)
 		return nil
-	}
-
-	// Read raw values.yaml
-	data, err := os.ReadFile(valuesPath)
-	if err != nil {
-		return fmt.Errorf("failed to read values file %s: %w", valuesPath, err)
-	}
-
-	// Render as template
-	rendered, err := e.RenderTemplate("values.yaml", string(data))
-	if err != nil {
-		return fmt.Errorf("failed to render values template: %w", err)
 	}
 
 	// Parse rendered YAML into Values
@@ -121,4 +112,37 @@ func (e *TemplateEngine) LoadAndRenderValues(valuesPath string) error {
 	}
 
 	return nil
+}
+
+// RenderValuesFile renders the values file at path as a template with the
+// engine's context (so it can use .Values of a parent module) and returns the
+// parsed map. It returns nil, nil when the file does not exist. Unlike
+// LoadAndRenderValues it does not change the context.
+func (e *TemplateEngine) RenderValuesFile(path string) (map[string]any, error) {
+	rendered, exists, err := e.renderValuesFile(path)
+	if err != nil || !exists {
+		return nil, err
+	}
+	var values map[string]any
+	if err := yaml.Unmarshal([]byte(rendered), &values); err != nil {
+		return nil, fmt.Errorf("failed to parse rendered values file %s: %w", path, err)
+	}
+	return values, nil
+}
+
+// renderValuesFile reads path and renders it as a template. exists is false
+// when the file is missing.
+func (e *TemplateEngine) renderValuesFile(path string) (rendered string, exists bool, err error) {
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, fmt.Errorf("failed to read values file %s: %w", path, err)
+	}
+	rendered, err = e.RenderTemplate("values.yaml", string(data))
+	if err != nil {
+		return "", false, fmt.Errorf("failed to render values template: %w", err)
+	}
+	return rendered, true, nil
 }
