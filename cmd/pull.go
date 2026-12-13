@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/wasilak/nim/pkg/cmdutil"
+	"github.com/wasilak/nim/pkg/config"
 	"github.com/wasilak/nim/pkg/style"
 	"github.com/wasilak/nim/pkg/ui"
 
@@ -18,23 +19,22 @@ var pullCmd = &cobra.Command{
 	SilenceUsage: true,
 	Short:        "Pull latest changes from git remote",
 	Example:      `  nim pull && nim plan`,
-	Long:         "If ~/.config/nim is a git repository, pulls the latest changes from its remote origin.",
+	Long:         "If the dotfiles root (dotfiles_root in ~/.nim/config.yaml, default ~/.config/nim) is a git repository, pulls the latest changes from its remote origin.",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runPull(cmd.Context())
 	},
 }
 
 func runPull(ctx context.Context) error {
-	homeDir, err := os.UserHomeDir()
+	cfg, err := config.LoadConfigFromDefaultPath()
 	if err != nil {
-		return fmt.Errorf("failed to get home directory: %w", err)
+		return err
 	}
-
-	configDir := filepath.Join(homeDir, ".config", "nim")
+	configDir := cfg.DotfilesRoot
 
 	headerBox := style.InfoBox.Render(
 		style.Header.Render("nim pull") + "\n\n" +
-			style.DimStyle.Render("Pulling latest changes for ~/.config/nim"),
+			style.DimStyle.Render("Pulling latest changes for "+configDir),
 	)
 	fmt.Println(headerBox)
 	fmt.Println()
