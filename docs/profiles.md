@@ -35,6 +35,9 @@ facts:
       file: ~/.nim-team                     # string: the file content
 ```
 
+- Static per-machine facts (no command) go to `facts.set` in
+  `~/.nim/config.yaml`, see
+  [configuration.md](configuration.md#static-facts-factsset).
 - Rules are checked in order. The first matching profile wins.
 - `also` adds profiles to the active set (the closure is followed).
 - Without `profiles.yaml` nothing changes: no profile, namespace `default`.

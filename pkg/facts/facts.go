@@ -131,6 +131,9 @@ type Options struct {
 	Collect []string
 	// Custom are user-defined facts, stored under custom.<name>.
 	Custom []Custom
+	// Set are static facts, stored under custom.<name>. They override a
+	// Custom fact with the same name.
+	Set map[string]any
 	// Timeout per collector (0 = DefaultTimeout).
 	Timeout time.Duration
 	// Run executes built-in collector commands (nil = real commands).
@@ -268,7 +271,20 @@ func Collect(ctx context.Context, opts Options) Facts {
 		})
 	}
 	wg.Wait()
+	for name, v := range opts.Set {
+		f.Set("custom."+name, v)
+	}
 	return f
+}
+
+// ValidateSet checks the names of static facts (facts.set).
+func ValidateSet(set map[string]any) error {
+	for name := range set {
+		if name == "" || strings.ContainsAny(name, ". ") {
+			return fmt.Errorf("facts.set: invalid name %q", name)
+		}
+	}
+	return nil
 }
 
 // collectCustom evaluates one custom fact.

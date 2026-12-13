@@ -106,6 +106,9 @@ type FactsConfig struct {
 	// Collect enables private facts: "serial" (hardware.serial) and "ssid"
 	// (network.ssid). They are off by default.
 	Collect []string `yaml:"collect,omitempty"`
+	// Set declares static facts for this machine, stored under custom.<name>.
+	// They override custom facts with the same name from profiles.yaml.
+	Set map[string]any `yaml:"set,omitempty"`
 }
 
 // DefaultConfig returns a Config with default values.

@@ -122,6 +122,31 @@ func TestCustomFacts(t *testing.T) {
 	}
 }
 
+func TestSetFacts(t *testing.T) {
+	set := map[string]any{
+		"role":   "homelab",
+		"cores":  8,
+		"team":   "set wins",
+		"office": map[string]any{"city": "Warsaw"},
+	}
+	if err := ValidateSet(set); err != nil {
+		t.Fatal(err)
+	}
+	custom := []Custom{{Name: "team", Command: "echo computed"}}
+	f := Collect(t.Context(), Options{GOOS: "linux", Run: fakeRunner(nil), Custom: custom, Set: set})
+	want := map[string]any{"custom.role": "homelab", "custom.cores": 8, "custom.team": "set wins", "custom.office.city": "Warsaw"}
+	for k, v := range want {
+		if got, _ := f.Get(k); got != v {
+			t.Errorf("%s = %v, want %v", k, got, v)
+		}
+	}
+	for _, bad := range []string{"", "a.b", "a b"} {
+		if ValidateSet(map[string]any{bad: 1}) == nil {
+			t.Errorf("name %q must be invalid", bad)
+		}
+	}
+}
+
 func TestGetSetFlatten(t *testing.T) {
 	f := Facts{}
 	f.Set("os.name", "darwin")

@@ -38,6 +38,8 @@ discover:
 # Private machine facts are opt-in (see "Machine facts" below)
 facts:
   collect: [serial, ssid]
+  set:                 # static facts for this machine → custom.<name>
+    role: homelab
 
 # UI settings
 ui:
@@ -91,7 +93,7 @@ nim collects facts once per run. Templates read them as `.Facts`; profile rules
 | `mdm.enrolled`, `mdm.server` | `profiles status -type enrollment` (no sudo; macOS) |
 | `network.ssid` | `ipconfig getsummary en0` — only with `facts.collect: [ssid]` |
 | `brew.prefix` | `brew --prefix` |
-| `custom.<name>` | custom facts from `profiles.yaml` |
+| `custom.<name>` | custom facts from `profiles.yaml` and static facts from `facts.set` |
 
 Each collector has a 2 s timeout and runs in parallel. A fact that cannot be
 read is left out (run with `--log-level debug` to see why).
@@ -101,6 +103,29 @@ read is left out (run with `--log-level debug` to see why).
 facts:
   collect: [serial, ssid]
 ```
+
+### Static facts (`facts.set`)
+
+Some values differ per machine but cannot be detected: the machine's role,
+its location, a team name. Declare them in `~/.nim/config.yaml`. That file is
+local to the machine, so the values never go into the shared dotfiles repo.
+
+```yaml
+# ~/.nim/config.yaml
+facts:
+  set:
+    role: homelab           # {{ .Facts.custom.role }}
+    office:
+      city: Warsaw          # {{ .Facts.custom.office.city }}
+```
+
+- Static facts live under `custom.<name>`, like custom facts from
+  `profiles.yaml`. A fact can move between the two files without template
+  changes.
+- With the same name in both places, `facts.set` wins. Use it to override a
+  computed fact on one machine.
+- Names must not contain dots or spaces. Values can be strings, numbers, bools
+  or nested maps.
 
 [Sprig template functions](https://masterminds.github.io/sprig/) are available (e.g. `default`, `trim`, `regexMatch`).
 

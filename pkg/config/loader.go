@@ -83,8 +83,11 @@ func (l *Loader) Load(goctx context.Context) (*Config, *TemplateContext, error) 
 	if pf != nil {
 		custom = pf.Facts.Custom
 	}
+	if err := facts.ValidateSet(cfg.Facts.Set); err != nil {
+		return nil, nil, err
+	}
 	ctx := NewTemplateContext()
-	ctx.Facts = facts.Collect(goctx, facts.Options{Collect: cfg.Facts.Collect, Custom: custom})
+	ctx.Facts = facts.Collect(goctx, facts.Options{Collect: cfg.Facts.Collect, Custom: custom, Set: cfg.Facts.Set})
 	profile, err := profiles.Resolve(pf, ctx.Facts, profileFlag, os.Getenv("NIM_PROFILE"))
 	if err != nil {
 		return nil, nil, fmt.Errorf("resolving profile: %w", err)
