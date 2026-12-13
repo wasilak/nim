@@ -48,6 +48,9 @@ func readDir(t *testing.T, dir string, out map[string][]byte) {
 		t.Fatalf("reading %s: %v", dir, err)
 	}
 	for _, e := range entries {
+		if e.IsDir() {
+			continue // per-release schema copies (static/schema/vX.Y) are not generated
+		}
 		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
 		if err != nil {
 			t.Fatal(err)

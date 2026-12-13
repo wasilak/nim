@@ -49,6 +49,7 @@ docs-version:
 clean:
 	rm -rf $(DIST)
 
-# Regenerate CHANGELOG.md. For a release: make changelog TAG=v0.25.0 MSG="highlights"
+# Regenerate CHANGELOG.md. For a release: make changelog TAG=v0.25.0 MSG_FILE=notes.txt
+# (the same file is the annotated tag message: git tag -a v0.25.0 -F notes.txt).
 changelog:
-	git cliff $(if $(TAG),--tag $(TAG)) $(if $(MSG),--with-tag-message "$(MSG)") -o CHANGELOG.md
+	git cliff $(if $(TAG),--tag $(TAG)) $(if $(MSG_FILE),--with-tag-message "$$(cat $(MSG_FILE))") -o CHANGELOG.md
