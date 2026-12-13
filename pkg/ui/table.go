@@ -19,8 +19,11 @@ func NewTable(w io.Writer) *Table {
 	}
 	tbl := table.New(w)
 	// Use the library's StyleBlue which corresponds to SGR 34 — keep table
-	// borders in the same visual family as the rest of the UI.
-	tbl.SetLineStyle(table.StyleBlue)
+	// borders in the same visual family as the rest of the UI. Under NO_COLOR
+	// the default style emits no escape codes at all.
+	if style.ColorsEnabled() {
+		tbl.SetLineStyle(table.StyleBlue)
+	}
 	return &Table{t: tbl}
 }
 

@@ -83,9 +83,12 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 	// NIM_NAMESPACE="/(default|work)/"; MatchesNamespaceFilter handles both cases.
 	activeNS := opts.Namespace
 	var filtered []resource.Resource
+	var inactive []resource.ResourceGroup[any]
 	for _, res := range resources {
 		if e.isActive(res, activeNS) {
 			filtered = append(filtered, res)
+		} else {
+			inactive = append(inactive, res.ToGroup())
 		}
 	}
 	if len(filtered) != len(resources) {
@@ -248,14 +251,11 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 		result.UnmatchedTargets = unmatched
 	}
 
-	// When a specific namespace is active, restrict state to only groups present
-	// in the desired resource set. This prevents cross-namespace removals: resources
-	// from other namespaces are in state but not in desire, so without this scoping
-	// the provider would plan to remove them.
-	scopedState := currentState.Resources
-	if activeNS != "default" {
-		scopedState = scopeStateToDesiredGroups(currentState.Resources, resourceGroups)
-	}
+	// Leave out state of resources that are declared but not active here
+	// (another namespace or profile, or metadata.when): they belong to other
+	// machines and must not be removed. Groups that no manifest declares any
+	// more stay in scope, so their removal is planned.
+	scopedState := withoutInactiveGroups(currentState.Resources, inactive, resourceGroups)
 
 	var (
 		mu sync.Mutex
@@ -264,10 +264,12 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 	ctxWithDiff := context.WithValue(ctx, planctx.PlanShowDiffKey, opts.ShowDiff)
 	for providerName, prov := range e.Providers {
 		providerGroups := groupsByProvider[providerName]
-		if len(providerGroups) == 0 {
+		providerState := e.filterStateForProvider(scopedState, providerName)
+		// A provider with state but no active groups must still run: its
+		// state-only groups are removals (the last manifest of a kind deleted).
+		if len(providerGroups) == 0 && len(providerState) == 0 {
 			continue
 		}
-		providerState := e.filterStateForProvider(scopedState, providerName)
 
 		wg.Go(func() {
 			plan := prov.Reconcile(ctxWithDiff, providerGroups, providerState)
@@ -497,19 +499,23 @@ func (e *Engine) groupResourcesByProvider(groups []resource.ResourceGroup[any]) 
 	return grouped
 }
 
-// scopeStateToDesiredGroups returns only the state entries whose {Kind, Group}
-// pair appears in the desired resource groups. Used during namespace-scoped runs
-// to prevent cross-namespace removals: state entries for resources outside the
-// active namespace are ignored rather than treated as "desired removed".
-func scopeStateToDesiredGroups(state []provider.ResourceState, desired []resource.ResourceGroup[any]) []provider.ResourceState {
+// withoutInactiveGroups drops state entries whose {Kind, Group} belongs to a
+// declared but inactive resource (and to no active one).
+func withoutInactiveGroups(state []provider.ResourceState, inactive, active []resource.ResourceGroup[any]) []provider.ResourceState {
 	type key struct{ kind, group string }
-	desiredKeys := make(map[key]bool, len(desired))
-	for _, g := range desired {
-		desiredKeys[key{g.Kind, g.Name}] = true
+	activeKeys := make(map[key]bool, len(active))
+	for _, g := range active {
+		activeKeys[key{g.Kind, g.Name}] = true
 	}
-	var out []provider.ResourceState
+	skip := make(map[key]bool, len(inactive))
+	for _, g := range inactive {
+		if k := (key{g.Kind, g.Name}); !activeKeys[k] {
+			skip[k] = true
+		}
+	}
+	out := make([]provider.ResourceState, 0, len(state))
 	for _, s := range state {
-		if desiredKeys[key{s.Kind, s.Group}] {
+		if !skip[key{s.Kind, s.Group}] {
 			out = append(out, s)
 		}
 	}

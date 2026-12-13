@@ -153,3 +153,31 @@ func TestPlanItemTargetNotInStateMatches(t *testing.T) {
 		t.Fatalf("unmatched = %v", result.UnmatchedTargets)
 	}
 }
+
+func TestPlanRemovalsWithProfileNamespaces(t *testing.T) {
+	work := "apiVersion: github.com/wasilak/nim/v1\nkind: NpmPackages\nmetadata:\n  name: work\n  namespace: work\nspec:\n  packages:\n    - name: corp-cli\n"
+	for _, ns := range []string{"default", "/^(default|private)$/", "private"} {
+		t.Run(ns, func(t *testing.T) {
+			e, _, _ := lockEngine(t, map[string]string{"npm.yaml": npmManifest, "work.yaml": work}, nil)
+			st := state.NewState()
+			for _, g := range []string{"dev", "work", "gone"} {
+				st.SetResourceGroup(provider.ResourceState{Kind: "NpmPackages", Group: g, Items: []resource.ItemState{{Name: "typescript"}}})
+			}
+			e.StateBackend = &memStateBackend{saved: st}
+			result, err := e.Plan(t.Context(), PlanOptions{Namespace: ns})
+			if err != nil {
+				t.Fatal(err)
+			}
+			removed := map[string]bool{}
+			for _, r := range result.ProviderPlans["npm"].Removals {
+				removed[r.Group] = true
+			}
+			if !removed["gone"] {
+				t.Errorf("a group no manifest declares must be removed: %+v", result.ProviderPlans["npm"].Removals)
+			}
+			if removed["work"] {
+				t.Error("a group of an inactive namespace must never be removed")
+			}
+		})
+	}
+}
