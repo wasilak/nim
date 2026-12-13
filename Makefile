@@ -1,4 +1,4 @@
-.PHONY: ci vet test build zip clean docs site-install site-dev site-build docs-version
+.PHONY: ci vet test build zip clean docs site-install site-dev site-build docs-version changelog
 
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 DIST    := dist
@@ -48,3 +48,7 @@ docs-version:
 
 clean:
 	rm -rf $(DIST)
+
+# Regenerate CHANGELOG.md. For a release: make changelog TAG=v0.25.0 MSG="highlights"
+changelog:
+	git cliff $(if $(TAG),--tag $(TAG)) $(if $(MSG),--with-tag-message "$(MSG)") -o CHANGELOG.md
