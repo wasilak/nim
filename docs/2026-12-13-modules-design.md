@@ -92,9 +92,9 @@ module and shows the source and ref of each one.
 
 ## State
 
-Every `ResourceState` gets a `module` field: empty for the root and
-`corp-certs` or `team.git` for children. A resource is identified by
-module + kind + group.
+A resource is identified by module + kind + group. The module path is part
+of the group key in state: `team.git::gitconfig` (decision 5). Root groups
+have no prefix.
 
 The current state needs no migration, because all of it belongs to the root.
 
@@ -102,7 +102,8 @@ Moving a group between modules looks like "remove from root, add to the
 module" to the plan. For packages, that means an uninstall and a reinstall.
 Two tools prevent this:
 
-- `nim state mv <from> <to>` moves an entry without touching the machine.
+- `nim state mv <from> <to>` moves an entry without touching the machine. It
+  exists for single items; it gets whole groups and module addresses.
 - `moved:` in a manifest does the same in the plan (Terraform `moved` blocks).
   This is optional. `state mv` is enough for the migration.
 
@@ -186,8 +187,8 @@ it. So:
 
 ## Phases
 
-1. `nim state mv`, with tests. This comes first, so that groups can move into
-   modules without reinstalls.
+1. `nim state mv` for whole groups and module addresses, with tests, so that
+   groups can move into modules without reinstalls.
 2. `Module` kind with `path:` sources: loader, values scoping, addresses,
    `module` in state, conflict checks, plan grouped by module. Then migrate
    the dotfiles repo into local modules.
@@ -214,3 +215,13 @@ it. So:
    the parent. No `module.yaml` for now.
 4. Shared ownership of a package is allowed only for identical declarations;
    a difference is an error.
+5. Implementation: the module path is encoded in the group key, not in a new
+   state field. The internal group of `module.team.module.git.ManagedFile/gitconfig`
+   is `team.git::gitconfig`. Providers, plan, apply and the state format stay
+   unchanged; only the loader, address parsing and display know about modules.
+   Module names match `^[a-z0-9][a-z0-9-]*$`, and no `metadata.name` may contain
+   `::`. Root groups keep their keys, so the current state needs no migration.
+   The group key is used in about 150 places; a new field would touch all of them.
+6. `nim state move` already exists for single items. It gets whole-group moves
+   and module addresses, and that covers the migration (no new `state mv`).
+7. Implementation tasks: Task Master tag `modules` (local, not in git).

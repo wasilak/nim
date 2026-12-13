@@ -41,3 +41,4 @@ ci/ci
 .claude/commands/tm/
 .opencode/command/
 .cgcignore
+RESUME.md
