@@ -524,6 +524,9 @@ func runStateList(ctx context.Context) error {
 	if ctx == nil {
 		return fmt.Errorf("internal: context is nil")
 	}
+	if err := checkOutputFlag(stateOutputFlag, output.FormatPlain, output.FormatTree, output.FormatJSON); err != nil {
+		return err
+	}
 	backend, err := state.BackendFromConfig()
 	if err != nil {
 		return fmt.Errorf("cannot open state backend: %w", err)

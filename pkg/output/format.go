@@ -13,15 +13,6 @@ const (
 	FormatJSON Format = "json"
 )
 
-// IsValid checks if the format is valid
-func (f Format) IsValid() bool {
-	switch f {
-	case FormatPlain, FormatTree, FormatJSON:
-		return true
-	}
-	return false
-}
-
 // String returns the string representation
 func (f Format) String() string {
 	return string(f)

@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/wasilak/nim/pkg/config"
 	"github.com/wasilak/nim/pkg/engine"
+	"github.com/wasilak/nim/pkg/output"
 	"github.com/wasilak/nim/pkg/style"
 )
 
@@ -108,6 +109,9 @@ func runLockRefresh(ctx context.Context, targets []string) error {
 }
 
 func runLockVerify(ctx context.Context) error {
+	if err := checkOutputFlag(lockOutputFlag, output.FormatPlain, output.FormatJSON); err != nil {
+		return err
+	}
 	eng, ns, err := lockEngine(ctx)
 	if err != nil {
 		return err

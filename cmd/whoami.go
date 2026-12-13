@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/wasilak/nim/pkg/config"
 	"github.com/wasilak/nim/pkg/engine"
+	"github.com/wasilak/nim/pkg/output"
 	"github.com/wasilak/nim/pkg/profiles"
 	"github.com/wasilak/nim/pkg/style"
 )
@@ -28,6 +29,9 @@ var whoamiCmd = &cobra.Command{
   nim whoami --output json
   nim --profile work whoami`,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := checkOutputFlag(whoamiOutputFlag, output.FormatPlain, output.FormatJSON); err != nil {
+			return err
+		}
 		eng, err := engine.NewEngine(cmd.Context())
 		if err != nil {
 			return fmt.Errorf("failed to initialize: %w", err)

@@ -34,6 +34,9 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 	if ctx == nil {
 		return fmt.Errorf("internal: context is nil")
 	}
+	if err := checkOutputFlag(opts.OutputFormat, output.FormatPlain, output.FormatTree, output.FormatJSON); err != nil {
+		return err
+	}
 
 	// Resolve the picker and @status targets before taking the process lock:
 	// the picker's preview runs `nim plan` as a separate process.
