@@ -12,7 +12,7 @@ These fields are the same in every kind.
 | `apiVersion` | string | yes | Always github.com/wasilak/nim/v1. |
 | `kind` | string | yes | Selects the resource type and its spec. |
 | `metadata` | object | yes | Names the resource and controls when and in which order it applies. |
-| `metadata.name` | string | yes | The unique name for this resource within its namespace |
+| `metadata.name` | string | yes | The unique name for this resource within its namespace. It must not contain "::" (the module separator in internal group keys). |
 | `metadata.namespace` | string |  | A logical grouping (defaults to "default") |
 | `metadata.labels` | map of string |  | Optional key-value pairs for resource organization |
 | `metadata.annotations` | map of string |  | Optional metadata for tooling |

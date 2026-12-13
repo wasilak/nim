@@ -101,8 +101,9 @@ func (o Origin) String() string {
 
 // Metadata contains common metadata for all resources.
 type Metadata struct {
-	// Name is the unique name for this resource within its namespace
-	Name string `yaml:"name" validate:"required,min=1,max=253"`
+	// Name is the unique name for this resource within its namespace.
+	// It must not contain "::" (the module separator in internal group keys).
+	Name string `yaml:"name" validate:"required,min=1,max=253,excludes=::"`
 
 	// Namespace is a logical grouping (defaults to "default")
 	Namespace string `yaml:"namespace,omitempty" validate:"omitempty,min=1,max=253"`

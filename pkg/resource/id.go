@@ -12,12 +12,19 @@ import (
 //	Kind/Group
 //	Kind/Group[Item]
 //
-// Optionally a namespace may be included as namespace/Kind/Group[Item]
+// Optionally a namespace may be included as namespace/Kind/Group[Item].
+// Resources of a module carry a "module.<name>." chain before the kind:
+// module.team.module.git.Kind/Group[Item]. The internal form
+// Kind/team.git::Group is accepted too.
 type ResourceID struct {
 	Namespace string
-	Kind      string
-	Group     string
-	Item      string
+	// Module is the dot-joined module path ("team.git"); empty for the root.
+	Module string
+	Kind   string
+	// Group is the internal group key (see GroupKey), so a module resource
+	// has Group "team.git::tools".
+	Group string
+	Item  string
 }
 
 // ParseResourceID parses an ID in the canonical forms described above.
@@ -48,6 +55,22 @@ func ParseResourceID(id string) (ResourceID, error) {
 		rid.Kind, rid.Group = parts[0], parts[1]
 	case 3:
 		rid.Namespace, rid.Kind, rid.Group = parts[0], parts[1], parts[2]
+	}
+
+	modulePath, kind, err := splitModuleChain(rid.Kind)
+	if err != nil {
+		return rid, err
+	}
+	if modulePath != "" {
+		if strings.Contains(rid.Group, ModuleSep) {
+			return rid, fmt.Errorf("id %q: module chain and %q in the group are both set", id, ModuleSep)
+		}
+		rid.Module, rid.Kind = modulePath, kind
+		if rid.Group != "" {
+			rid.Group = GroupKey(modulePath, rid.Group)
+		}
+	} else if rid.Group != "" {
+		rid.Module, _ = SplitGroupKey(rid.Group)
 	}
 
 	if rid.Kind == "" {

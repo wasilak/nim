@@ -1149,7 +1149,7 @@
           "type": "object"
         },
         "name": {
-          "description": "The unique name for this resource within its namespace",
+          "description": "The unique name for this resource within its namespace. It must not contain \"::\" (the module separator in internal group keys).",
           "type": "string"
         },
         "namespace": {
