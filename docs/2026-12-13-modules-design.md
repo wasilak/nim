@@ -49,7 +49,10 @@ spec:
 
 `source` forms:
 
-- `path:../shared/git`: a local directory, relative to the declaring manifest.
+- `path:modules/git`, `path:~/work/nim-modules/certs`: a local directory.
+  A relative path starts at the root directory of the declaring module (for
+  a top-level module, the dotfiles root). Absolute paths and `~` also work.
+  nim never fetches or changes a local module.
 - `git::<url>//<subdir>`: a git repository. nim runs the system `git` (as
   `GitRepositories` does), so no new dependency is needed.
 
@@ -113,6 +116,8 @@ of every git module in the whole tree. Child modules do not have their own
 lock: the root decides, as the main module does in Go.
 
 - `apply` uses the locked SHA. It does not fetch on its own.
+- `nim pull` pulls the root repository as today. Then it downloads every git
+  module at the SHA in the (now pulled) `nim.lock`. It skips local modules.
 - `nim module update [name]` fetches, pins the new SHA and shows the commit
   log since the old one.
 - `nim module list` shows the tree: name, source, ref, locked SHA, replaced
