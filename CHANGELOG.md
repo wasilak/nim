@@ -7,7 +7,7 @@ Conventional Commits; highlights come from the release tag message.
 
 Modules, a role per machine and a friendlier guide.
 
-- `Module` is a new kind. A module is a folder of manifests, or a git repository, that plugs into your setup. All modules apply in one plan, and every change shows its module address, for example `module.certs.HomeBrewPackages/tools[openssl]`. Guide: https://wasilak.github.io/nim/modules
+- `Module` is a new kind. A module is a folder of manifests, or a git repository, that plugs into your setup. All modules apply in one plan, and every change shows its module address, for example `module.certs.HomeBrewPackages/tools[openssl]`. Guide: https://wasilak.github.io/nim/docs/modules
 - Git modules are pinned to a commit in `nim.lock`. `nim module list` and `nim module update` show and move the pins, `nim pull` downloads them, and `nim apply --frozen-lock` fails instead of changing them.
 - `nim state mv` moves whole groups and module addresses, so you can move config into a module without reinstalling packages.
 - nim checks conflicts across modules. Two manifests for one file fail the plan. A package that another group still declares is never uninstalled.
