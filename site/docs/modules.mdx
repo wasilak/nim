@@ -1,0 +1,229 @@
+---
+title: Modules
+description: Split your manifests into modules that you can share, pin and version.
+sidebar_position: 1
+---
+
+A module is a directory of manifests. A module can live next to your dotfiles
+or in a git repository. All modules apply on one machine, in one plan.
+
+Use modules to split your setup: a company module with internal certificates, a
+team module with git settings, and your own dotfiles on top.
+
+## Layout
+
+A module has the same layout as your dotfiles root:
+
+```
+certs/
+  values.yaml          # defaults for .Values in this module (optional)
+  resources/**.yaml    # manifests
+  files/...            # source files, relative to the manifest that uses them
+```
+
+Your dotfiles root is the **root module**. It also keeps `profiles.yaml` and
+`nim.lock`. Only the root has them.
+
+## Declare a module
+
+Add a `Module` manifest to the `resources/` directory of the declaring module:
+
+```yaml
+apiVersion: github.com/wasilak/nim/v1
+kind: Module
+metadata:
+  name: certs
+spec:
+  source: path:modules/certs
+```
+
+A relative `path:` starts at the root directory of the declaring module. Absolute
+paths and `~` work too. nim never fetches or changes a local module.
+
+`Module` is a normal manifest. `metadata.namespace`, `metadata.when` and
+`{{ if hasProfile "work" }}` work on it. The resources of the module inherit its
+namespace and its `when` condition.
+
+All fields are in the [Module reference](reference/kinds/module.mdx).
+
+## Git sources
+
+A module can come from a git repository:
+
+```yaml
+apiVersion: github.com/wasilak/nim/v1
+kind: Module
+metadata:
+  name: corp-certs
+spec:
+  source: git::https://git.example.com/it/nim-modules.git//certs
+  ref: v1.4.0
+```
+
+The part after `//` is the directory inside the repository. `ref` is a tag, a
+branch or a commit SHA. Without `ref`, nim uses the remote `HEAD`.
+
+nim runs the system `git`. It pins every git module to one commit in
+`nim.lock`:
+
+- The first `nim plan` resolves the ref, downloads the commit to
+  `~/.nim/modules` and writes the commit to `nim.lock`.
+- After that, nim uses the pinned commit. It needs no network when the commit
+  is in `~/.nim/modules`. A branch moves only when you update the pin.
+- On a new machine, `nim pull` downloads the pinned commits. It never changes
+  `nim.lock`.
+- `--frozen-lock` fails when a module is not pinned or its source or ref changed.
+
+```bash
+nim module list                       # modules, refs, pinned commits, cache state
+nim module update                     # move every pin to the tip of its ref
+nim module update module.corp-certs   # one module; shows the new commits
+```
+
+Use tags for company and team modules. They are the easiest to review.
+
+A module runs code on your machine: handlers, `brew install`, scripts. A
+changed module repository means code execution on every machine that uses it.
+That is why nim pins commits, and why `nim module update` shows the commit log
+before you commit the new pin. Plan output shows which module every change comes
+from.
+
+## Values
+
+A module inherits the values of the module that declares it. A key that you set
+again lower down wins. nim merges in this order, last wins:
+
+1. the effective values of the declaring module (for a top-level module: the
+   `values.yaml` of the root);
+2. the `values.yaml` of the module;
+3. `spec.values` of the `Module` manifest.
+
+Maps merge key by key. Lists and scalars are replaced.
+
+```yaml
+# root values.yaml
+git:
+  email: me@example.com
+  editor: vim
+```
+
+```yaml
+# modules/team/values.yaml
+git:
+  editor: nvim
+  signing: true
+```
+
+```yaml
+# resources/team.yaml (root)
+kind: Module
+metadata:
+  name: team
+spec:
+  source: path:modules/team
+  values:
+    git:
+      signing: false
+```
+
+Inside the module, `.Values.git` is `email: me@example.com`, `editor: nvim`,
+`signing: false`.
+
+`.Facts`, `.Profile`, `.Env` and `.OS` are global. A module can read all values
+of its parent. Do not keep secrets in values; use `.Env`.
+
+## Addresses and targets
+
+A resource in the root keeps its address: `HomeBrewPackages/tools[ripgrep]`.
+A resource in a module has a prefix:
+
+```
+module.certs.HomeBrewPackages/tools[openssl]
+module.team.module.git.ManagedFile/gitconfig
+```
+
+`nim plan`, `nim diff`, `nim why`, apply reports and shell completion use these
+addresses. You can use them with `-t`:
+
+```bash
+nim plan -t module.certs                          # every group of the module and of nested modules
+nim plan -t module.certs.HomeBrewPackages/tools   # one group
+nim plan -t 'module.certs.HomeBrewPackages/tools[openssl]'
+```
+
+`-t HomeBrewPackages/tools` selects only the group in the root.
+
+Inside the state file and `nim.lock`, a group in a module has the key
+`<module path>::<group>`, for example `team.git::gitconfig`. nim shows
+addresses, so you rarely see the key.
+
+## Conflicts
+
+Modules share one machine, so nim checks what they declare:
+
+- Two active `ManagedFile` resources with the same destination fail the plan.
+  The error lists both addresses and manifests.
+- Two `ManagedFilePartial` resources may write one file, with different keys.
+  The same key of the same file fails the plan.
+- The same item (for example `ripgrep`) in two groups is allowed when both
+  declarations are identical: same version and same options. Any difference
+  fails the plan and lists both.
+- nim never uninstalls an item while another active group still declares it.
+  When you remove it from one group, nim only drops it from the state of that
+  group, and the plan says so.
+
+These rules apply to groups of the root as well.
+
+## Move a group into a module
+
+Moving a group looks like "remove from root, add to module" to the plan. For
+packages that means an uninstall and a reinstall. `nim state mv` moves the
+state without touching the machine:
+
+```bash
+# 1. declare the module and move the manifest into it
+# 2. move the state of the group
+nim state mv HomeBrewPackages/tools module.cli.HomeBrewPackages/tools
+# 3. the plan shows no changes for the moved items
+nim plan
+```
+
+The destination group must exist in the configuration. For one item, use
+`nim state mv 'Kind/group[item]' 'module.x.Kind/group[item]'`.
+
+`nim.lock` keys items by group, so run `nim lock` after the move to record the
+items under their new address.
+
+## Develop a module locally
+
+To work on a module without pushing, replace it with a local directory in
+`~/.nim/config.yaml`:
+
+```yaml
+modules:
+  replace:
+    corp-certs: ~/git/nim-modules/certs   # any branch you checked out there
+```
+
+nim loads that directory. It does not fetch and does not change `nim.lock`.
+`nim plan` warns about each replaced module, and `--frozen-lock` fails while
+one is active. See [Configuration](https://github.com/wasilak/nim/blob/main/docs/configuration.md).
+
+## Plan a branch of your dotfiles
+
+nim reads the working tree of the root, so the branch is the one that is
+checked out. nim never switches branches there. To plan another branch, use a
+worktree and `--root`:
+
+```bash
+git -C ~/.config/nim worktree add /tmp/nim-wt my-branch
+nim plan --root /tmp/nim-wt
+```
+
+The plan header shows `Root: /tmp/nim-wt (branch my-branch, dirty)` when the
+root is not on its default branch or has uncommitted changes.
+
+## Limits
+
+- Modules can nest up to 5 levels. A cycle fails the load.
+- State stays on each machine. Shared state is not part of modules.

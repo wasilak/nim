@@ -10,8 +10,10 @@ nim lock verify           # exit 0 when installed = locked, exit 2 otherwise
 nim apply --frozen-lock   # fail when the apply would change nim.lock
 ```
 
-nim never creates `nim.lock` by itself. Once it exists, `nim apply` keeps it
-up to date for the items it changes.
+nim does not create `nim.lock` for packages by itself. Once it exists,
+`nim apply` keeps it up to date for the items it changes. Pinning a git module
+creates the file too (see "Modules" below), and from then on `nim apply` also
+keeps the item entries up to date.
 
 ## Modes
 
@@ -47,6 +49,29 @@ manifest version that differs from the lock updates the lock on apply.
 
 Keys are sorted and writes are atomic, so git diffs stay small. Entries of
 items in other namespaces or profiles are kept untouched.
+
+## Modules
+
+Git modules are pinned in a `modules` section, keyed by module path
+(`team.git` for the module `git` inside `team`):
+
+```json
+"modules": {
+  "corp-certs": {
+    "source": "git::https://git.example.com/it/nim-modules.git//certs",
+    "ref": "v1.4.0",
+    "sha": "1f2e3d4c5b6a79887766554433221100aabbccdd",
+    "lockedAt": "2026-12-14T08:00:00Z"
+  }
+}
+```
+
+nim uses the pinned commit while `source` and `ref` match the `Module`
+manifest. A missing or changed entry is resolved and written (`nim plan`,
+`nim apply`), unless you pass `--frozen-lock`. `nim module update` moves the
+pin to the tip of the ref and shows the new commits. `nim pull` downloads the
+pinned commits and never changes the file. See the
+[Modules guide](https://wasilak.github.io/nim/docs/modules).
 
 ## Upgrading
 

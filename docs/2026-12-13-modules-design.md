@@ -1,7 +1,19 @@
 # Modules: design (2026-12-13)
 
-Status: proposal, not implemented. Breaking changes are allowed: nim has one
-user, and the dotfiles repo migrates with the change.
+Status: phases 1 to 6 are implemented (2026-12-14); Breaking changes are allowed in this release. User guide:
+`site/docs/modules.mdx`.
+
+Differences from this text, as built:
+
+- Phase 1 became `nim state mv` for whole groups and module addresses (decision 6).
+- `nim.lock` is created when the first git module is pinned. Before, nim never
+  created it by itself.
+- The load helpers of the engine take a context, because git modules are
+  fetched while loading.
+- Not built: the check that rejects one source pinned to two different SHAs in
+  one tree (section "Nesting"). Cycles and the depth limit are checked.
+- Not built: handlers from modules do not stand out in the plan (section
+  "Trust"); the plan shows the module address of every change.
 
 ## Goal
 

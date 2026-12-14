@@ -61,6 +61,12 @@ nim plan
 nim apply --confirm
 ```
 
+## Modules
+
+Split your manifests into modules: local directories or git repositories pinned
+in `nim.lock`, shared between machines and teams. See the
+[Modules guide](https://wasilak.github.io/nim/docs/modules).
+
 ## Supported resources
 
 | Kind | Description | Docs |
