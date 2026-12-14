@@ -36,7 +36,7 @@ type DiscoverResult struct {
 // Discover lists what is installed but not managed. Managed means present in
 // state or declared in any manifest, in any namespace.
 func (e *Engine) Discover(ctx context.Context, opts DiscoverOptions) (*DiscoverResult, error) {
-	all, err := e.loadResources()
+	all, err := e.loadResources(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("loading resources: %w", err)
 	}

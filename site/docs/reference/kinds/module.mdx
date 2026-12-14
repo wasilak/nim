@@ -29,6 +29,6 @@ The header fields (`apiVersion`, `kind`, `metadata.*`) are described in [Common 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `spec` | object | yes | Contains the Module configuration. |
-| `spec.source` | string | yes | Where the module comes from. "path:&lt;dir&gt;" is a local directory: relative to the root directory of the declaring module, absolute, or starting with ~. "git::&lt;url&gt;//&lt;subdir&gt;" is a git repository (the subdirectory is optional). |
-| `spec.ref` | string |  | A tag, branch or commit SHA. It is only valid with a git:: source. |
+| `spec.source` | string | yes | Where the module comes from. "path:&lt;dir&gt;" is a local directory: relative to the root directory of the declaring module, absolute, or starting with ~. "git::&lt;url&gt;//&lt;subdir&gt;" is a git repository (the subdirectory is optional). nim pins a git module to a commit in nim.lock and keeps a copy in ~/.nim/modules. |
+| `spec.ref` | string |  | A tag, branch or commit SHA; empty means the remote HEAD. It is only valid with a git:: source. A branch moves only when nim.lock is refreshed. |
 | `spec.values` | map of any |  | The values of the module. They override the module's own values.yaml, which overrides the values inherited from the declaring module. Maps merge key by key; lists and scalars are replaced. |

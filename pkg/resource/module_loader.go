@@ -14,6 +14,17 @@ import (
 // maxModuleDepth is the longest chain of nested modules.
 const maxModuleDepth = 5
 
+// ModuleResolver turns a git module source into a local directory.
+type ModuleResolver interface {
+	// ResolveGit returns the directory of the module at modulePath ("team.git")
+	// for source ("git::<url>//<subdir>") and ref.
+	ResolveGit(modulePath, source, ref string) (dir string, err error)
+}
+
+// SetModuleResolver sets how git:: module sources are fetched. Without one,
+// a git module is an error.
+func (l *Loader) SetModuleResolver(r ModuleResolver) { l.resolver = r }
+
 // expandState collects the result of a module expansion.
 type expandState struct {
 	errs    []error
@@ -77,7 +88,7 @@ func (l *Loader) loadChild(mod *Module, rawName string, lv moduleLevel, st *expa
 		return nil, fmt.Errorf("nesting is deeper than %d modules (%s)", maxModuleDepth, childPath)
 	}
 
-	dir, err := l.moduleDir(mod.Spec.Source)
+	dir, err := l.moduleDir(mod.Spec.Source, mod.Spec.Ref, childPath)
 	if err != nil {
 		return nil, err
 	}
@@ -100,7 +111,7 @@ func (l *Loader) loadChild(mod *Module, rawName string, lv moduleLevel, st *expa
 	childCtx := parentCtx.Clone()
 	childCtx.Values = config.MergeValues(config.MergeValues(parentCtx.Values, own), mod.Spec.Values)
 
-	child := &Loader{dotfilesPath: dir, engine: config.NewTemplateEngine(childCtx)}
+	child := &Loader{dotfilesPath: dir, engine: config.NewTemplateEngine(childCtx), resolver: l.resolver}
 	loaded, _, errs := child.loadOwnWithFiles()
 	st.errs = append(st.errs, errs...)
 
@@ -114,8 +125,9 @@ func (l *Loader) loadChild(mod *Module, rawName string, lv moduleLevel, st *expa
 }
 
 // moduleDir resolves a module source to an absolute directory. A relative
-// path starts at the root directory of the declaring module.
-func (l *Loader) moduleDir(source string) (string, error) {
+// path starts at the root directory of the declaring module. A git source
+// goes through the module resolver.
+func (l *Loader) moduleDir(source, ref, modulePath string) (string, error) {
 	switch {
 	case strings.HasPrefix(source, ModuleSourcePathPrefix):
 		dir := absPath(expandTilde(strings.TrimPrefix(source, ModuleSourcePathPrefix)), l.dotfilesPath)
@@ -125,7 +137,14 @@ func (l *Loader) moduleDir(source string) (string, error) {
 		}
 		return abs, nil
 	case strings.HasPrefix(source, ModuleSourceGitPrefix):
-		return "", fmt.Errorf("git module sources are not supported yet (source %q)", source)
+		if l.resolver == nil {
+			return "", fmt.Errorf("git module sources are not available here (source %q)", source)
+		}
+		dir, err := l.resolver.ResolveGit(modulePath, source, ref)
+		if err != nil {
+			return "", err
+		}
+		return filepath.Abs(dir)
 	}
 	return "", fmt.Errorf("unknown module source %q", source)
 }

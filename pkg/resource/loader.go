@@ -16,6 +16,7 @@ import (
 type Loader struct {
 	dotfilesPath string
 	engine       *config.TemplateEngine
+	resolver     ModuleResolver
 }
 
 // NewLoader creates a new resource loader.

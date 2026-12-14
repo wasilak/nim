@@ -66,7 +66,7 @@ type whyCandidate struct {
 // path (~ expanded, symlinks resolved), an item name or a resource ID.
 // activeNS is the namespace filter of this run.
 func (e *Engine) Why(ctx context.Context, query, activeNS string) (*WhyResult, error) {
-	all, err := e.loadResources()
+	all, err := e.loadResources(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("loading resources: %w", err)
 	}

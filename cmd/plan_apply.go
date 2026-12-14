@@ -83,6 +83,8 @@ func runPlanApply(ctx context.Context, opts PlanApplyOptions) error {
 		return fmt.Errorf("failed to initialize: %w", err)
 	}
 
+	eng.FrozenLock = opts.FrozenLock
+
 	// Explicit namespace > active profiles > "default".
 	explicitNS := opts.Namespace
 	opts.Namespace = eng.ActiveNamespace(explicitNS)

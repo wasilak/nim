@@ -238,7 +238,7 @@ func TestLoaderModuleErrors(t *testing.T) {
 		{
 			"git source",
 			map[string]string{"resources/m.yaml": moduleManifest("m", "git::https://example.com/r.git", "", "  ref: v1\n")},
-			"git module sources are not supported yet",
+			"git module sources are not available here",
 		},
 		{
 			"cycle",

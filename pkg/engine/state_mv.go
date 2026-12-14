@@ -57,7 +57,7 @@ func (e *Engine) StateMv(ctx context.Context, opts StateMvOptions) (*StateMvResu
 	}
 
 	// Load desired resources to validate destination group exists
-	resources, err := e.loadResources()
+	resources, err := e.loadResources(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load desired resources: %w", err)
 	}

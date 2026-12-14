@@ -144,7 +144,7 @@ func (e *Engine) LockStatus(ctx context.Context, activeNS string, targets []stri
 	if err != nil {
 		return nil, nil, false, err
 	}
-	resources, err := e.LoadActiveResources(activeNS)
+	resources, err := e.LoadActiveResources(ctx, activeNS)
 	if err != nil {
 		return nil, nil, false, err
 	}

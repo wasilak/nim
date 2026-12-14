@@ -7,6 +7,8 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -15,6 +17,7 @@ import (
 	"github.com/wasilak/nim/pkg/facts"
 	"github.com/wasilak/nim/pkg/graph"
 	"github.com/wasilak/nim/pkg/handlers"
+	"github.com/wasilak/nim/pkg/modsource"
 	"github.com/wasilak/nim/pkg/planctx"
 	"github.com/wasilak/nim/pkg/profiles"
 	"github.com/wasilak/nim/pkg/provider"
@@ -73,7 +76,7 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 	}
 
 	// Parse all resources from dotfiles
-	resources, err := e.loadResources()
+	resources, err := e.loadResources(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load resources: %w", err)
 	}
@@ -399,8 +402,8 @@ func plannedChanges(plans map[string]provider.GroupPlan) []handlers.Change {
 
 // LoadActiveResources parses all manifests and returns the resources that
 // match the active namespace. It runs no provider.
-func (e *Engine) LoadActiveResources(activeNS string) ([]resource.Resource, error) {
-	resources, err := e.loadResources()
+func (e *Engine) LoadActiveResources(ctx context.Context, activeNS string) ([]resource.Resource, error) {
+	resources, err := e.loadResources(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -463,8 +466,8 @@ func (e *Engine) TemplateNamespace(explicit string) string {
 }
 
 // LoadHandlers returns the handler set for the active namespace.
-func (e *Engine) LoadHandlers(activeNS string) (*handlers.Set, error) {
-	all, err := e.loadResources()
+func (e *Engine) LoadHandlers(ctx context.Context, activeNS string) (*handlers.Set, error) {
+	all, err := e.loadResources(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -477,10 +480,24 @@ func (e *Engine) LoadHandlers(activeNS string) (*handlers.Set, error) {
 	return handlers.Build(all, active)
 }
 
-// loadResources parses all resource files from the dotfiles directory.
-func (e *Engine) loadResources() ([]resource.Resource, error) {
+// loadResources parses all resource files from the dotfiles directory and the
+// modules they declare. Git modules are fetched and pinned through ctx.
+func (e *Engine) loadResources(ctx context.Context) ([]resource.Resource, error) {
 	loader := resource.NewLoader(e.Config.DotfilesRoot, e.TemplateContext)
+	loader.SetModuleResolver(e.moduleResolver(ctx))
 	return loader.LoadResources()
+}
+
+// moduleResolver fetches git modules into ~/.nim/modules and pins them in
+// nim.lock.
+func (e *Engine) moduleResolver(ctx context.Context) *modsource.Resolver {
+	cache := e.ModulesDir
+	if cache == "" {
+		if home, err := os.UserHomeDir(); err == nil {
+			cache = filepath.Join(home, ".nim", "modules")
+		}
+	}
+	return &modsource.Resolver{Ctx: ctx, CacheDir: cache, LockPath: e.lockPath(), Frozen: e.FrozenLock}
 }
 
 // resourcesToGroups converts Resources to ResourceGroups

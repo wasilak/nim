@@ -82,7 +82,7 @@ func loadHandlerSet(ctx context.Context, explicitNS string) (*handlers.Set, hand
 	}
 	eng.TemplateContext.Namespace = eng.TemplateNamespace(explicitNS)
 	ns := eng.ActiveNamespace(explicitNS)
-	set, err := eng.LoadHandlers(ns)
+	set, err := eng.LoadHandlers(ctx, ns)
 	return set, handlers.RunOptions{Namespace: ns, Profile: eng.TemplateContext.Profile}, err
 }
 

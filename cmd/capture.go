@@ -120,7 +120,7 @@ func runCapture(ctx context.Context, query string) error {
 	explicit := config.ExplicitNamespace(captureNamespace)
 	eng.TemplateContext.Namespace = eng.TemplateNamespace(explicit)
 	ns := eng.ActiveNamespace(explicit)
-	resources, err := eng.LoadActiveResources(ns)
+	resources, err := eng.LoadActiveResources(ctx, ns)
 	if err != nil {
 		return fmt.Errorf("loading resources: %w", err)
 	}

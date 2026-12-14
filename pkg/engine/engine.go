@@ -17,6 +17,11 @@ type Engine struct {
 	TemplateContext *config.TemplateContext
 	StateBackend    state.StateBackend
 	Providers       map[string]provider.Provider
+	// FrozenLock makes a git module that nim.lock does not pin an error
+	// (--frozen-lock) instead of pinning it.
+	FrozenLock bool
+	// ModulesDir is the cache of git modules ("" = ~/.nim/modules).
+	ModulesDir string
 }
 
 // NewEngine creates a new Engine with default configuration.

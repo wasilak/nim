@@ -2,6 +2,7 @@ package engine
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -10,6 +11,7 @@ import (
 	"github.com/wasilak/nim/pkg/provider"
 	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/state"
+	"github.com/wasilak/nim/pkg/versionlock"
 )
 
 // A Module manifest has no provider and no state: on its own it plans nothing.
@@ -128,5 +130,63 @@ func TestFailureID(t *testing.T) {
 	}
 	if got := failureID("HomeBrewPackages", "team.git::tools", "fd"); got != "module.team.module.git.HomeBrewPackages/tools/fd" {
 		t.Errorf("module = %q", got)
+	}
+}
+
+// A git module is fetched, pinned in nim.lock and planned like a local one.
+func TestPlanWithGitModule(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git not installed")
+	}
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	remote := t.TempDir()
+	git := func(args ...string) {
+		t.Helper()
+		out, err := exec.Command("git", append([]string{"-C", remote, "-c", "user.name=t", "-c", "user.email=t@example.com"}, args...)...).CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	git("init", "--quiet", "-b", "main")
+	if err := os.MkdirAll(filepath.Join(remote, "certs", "resources"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(remote, "certs", "resources", "tools.yaml"), []byte(brewManifest("tools", "openssl")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git("add", "-A")
+	git("commit", "--quiet", "-m", "one")
+
+	manifest := "apiVersion: github.com/wasilak/nim/v1\nkind: Module\nmetadata:\n  name: corp\nspec:\n  source: git::file://" + remote + "//certs\n"
+	e, _ := currentEngine(t, map[string]string{"module.yaml": manifest}, nil)
+	e.ModulesDir = filepath.Join(t.TempDir(), "modules")
+
+	// --frozen-lock: nothing pins the module yet.
+	e.FrozenLock = true
+	if _, err := e.Plan(t.Context(), PlanOptions{Namespace: "default"}); err == nil || !strings.Contains(err.Error(), "--frozen-lock") {
+		t.Fatalf("frozen plan error = %v, want a --frozen-lock error", err)
+	}
+
+	e.FrozenLock = false
+	result, err := e.Plan(t.Context(), PlanOptions{Namespace: "default"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := additionIDs(mergedPlan(result)); !slices.Equal(got, []string{"HomeBrewPackages/corp::tools[openssl]"}) {
+		t.Errorf("additions = %v", got)
+	}
+	lock, exists, err := versionlock.Load(versionlock.Path(e.Config.DotfilesRoot))
+	if err != nil || !exists || lock.Modules["corp"].SHA == "" {
+		t.Fatalf("nim.lock = %+v exists=%v err=%v, want a pinned module", lock, exists, err)
+	}
+
+	// Pinned: a frozen plan works, and the remote is not needed.
+	if err := os.RemoveAll(remote); err != nil {
+		t.Fatal(err)
+	}
+	e.FrozenLock = true
+	if _, err := e.Plan(t.Context(), PlanOptions{Namespace: "default"}); err != nil {
+		t.Fatalf("frozen plan with a pinned module: %v", err)
 	}
 }

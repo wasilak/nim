@@ -54,12 +54,25 @@ type Entry struct {
 	Machine  string    `json:"machine,omitempty"`
 }
 
-// File is the content of nim.lock. Entries are keyed by Kind/Group[Item];
-// json.Marshal writes map keys sorted, which keeps git diffs small.
+// ModuleLock pins one git module to a commit.
+type ModuleLock struct {
+	// Source is the spec.source of the Module manifest.
+	Source string `json:"source"`
+	// Ref is the spec.ref of the Module manifest ("" = the remote HEAD).
+	Ref string `json:"ref,omitempty"`
+	// SHA is the commit that the module is checked out at.
+	SHA      string    `json:"sha"`
+	LockedAt time.Time `json:"lockedAt,omitzero"`
+}
+
+// File is the content of nim.lock. Entries are keyed by Kind/Group[Item] and
+// Modules by module path ("team.git"); json.Marshal writes map keys sorted,
+// which keeps git diffs small.
 type File struct {
-	Version     int              `json:"version"`
-	GeneratedBy string           `json:"generatedBy,omitempty"`
-	Entries     map[string]Entry `json:"entries"`
+	Version     int                   `json:"version"`
+	GeneratedBy string                `json:"generatedBy,omitempty"`
+	Entries     map[string]Entry      `json:"entries"`
+	Modules     map[string]ModuleLock `json:"modules,omitempty"`
 }
 
 // Path returns the lock path for a dotfiles root.
@@ -69,7 +82,7 @@ func Path(dotfilesRoot string) string { return filepath.Join(dotfilesRoot, FileN
 func Load(path string) (f *File, exists bool, err error) {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return &File{Version: Format, Entries: map[string]Entry{}}, false, nil
+		return &File{Version: Format, Entries: map[string]Entry{}, Modules: map[string]ModuleLock{}}, false, nil
 	}
 	if err != nil {
 		return nil, false, fmt.Errorf("reading %s: %w", path, err)
@@ -83,6 +96,9 @@ func Load(path string) (f *File, exists bool, err error) {
 	}
 	if f.Entries == nil {
 		f.Entries = map[string]Entry{}
+	}
+	if f.Modules == nil {
+		f.Modules = map[string]ModuleLock{}
 	}
 	return f, true, nil
 }

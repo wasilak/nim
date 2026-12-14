@@ -25,10 +25,12 @@ type ModuleSpec struct {
 	// Source is where the module comes from. "path:<dir>" is a local
 	// directory: relative to the root directory of the declaring module,
 	// absolute, or starting with ~. "git::<url>//<subdir>" is a git
-	// repository (the subdirectory is optional).
+	// repository (the subdirectory is optional). nim pins a git module to
+	// a commit in nim.lock and keeps a copy in ~/.nim/modules.
 	Source string `yaml:"source" validate:"required"`
-	// Ref is a tag, branch or commit SHA. It is only valid with a git::
-	// source.
+	// Ref is a tag, branch or commit SHA; empty means the remote HEAD. It is
+	// only valid with a git:: source. A branch moves only when nim.lock is
+	// refreshed.
 	Ref string `yaml:"ref,omitempty"`
 	// Values are the values of the module. They override the module's own
 	// values.yaml, which overrides the values inherited from the declaring

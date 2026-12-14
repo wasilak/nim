@@ -45,7 +45,7 @@ func loadTargetIndex(ctx context.Context, explicitNS string) (*targetindex.Index
 			return nil, fmt.Errorf("initializing engine: %w", err)
 		}
 		eng.TemplateContext.Namespace = eng.TemplateNamespace(explicitNS)
-		resources, err := eng.LoadActiveResources(eng.ActiveNamespace(explicitNS))
+		resources, err := eng.LoadActiveResources(ctx, eng.ActiveNamespace(explicitNS))
 		if err != nil {
 			return nil, fmt.Errorf("loading resources: %w", err)
 		}
