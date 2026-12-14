@@ -209,6 +209,11 @@ func (r BaseResource) GetMetadata() Metadata {
 	return r.Metadata
 }
 
+// metadataPtr gives the module loader write access to the metadata.
+func (r *BaseResource) metadataPtr() *Metadata {
+	return &r.Metadata
+}
+
 // CompileNamespace delegates to the embedded Metadata's CompileNamespace.
 func (r *BaseResource) CompileNamespace() error {
 	return r.Metadata.CompileNamespace()

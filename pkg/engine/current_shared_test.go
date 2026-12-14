@@ -57,6 +57,17 @@ func currentEngine(t *testing.T, manifests map[string]string, st *state.State) (
 	}
 	e := &Engine{Config: cfg, TemplateContext: config.NewTemplateContext(), StateBackend: &memStateBackend{saved: st},
 		Providers: map[string]provider.Provider{providerHomebrew: brew, providerFile: files}}
+	// The registry is global and keeps the first registration of a name; other
+	// tests map the same kinds to their own names. Serve the kinds under
+	// whatever name the registry returns.
+	for kind, p := range map[string]provider.Provider{
+		resource.KindHomeBrewPackages: brew, resource.KindHomeBrewCasks: brew, resource.KindHomeBrewTaps: brew,
+		resource.KindManagedFile: files,
+	} {
+		if name, ok := provider.ProviderNameForKind(kind); ok {
+			e.Providers[name] = p
+		}
+	}
 	return e, &calls
 }
 
@@ -70,6 +81,18 @@ func brewManifest(group string, items ...string) string {
 
 func fileManifest(name, dest string) string {
 	return "apiVersion: github.com/wasilak/nim/v1\nkind: ManagedFile\nmetadata:\n  name: " + name + "\nspec:\n  source: hello\n  destination: " + dest + "\n"
+}
+
+// mergedPlan joins the plans of all providers: which provider name serves a
+// kind depends on what other tests registered in the global registry.
+func mergedPlan(r *PlanResult) provider.GroupPlan {
+	var m provider.GroupPlan
+	for _, p := range r.ProviderPlans {
+		m.Additions = append(m.Additions, p.Additions...)
+		m.Removals = append(m.Removals, p.Removals...)
+		m.InSync = append(m.InSync, p.InSync...)
+	}
+	return m
 }
 
 // planIDs lists the items of a plan section as Kind/Group[item].
@@ -159,7 +182,7 @@ func TestCurrentSharedBrewItem(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			plan := result.ProviderPlans[providerHomebrew]
+			plan := mergedPlan(result)
 			if got := removalIDs(plan); !slices.Equal(got, tt.wantRemoved) {
 				t.Errorf("removals = %v, want %v", got, tt.wantRemoved)
 			}
@@ -194,7 +217,7 @@ func TestCurrentSharedManagedFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{"ManagedFile/one[" + dest + "]", "ManagedFile/two[" + dest + "]"}
-	if got := additionIDs(result.ProviderPlans[providerFile]); !slices.Equal(got, want) {
+	if got := additionIDs(mergedPlan(result)); !slices.Equal(got, want) {
 		t.Fatalf("additions = %v, want %v", got, want)
 	}
 	if err := e.Apply(t.Context(), result, ApplyOptions{Confirm: true}); err != nil {
@@ -214,7 +237,7 @@ func TestCurrentSharedManagedFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan := result.ProviderPlans[providerFile]
+	plan := mergedPlan(result)
 	if got, want := removalIDs(plan), []string{"ManagedFile/two[" + dest + "]"}; !slices.Equal(got, want) {
 		t.Errorf("removals = %v, want %v", got, want)
 	}

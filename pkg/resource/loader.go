@@ -27,8 +27,23 @@ func NewLoader(dotfilesPath string, ctx *config.TemplateContext) *Loader {
 }
 
 // LoadResources recursively scans the dotfiles directory for YAML resource files
-// and loads them into Resource objects.
+// and loads them into Resource objects. Modules declared by Module resources
+// are loaded too (see module_loader.go); the first error stops the load.
 func (l *Loader) LoadResources() ([]Resource, error) {
+	own, err := l.loadOwn()
+	if err != nil {
+		return nil, err
+	}
+	st := &expandState{}
+	out := l.expand(own, l.rootLevel(), st)
+	if len(st.errs) > 0 {
+		return nil, st.errs[0]
+	}
+	return out, nil
+}
+
+// loadOwn loads the resources of this directory only, without modules.
+func (l *Loader) loadOwn() ([]Resource, error) {
 	var resources []Resource
 
 	// Only scan the 'resources' subdirectory inside the dotfilesPath. This
@@ -90,8 +105,17 @@ func (l *Loader) LoadResources() ([]Resource, error) {
 // LoadResourcesWithFiles behaves like LoadResources but returns a map of resource
 // name -> source file path and a slice of errors encountered while loading
 // individual files. It attempts to continue loading other files even if some
-// files fail to parse or validate.
+// files fail to parse or validate. Modules declared by Module resources are
+// loaded too; their resources are keyed by the prefixed name ("certs::tools").
 func (l *Loader) LoadResourcesWithFiles() ([]Resource, map[string]string, []error) {
+	own, fileFor, errs := l.loadOwnWithFiles()
+	st := &expandState{errs: errs, fileFor: fileFor}
+	out := l.expand(own, l.rootLevel(), st)
+	return out, fileFor, st.errs
+}
+
+// loadOwnWithFiles is LoadResourcesWithFiles for this directory only.
+func (l *Loader) loadOwnWithFiles() ([]Resource, map[string]string, []error) {
 	var resources []Resource
 	fileFor := make(map[string]string)
 	var errs []error
