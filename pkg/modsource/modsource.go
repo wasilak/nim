@@ -10,6 +10,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"path"
@@ -23,6 +24,10 @@ import (
 
 // Prefix starts a git module source.
 const Prefix = "git::"
+
+// ErrNotPinned is returned (wrapped) for a module that nim.lock does not pin
+// when the resolver may not write nim.lock.
+var ErrNotPinned = errors.New("module is not pinned in nim.lock")
 
 // Source is a parsed git:: source.
 type Source struct {
@@ -70,8 +75,11 @@ type Resolver struct {
 	// LockPath is the nim.lock file.
 	LockPath string
 	// Frozen makes a missing or outdated lock entry an error instead of
-	// writing it (--frozen-lock).
+	// writing it (--frozen-lock). nim.lock is never written.
 	Frozen bool
+	// Offline makes a pinned commit that is not in the cache an error instead
+	// of fetching it.
+	Offline bool
 	// Now is the clock; nil = time.Now.
 	Now func() time.Time
 }
@@ -99,7 +107,7 @@ func (r *Resolver) ResolveGit(modulePath, source, ref string) (string, error) {
 	switch {
 	case sha == "":
 		if r.Frozen {
-			return "", fmt.Errorf("--frozen-lock: module %s (%s, ref %q) is not pinned in nim.lock; run without --frozen-lock to pin it", modulePath, source, ref)
+			return "", fmt.Errorf("module %s (%s, ref %q): %w, and this command does not write nim.lock (--frozen-lock); run nim module update to pin it", modulePath, source, ref, ErrNotPinned)
 		}
 		if sha, err = r.fetch(src.URL, ref, ""); err != nil {
 			return "", err
@@ -113,6 +121,9 @@ func (r *Resolver) ResolveGit(modulePath, source, ref string) (string, error) {
 			return "", err
 		}
 	case !r.cached(src.URL, sha):
+		if r.Offline {
+			return "", fmt.Errorf("module %s: commit %s is not in the module cache; run nim pull", modulePath, sha)
+		}
 		if _, err := r.fetch(src.URL, sha, sha); err != nil {
 			return "", err
 		}
@@ -123,6 +134,105 @@ func (r *Resolver) ResolveGit(modulePath, source, ref string) (string, error) {
 		return "", fmt.Errorf("module %s: directory %q not found in %s at %s", modulePath, src.Subdir, src.URL, sha)
 	}
 	return dir, nil
+}
+
+// Pinned returns the commit that nim.lock pins for modulePath when its source
+// and ref match, and whether that commit is in the cache.
+func (r *Resolver) Pinned(modulePath, source, ref string) (sha string, cached bool, err error) {
+	src, err := ParseSource(source)
+	if err != nil {
+		return "", false, err
+	}
+	lock, _, err := versionlock.Load(r.LockPath)
+	if err != nil {
+		return "", false, err
+	}
+	entry, ok := lock.Modules[modulePath]
+	if !ok || entry.Source != source || entry.Ref != ref {
+		return "", false, nil
+	}
+	return entry.SHA, r.cached(src.URL, entry.SHA), nil
+}
+
+// Update is the result of moving a module pin to the tip of its ref.
+type Update struct {
+	// Old is the commit pinned before ("" when the module was not pinned).
+	Old string
+	// New is the commit now pinned.
+	New string
+	// Log lists the commits Old..New, one line each (git log --oneline).
+	Log []string
+	// LogErr is set when the log could not be built, for example after a
+	// force-push removed Old.
+	LogErr string
+}
+
+// UpdateGit fetches the tip of ref, pins it in nim.lock and returns what
+// changed. It fails when the resolver is Frozen.
+func (r *Resolver) UpdateGit(modulePath, source, ref string) (Update, error) {
+	if r.Frozen {
+		return Update{}, fmt.Errorf("module %s: nim.lock is read-only here (--frozen-lock)", modulePath)
+	}
+	src, err := ParseSource(source)
+	if err != nil {
+		return Update{}, err
+	}
+	lock, _, err := versionlock.Load(r.LockPath)
+	if err != nil {
+		return Update{}, err
+	}
+	u := Update{Old: lock.Modules[modulePath].SHA}
+
+	// Full history of the ref: needed once, for the log.
+	want := ref
+	if want == "" {
+		want = "HEAD"
+	}
+	if err := os.MkdirAll(r.CacheDir, 0o755); err != nil {
+		return Update{}, fmt.Errorf("creating module cache: %w", err)
+	}
+	tmp, err := os.MkdirTemp(r.CacheDir, ".tmp-update-")
+	if err != nil {
+		return Update{}, fmt.Errorf("creating module cache: %w", err)
+	}
+	defer os.RemoveAll(tmp)
+	if _, err := r.git(tmp, "init", "--quiet"); err != nil {
+		return Update{}, err
+	}
+	if _, err := r.git(tmp, "fetch", "--quiet", src.URL, want); err != nil {
+		return Update{}, fmt.Errorf("fetching %s at %q: %w", src.URL, want, err)
+	}
+	out, err := r.git(tmp, "rev-parse", "FETCH_HEAD")
+	if err != nil {
+		return Update{}, err
+	}
+	u.New = strings.TrimSpace(out)
+	if u.Old != "" && u.Old != u.New {
+		if out, err := r.git(tmp, "log", "--oneline", u.Old+".."+u.New); err != nil {
+			u.LogErr = err.Error()
+		} else {
+			for line := range strings.SplitSeq(strings.TrimSpace(out), "\n") {
+				if line != "" {
+					u.Log = append(u.Log, line)
+				}
+			}
+		}
+	}
+
+	if !r.cached(src.URL, u.New) {
+		if _, err := r.fetch(src.URL, u.New, u.New); err != nil {
+			return Update{}, err
+		}
+	}
+	now := time.Now
+	if r.Now != nil {
+		now = r.Now
+	}
+	lock.Modules[modulePath] = versionlock.ModuleLock{Source: source, Ref: ref, SHA: u.New, LockedAt: now().UTC()}
+	if err := lock.Save(r.LockPath); err != nil {
+		return Update{}, err
+	}
+	return u, nil
 }
 
 // dir is the cache directory of one commit.

@@ -8,6 +8,7 @@ import (
 
 	"github.com/wasilak/nim/pkg/cmdutil"
 	"github.com/wasilak/nim/pkg/config"
+	"github.com/wasilak/nim/pkg/engine"
 	"github.com/wasilak/nim/pkg/style"
 	"github.com/wasilak/nim/pkg/ui"
 
@@ -19,7 +20,7 @@ var pullCmd = &cobra.Command{
 	SilenceUsage: true,
 	Short:        "Pull latest changes from git remote",
 	Example:      `  nim pull && nim plan`,
-	Long:         "If the dotfiles root (dotfiles_root in ~/.nim/config.yaml, default ~/.config/nim) is a git repository, pulls the latest changes from its remote origin.",
+	Long:         "If the dotfiles root (dotfiles_root in ~/.nim/config.yaml, default ~/.config/nim) is a git repository, pulls the latest changes from its remote origin. Then it downloads the git modules that nim.lock pins and the local cache (~/.nim/modules) does not have. It never changes nim.lock; use nim module update for that.",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runPull(cmd.Context())
 	},
@@ -112,6 +113,36 @@ func runPull(ctx context.Context) error {
 
 	fmt.Println()
 	fmt.Println(style.Iconf(style.StyledIconSuccess, style.Success, "Pull completed successfully"))
+	return pullModules(ctx)
+}
+
+// pullModules downloads the git modules that nim.lock pins and the cache does
+// not have yet. It never changes nim.lock.
+func pullModules(ctx context.Context) error {
+	eng, err := engine.NewEngine(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to initialize: %w", err)
+	}
+	infos, errs := eng.FetchModules(ctx)
+	failed := false
+	for _, m := range infos {
+		if m.Local {
+			continue
+		}
+		if m.SHA == "" || !m.Cached {
+			failed = true
+			fmt.Println(style.Iconf(style.IconError, style.Error, "%s is not available (see the warnings below)", m.Address))
+			continue
+		}
+		fmt.Println(style.Iconf(style.StyledIconSuccess, style.Success, "%s at %s", m.Address, shortSHA(m.SHA)))
+	}
+	for _, e := range errs {
+		failed = true
+		fmt.Fprintf(os.Stderr, "%s %v\n", style.Warning.Render("Warning:"), e)
+	}
+	if failed {
+		return fmt.Errorf("some modules could not be fetched")
+	}
 	return nil
 }
 
