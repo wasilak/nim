@@ -160,8 +160,8 @@ func TestPlanRemovalsWithProfileNamespaces(t *testing.T) {
 		t.Run(ns, func(t *testing.T) {
 			e, _, _ := lockEngine(t, map[string]string{"npm.yaml": npmManifest, "work.yaml": work}, nil)
 			st := state.NewState()
-			for _, g := range []string{"dev", "work", "gone"} {
-				st.SetResourceGroup(provider.ResourceState{Kind: "NpmPackages", Group: g, Items: []resource.ItemState{{Name: "typescript"}}})
+			for g, item := range map[string]string{"dev": "typescript", "work": "corp-cli", "gone": "left-pad"} {
+				st.SetResourceGroup(provider.ResourceState{Kind: "NpmPackages", Group: g, Items: []resource.ItemState{{Name: item}}})
 			}
 			e.StateBackend = &memStateBackend{saved: st}
 			result, err := e.Plan(t.Context(), PlanOptions{Namespace: ns})

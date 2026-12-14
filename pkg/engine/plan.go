@@ -99,6 +99,10 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 			"excluded", len(resources)-len(filtered))
 	}
 
+	if err := checkConflicts(filtered); err != nil {
+		return nil, err
+	}
+
 	handlerSet, err := handlers.Build(resources, filtered)
 	if err != nil {
 		return nil, fmt.Errorf("handlers: %w", err)
@@ -108,6 +112,7 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 
 	// Convert resources to groups
 	resourceGroups := e.resourcesToGroups(resources)
+	declared := sharedItemIndex(resourceGroups)
 
 	// nim.lock: fill locked versions into enforce-kind items.
 	var lockedIDs map[string]bool
@@ -273,10 +278,12 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 
 		wg.Go(func() {
 			plan := prov.Reconcile(ctxWithDiff, providerGroups, providerState)
+			plan, notes := protectShared(plan, declared)
 			if len(targetMatches) > 0 {
 				plan = filterPlanByTargets(plan, targetMatches)
 			}
 			mu.Lock()
+			result.Warnings = append(result.Warnings, notes...)
 			providerPlans[providerName] = plan
 			for _, add := range plan.Additions {
 				result.TotalAdditions += len(add.Items)

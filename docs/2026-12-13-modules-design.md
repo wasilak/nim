@@ -228,23 +228,30 @@ it. So:
 
 ## Findings (current behaviour)
 
-Recorded by tests on 2026-12-13, before any module code. Later tasks may
-change these assertions.
+Recorded by tests on 2026-12-13, before any module code, and updated when
+the conflict rules landed.
 
 - Two manifests with the same kind and `metadata.name` (`HomeBrewPackages/tools`
   in two files): the loader returns both, without an error
   (`pkg/resource` `TestCurrentDuplicateNameSameKind`). `plan` then fails with
   `duplicate node: HomeBrewPackages/tools` when it builds the dependency graph
-  (`pkg/engine` `TestCurrentDuplicateNameFailsPlan`). The error does not name
-  the two files.
+  (`pkg/engine` `TestDuplicateNameFailsPlan`). The error does not name
+  the two files. Unchanged: the graph still rejects it.
 - The same package in two groups of one kind (`ripgrep` in groups `a` and `b`):
   while both declare it, both are in sync. When it is removed from `a`, `plan`
   shows a removal of `HomeBrewPackages/a[ripgrep]` and `apply` runs
   `brew uninstall ripgrep`, although `b` still declares it. The next `plan`
-  would install it again. No shared ownership exists today
-  (`pkg/engine` `TestCurrentSharedBrewItem`).
+  would install it again. No shared ownership existed.
+  **Fixed in task 7**: the plan drops the item from `a`'s state only (a
+  `cleanup` entry plus a warning) and never uninstalls it while another active
+  group of the same kind declares it. Identical declarations may be shared;
+  different options fail the plan (`pkg/engine/conflicts.go`,
+  `TestSharedBrewItem`, `TestCheckConflicts`).
 - Two `ManagedFile` resources with the same `destination`: `plan` shows two
   additions, `apply` writes the file twice without an error, and state records
   the file in both groups. When one resource is removed, `apply` deletes the
-  file, although the other still declares it
-  (`pkg/engine` `TestCurrentSharedManagedFile`).
+  file, although the other still declares it.
+  **Fixed in task 7**: two active resources with the same destination fail
+  the plan, and the error lists both addresses and manifests. A resource that
+  is removed while another one still declares the file is dropped from state
+  without deleting the file (`pkg/engine` `TestSharedManagedFile`).

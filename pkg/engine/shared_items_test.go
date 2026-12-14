@@ -16,9 +16,8 @@ import (
 	"github.com/wasilak/nim/pkg/state"
 )
 
-// The TestCurrent* tests record today's behaviour for duplicate names and for
-// one item declared in two groups (modules design, "Findings"). Later module
-// tasks may change their assertions.
+// These tests cover duplicate names and one item declared in two groups or
+// resources (modules design, "Findings" and "Conflicts").
 
 // currentEngine builds an Engine with the brew and file providers over a temp
 // dotfiles root. brew reports ripgrep and fd as installed. It returns the
@@ -90,6 +89,7 @@ func mergedPlan(r *PlanResult) provider.GroupPlan {
 	for _, p := range r.ProviderPlans {
 		m.Additions = append(m.Additions, p.Additions...)
 		m.Removals = append(m.Removals, p.Removals...)
+		m.Cleanup = append(m.Cleanup, p.Cleanup...)
 		m.InSync = append(m.InSync, p.InSync...)
 	}
 	return m
@@ -128,6 +128,16 @@ func additionIDs(p provider.GroupPlan) []string {
 	})
 }
 
+func cleanupIDs(p provider.GroupPlan) []string {
+	return planIDs(p.Cleanup, func(c provider.GroupCleanup) (string, string, []string) {
+		var n []string
+		for _, it := range c.Items {
+			n = append(n, it.Name)
+		}
+		return c.Kind, c.Group, n
+	})
+}
+
 func inSyncIDs(p provider.GroupPlan) []string {
 	return planIDs(p.InSync, func(s provider.GroupState) (string, string, []string) {
 		var n []string
@@ -138,9 +148,9 @@ func inSyncIDs(p provider.GroupPlan) []string {
 	})
 }
 
-// TestCurrentDuplicateNameFailsPlan: two manifests with the same kind and
+// TestDuplicateNameFailsPlan: two manifests with the same kind and
 // metadata.name load fine, but the plan fails on the dependency graph.
-func TestCurrentDuplicateNameFailsPlan(t *testing.T) {
+func TestDuplicateNameFailsPlan(t *testing.T) {
 	e, _ := currentEngine(t, map[string]string{"a.yaml": brewManifest("tools", "fd"), "b.yaml": brewManifest("tools", "ripgrep")}, nil)
 	_, err := e.Plan(t.Context(), PlanOptions{Namespace: "default"})
 	if err == nil || !strings.Contains(err.Error(), "duplicate node: HomeBrewPackages/tools") {
@@ -148,15 +158,16 @@ func TestCurrentDuplicateNameFailsPlan(t *testing.T) {
 	}
 }
 
-// TestCurrentSharedBrewItem: ripgrep declared in groups a and b, both in
-// state. Removing it from a plans an uninstall although b still declares it.
-func TestCurrentSharedBrewItem(t *testing.T) {
+// TestSharedBrewItem: ripgrep declared in groups a and b, both in state.
+// Removing it from a must not uninstall it while b still declares it: the plan
+// drops it from a's state only and says so.
+func TestSharedBrewItem(t *testing.T) {
 	tests := []struct {
 		name          string
 		a             []string
-		wantRemoved   []string
+		wantCleanup   []string
 		wantInSync    []string
-		wantUninstall bool // apply runs brew uninstall ripgrep
+		wantUninstall bool
 	}{
 		{
 			name:       "declared in both groups",
@@ -164,11 +175,10 @@ func TestCurrentSharedBrewItem(t *testing.T) {
 			wantInSync: []string{"HomeBrewPackages/a[fd]", "HomeBrewPackages/a[ripgrep]", "HomeBrewPackages/b[ripgrep]"},
 		},
 		{
-			name:          "removed from one group",
-			a:             []string{"fd"},
-			wantRemoved:   []string{"HomeBrewPackages/a[ripgrep]"},
-			wantInSync:    []string{"HomeBrewPackages/b[ripgrep]"},
-			wantUninstall: true,
+			name:        "removed from one group",
+			a:           []string{"fd"},
+			wantCleanup: []string{"HomeBrewPackages/a[ripgrep]"},
+			wantInSync:  []string{"HomeBrewPackages/b[ripgrep]"},
 		},
 	}
 	for _, tt := range tests {
@@ -183,71 +193,82 @@ func TestCurrentSharedBrewItem(t *testing.T) {
 				t.Fatal(err)
 			}
 			plan := mergedPlan(result)
-			if got := removalIDs(plan); !slices.Equal(got, tt.wantRemoved) {
-				t.Errorf("removals = %v, want %v", got, tt.wantRemoved)
+			if got := removalIDs(plan); len(got) != 0 {
+				t.Errorf("removals = %v, want none", got)
+			}
+			if got := cleanupIDs(plan); !slices.Equal(got, tt.wantCleanup) {
+				t.Errorf("cleanup = %v, want %v", got, tt.wantCleanup)
 			}
 			if got := inSyncIDs(plan); !slices.Equal(got, tt.wantInSync) {
 				t.Errorf("in sync = %v, want %v", got, tt.wantInSync)
+			}
+			if len(tt.wantCleanup) > 0 && !slices.ContainsFunc(result.Warnings, func(w string) bool {
+				return strings.Contains(w, "HomeBrewPackages/a[ripgrep]") && strings.Contains(w, "HomeBrewPackages/b")
+			}) {
+				t.Errorf("warnings = %v, want a note that b still declares ripgrep", result.Warnings)
 			}
 
 			*calls = nil
 			if err := e.Apply(t.Context(), result, ApplyOptions{Confirm: true}); err != nil {
 				t.Fatal(err)
 			}
-			uninstall := slices.ContainsFunc(*calls, func(c string) bool {
-				return strings.HasPrefix(c, "brew uninstall") && strings.Contains(c, "ripgrep")
-			})
-			if uninstall != tt.wantUninstall {
-				t.Errorf("apply ran brew uninstall ripgrep = %v, want %v; calls: %v", uninstall, tt.wantUninstall, *calls)
+			if slices.ContainsFunc(*calls, func(c string) bool { return strings.HasPrefix(c, "brew uninstall") }) {
+				t.Errorf("apply ran brew uninstall: %v", *calls)
+			}
+			// The state of a no longer lists ripgrep; b keeps it.
+			saved, err := e.StateBackend.Load(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(tt.wantCleanup) > 0 {
+				for _, g := range saved.Resources {
+					if g.Group == "a" && slices.ContainsFunc(g.Items, func(i resource.ItemState) bool { return i.Name == "ripgrep" }) {
+						t.Errorf("state of a still lists ripgrep: %+v", g)
+					}
+				}
 			}
 		})
 	}
 }
 
-// TestCurrentSharedManagedFile: two ManagedFile resources with the same
-// destination. Both are planned and applied without an error, and state
-// records the file in both groups. Removing one resource deletes the file
-// although the other one still declares it.
-func TestCurrentSharedManagedFile(t *testing.T) {
+// TestSharedManagedFile: two active ManagedFile resources with the same
+// destination fail the plan. When only one of them is left, the file stays:
+// the removed resource is dropped from state without deleting the file.
+func TestSharedManagedFile(t *testing.T) {
 	dest := filepath.Join(t.TempDir(), "cfg")
-	e, _ := currentEngine(t, map[string]string{"one.yaml": fileManifest("one", dest), "two.yaml": fileManifest("two", dest)}, nil)
 
+	e, _ := currentEngine(t, map[string]string{"one.yaml": fileManifest("one", dest), "two.yaml": fileManifest("two", dest)}, nil)
+	_, err := e.Plan(t.Context(), PlanOptions{Namespace: "default"})
+	if err == nil || !strings.Contains(err.Error(), "managed by two resources") ||
+		!strings.Contains(err.Error(), "ManagedFile/one["+dest+"]") || !strings.Contains(err.Error(), "ManagedFile/two["+dest+"]") ||
+		!strings.Contains(err.Error(), "one.yaml") || !strings.Contains(err.Error(), "two.yaml") {
+		t.Fatalf("Plan() error = %v, want a conflict naming both resources and files", err)
+	}
+
+	// State from an older nim: both groups recorded, one manifest left.
+	if err := os.WriteFile(dest, []byte("hello"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	st := state.NewState()
+	for _, g := range []string{"one", "two"} {
+		st.SetResourceGroup(provider.ResourceState{Kind: resource.KindManagedFile, Group: g, Items: []resource.ItemState{{Name: dest, Checksum: "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824", Status: "present"}}})
+	}
+	e, _ = currentEngine(t, map[string]string{"one.yaml": fileManifest("one", dest)}, st)
 	result, err := e.Plan(t.Context(), PlanOptions{Namespace: "default"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"ManagedFile/one[" + dest + "]", "ManagedFile/two[" + dest + "]"}
-	if got := additionIDs(mergedPlan(result)); !slices.Equal(got, want) {
-		t.Fatalf("additions = %v, want %v", got, want)
-	}
-	if err := e.Apply(t.Context(), result, ApplyOptions{Confirm: true}); err != nil {
-		t.Fatal(err)
-	}
-	saved, err := e.StateBackend.Load(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if n := len(saved.Resources); n != 2 {
-		t.Fatalf("state groups = %d, want 2 (one, two)", n)
-	}
-
-	// Remove resource "two"; "one" still declares the same file.
-	e, _ = currentEngine(t, map[string]string{"one.yaml": fileManifest("one", dest)}, saved)
-	result, err = e.Plan(t.Context(), PlanOptions{Namespace: "default"})
-	if err != nil {
-		t.Fatal(err)
-	}
 	plan := mergedPlan(result)
-	if got, want := removalIDs(plan), []string{"ManagedFile/two[" + dest + "]"}; !slices.Equal(got, want) {
-		t.Errorf("removals = %v, want %v", got, want)
+	if got := removalIDs(plan); len(got) != 0 {
+		t.Errorf("removals = %v, want none", got)
 	}
-	if got, want := inSyncIDs(plan), []string{"ManagedFile/one[" + dest + "]"}; !slices.Equal(got, want) {
-		t.Errorf("in sync = %v, want %v", got, want)
+	if got, want := cleanupIDs(plan), []string{"ManagedFile/two[" + dest + "]"}; !slices.Equal(got, want) {
+		t.Errorf("cleanup = %v, want %v", got, want)
 	}
 	if err := e.Apply(t.Context(), result, ApplyOptions{Confirm: true}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(dest); !os.IsNotExist(err) {
-		t.Errorf("after apply: stat %s err = %v, want file deleted", dest, err)
+	if _, err := os.Stat(dest); err != nil {
+		t.Errorf("file was deleted: %v", err)
 	}
 }

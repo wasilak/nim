@@ -4,7 +4,12 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
+
+	"github.com/wasilak/nim/pkg/provider"
+	"github.com/wasilak/nim/pkg/resource"
+	"github.com/wasilak/nim/pkg/state"
 )
 
 // A Module manifest has no provider and no state: on its own it plans nothing.
@@ -72,5 +77,47 @@ func TestPlanWithLocalModule(t *testing.T) {
 	}
 	if !slices.Contains(result.DependencyOrder, "HomeBrewTaps/certs::corp") {
 		t.Errorf("dependency order = %v", result.DependencyOrder)
+	}
+}
+
+// An item removed from a root group is not uninstalled while a module group
+// still declares it.
+func TestSharedItemAcrossModuleBoundary(t *testing.T) {
+	hdr := "apiVersion: github.com/wasilak/nim/v1\n"
+	st := state.NewState()
+	st.SetResourceGroup(provider.ResourceState{Kind: resource.KindHomeBrewPackages, Group: "tools", Items: []resource.ItemState{{Name: "ripgrep"}}})
+	st.SetResourceGroup(provider.ResourceState{Kind: resource.KindHomeBrewPackages, Group: "team::tools", Items: []resource.ItemState{{Name: "ripgrep"}}})
+	e, calls := currentEngine(t, map[string]string{
+		"tools.yaml":  brewManifest("tools", "fd"),
+		"module.yaml": hdr + "kind: Module\nmetadata:\n  name: team\nspec:\n  source: path:modules/team\n",
+	}, st)
+	mod := filepath.Join(e.Config.DotfilesRoot, "modules", "team", "resources")
+	if err := os.MkdirAll(mod, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(mod, "tools.yaml"), []byte(brewManifest("tools", "ripgrep")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := e.Plan(t.Context(), PlanOptions{Namespace: "default"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := mergedPlan(result)
+	if got := removalIDs(plan); len(got) != 0 {
+		t.Errorf("removals = %v, want none", got)
+	}
+	if got, want := cleanupIDs(plan), []string{"HomeBrewPackages/tools[ripgrep]"}; !slices.Equal(got, want) {
+		t.Errorf("cleanup = %v, want %v", got, want)
+	}
+	if !slices.ContainsFunc(result.Warnings, func(w string) bool { return strings.Contains(w, "module.team.HomeBrewPackages/tools") }) {
+		t.Errorf("warnings = %v, want a note naming module.team.HomeBrewPackages/tools", result.Warnings)
+	}
+	*calls = nil
+	if err := e.Apply(t.Context(), result, ApplyOptions{Confirm: true}); err != nil {
+		t.Fatal(err)
+	}
+	if slices.ContainsFunc(*calls, func(c string) bool { return strings.HasPrefix(c, "brew uninstall") }) {
+		t.Errorf("apply ran brew uninstall: %v", *calls)
 	}
 }
