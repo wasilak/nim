@@ -25,6 +25,11 @@ type ModuleResolver interface {
 // a git module is an error.
 func (l *Loader) SetModuleResolver(r ModuleResolver) { l.resolver = r }
 
+// SetModuleReplace sets local directories that replace modules, by module
+// path ("corp-certs", "team.git"). A replaced module is loaded from its
+// directory: its source is not read, fetched or pinned.
+func (l *Loader) SetModuleReplace(replace map[string]string) { l.replace = replace }
+
 // expandState collects the result of a module expansion.
 type expandState struct {
 	errs    []error
@@ -88,9 +93,17 @@ func (l *Loader) loadChild(mod *Module, rawName string, lv moduleLevel, st *expa
 		return nil, fmt.Errorf("nesting is deeper than %d modules (%s)", maxModuleDepth, childPath)
 	}
 
-	dir, err := l.moduleDir(mod.Spec.Source, mod.Spec.Ref, childPath)
-	if err != nil {
-		return nil, err
+	var dir string
+	if replacement, ok := l.replace[childPath]; ok {
+		if !filepath.IsAbs(replacement) {
+			return nil, fmt.Errorf("modules.replace %q: %q must be an absolute path", childPath, replacement)
+		}
+		dir, mod.ReplacedBy = filepath.Clean(replacement), filepath.Clean(replacement)
+	} else {
+		var err error
+		if dir, err = l.moduleDir(mod.Spec.Source, mod.Spec.Ref, childPath); err != nil {
+			return nil, err
+		}
 	}
 	if slices.Contains(lv.dirs, dir) {
 		return nil, fmt.Errorf("module cycle: %s", strings.Join(append(slices.Clone(lv.dirs), dir), " -> "))
@@ -111,7 +124,7 @@ func (l *Loader) loadChild(mod *Module, rawName string, lv moduleLevel, st *expa
 	childCtx := parentCtx.Clone()
 	childCtx.Values = config.MergeValues(config.MergeValues(parentCtx.Values, own), mod.Spec.Values)
 
-	child := &Loader{dotfilesPath: dir, engine: config.NewTemplateEngine(childCtx), resolver: l.resolver}
+	child := &Loader{dotfilesPath: dir, engine: config.NewTemplateEngine(childCtx), resolver: l.resolver, replace: l.replace}
 	loaded, _, errs := child.loadOwnWithFiles()
 	st.errs = append(st.errs, errs...)
 

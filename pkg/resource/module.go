@@ -18,6 +18,10 @@ const (
 type Module struct {
 	BaseResource `yaml:",inline"`
 	Spec         ModuleSpec `yaml:"spec" validate:"required"`
+
+	// ReplacedBy is the directory that modules.replace in ~/.nim/config.yaml
+	// uses instead of the source ("" = not replaced). Set by the loader.
+	ReplacedBy string `yaml:"-"`
 }
 
 // ModuleSpec contains the Module configuration.

@@ -1,6 +1,7 @@
 package resource
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -319,5 +320,60 @@ func TestLoaderWithFilesCollectsModuleErrors(t *testing.T) {
 	}
 	if len(rs) != 2 {
 		t.Errorf("resources = %v, want the root resources to load anyway", names(rs))
+	}
+}
+
+type failingResolver struct{ called bool }
+
+func (f *failingResolver) ResolveGit(modulePath, source, ref string) (string, error) {
+	f.called = true
+	return "", fmt.Errorf("must not be called")
+}
+
+func TestLoaderModuleReplace(t *testing.T) {
+	root := t.TempDir()
+	dev := t.TempDir() // a checkout the user works in
+	writeTree(t, root, map[string]string{
+		"resources/certs.yaml":      moduleManifest("certs", "git::https://example.com/m.git//certs", "", "  ref: v1\n"),
+		"resources/team.yaml":       moduleManifest("team", "path:team", "", ""),
+		"team/resources/g.yaml":     moduleManifest("git", "path:sub", "", ""),
+		"team/sub/resources/x.yaml": brewManifestT("x", "from-source", ""),
+	})
+	writeTree(t, dev, map[string]string{"resources/tools.yaml": brewManifestT("tools", "from-dev", "")})
+	devNested := t.TempDir()
+	writeTree(t, devNested, map[string]string{"resources/x.yaml": brewManifestT("x", "from-nested-dev", "")})
+
+	res := &failingResolver{}
+	l := NewLoader(root, config.NewTemplateContext())
+	l.SetModuleResolver(res)
+	l.SetModuleReplace(map[string]string{"certs": dev, "team.git": devNested})
+	got, err := l.LoadResources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.called {
+		t.Error("the resolver ran for a replaced module")
+	}
+	if n := find(t, got, KindHomeBrewPackages, "certs::tools").ToGroup().Items[0].Name; n != "from-dev" {
+		t.Errorf("certs item = %q, want from-dev", n)
+	}
+	if n := find(t, got, KindHomeBrewPackages, "team.git::x").ToGroup().Items[0].Name; n != "from-nested-dev" {
+		t.Errorf("nested item = %q, want from-nested-dev (replaced by module path)", n)
+	}
+	if by := find(t, got, KindModule, "certs").(*Module).ReplacedBy; by != dev {
+		t.Errorf("ReplacedBy = %q, want %q", by, dev)
+	}
+	if by := find(t, got, KindModule, "team").(*Module).ReplacedBy; by != "" {
+		t.Errorf("team is not replaced, ReplacedBy = %q", by)
+	}
+}
+
+func TestLoaderModuleReplaceNeedsAbsolutePath(t *testing.T) {
+	root := t.TempDir()
+	writeTree(t, root, map[string]string{"resources/m.yaml": moduleManifest("m", "path:mod", "", "")})
+	l := NewLoader(root, config.NewTemplateContext())
+	l.SetModuleReplace(map[string]string{"m": "relative/dir"})
+	if _, err := l.LoadResources(); err == nil || !strings.Contains(err.Error(), "absolute") {
+		t.Fatalf("error = %v, want an absolute-path error", err)
 	}
 }

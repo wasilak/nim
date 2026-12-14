@@ -178,3 +178,27 @@ func TestGetActiveNamespace(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadConfig_ModulesReplace(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	y := "modules:\n  replace:\n    corp-certs: ~/git/nim-modules/certs\n    team.git: ${HOME}/work/git\n    abs: /opt/mod\n"
+	if err := os.WriteFile(path, []byte(y), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := LoadConfig(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"corp-certs": filepath.Join(home, "git/nim-modules/certs"),
+		"team.git":   filepath.Join(home, "work/git"),
+		"abs":        "/opt/mod",
+	}
+	for k, v := range want {
+		if cfg.Modules.Replace[k] != v {
+			t.Errorf("replace[%s] = %q, want %q", k, cfg.Modules.Replace[k], v)
+		}
+	}
+}

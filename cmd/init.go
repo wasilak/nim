@@ -85,6 +85,12 @@ state:
   #   region: us-east-1
   #   access_key_id: ${AWS_ACCESS_KEY_ID}
   #   secret_access_key: ${AWS_SECRET_ACCESS_KEY}
+
+# Develop a module locally: use this directory instead of the module's source.
+# No fetch, no change to nim.lock. Key = module path ("team.git" when nested).
+# modules:
+#   replace:
+#     corp-certs: ${HOME}/git/nim-modules/certs
 `
 		if err := os.WriteFile(configPath, []byte(configContent), 0644); err != nil {
 			return fmt.Errorf("failed to create config.yaml: %w", err)

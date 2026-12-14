@@ -41,10 +41,39 @@ facts:
   set:                 # static facts for this machine → custom.<name>
     role: homelab
 
+# Use a local directory for a module (see "Develop a module" below)
+modules:
+  replace:
+    corp-certs: ~/git/nim-modules/certs   # key = module path, "team.git" when nested
+
 # UI settings
 ui:
   output: plain        # default output format: plain, tree or json
 ```
+
+### Develop a module: `modules.replace`
+
+`modules.replace` works like `replace` in `go.mod`. The key is the module path
+(`corp-certs`, or `team.git` for the module `git` inside `team`). The value is
+a directory with the layout of a module. `~` and `${HOME}` are expanded; the
+result must be an absolute path.
+
+```yaml
+modules:
+  replace:
+    corp-certs: ~/git/nim-modules/certs
+```
+
+While a replace is active:
+
+- nim loads the module from that directory. It does not fetch the module and
+  does not change `nim.lock`. Check out any branch there.
+- `nim plan` prints a warning for each replaced module:
+  `module.corp-certs replaced by /Users/me/git/nim-modules/certs`.
+- `nim module list` shows `yes (<dir>)` in the REPLACED column.
+- `--frozen-lock` fails, because the plan does not match what `nim.lock` pins.
+
+The setting belongs to this machine. Keep `~/.nim/config.yaml` out of git.
 
 ## Values: `~/.config/nim/values.yaml`
 

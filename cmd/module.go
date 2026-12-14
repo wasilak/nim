@@ -106,7 +106,7 @@ func printModuleTable(infos []engine.ModuleInfo) {
 	fmt.Fprintln(w, "MODULE\tSOURCE\tREF\tLOCKED\tCACHED\tREPLACED")
 	for _, m := range infos {
 		locked, cached := "-", "-"
-		if !m.Local {
+		if !m.Local && !m.Replaced {
 			locked = "not pinned"
 			if m.SHA != "" {
 				locked, cached = shortSHA(m.SHA), yesNo(m.Cached)
@@ -116,7 +116,7 @@ func printModuleTable(infos []engine.ModuleInfo) {
 		if ref == "" {
 			ref = "-"
 		}
-		fmt.Fprintf(w, "%s%s\t%s\t%s\t%s\t%s\t%s\n", strings.Repeat("  ", m.Depth), m.Address, m.Source, ref, locked, cached, yesNo(m.Replaced))
+		fmt.Fprintf(w, "%s%s\t%s\t%s\t%s\t%s\t%s\n", strings.Repeat("  ", m.Depth), m.Address, m.Source, ref, locked, cached, replacedCell(m))
 	}
 	_ = w.Flush()
 }
@@ -174,4 +174,12 @@ func yesNo(b bool) string {
 		return "yes"
 	}
 	return "no"
+}
+
+// replacedCell shows "yes" and the replacing directory, or "no".
+func replacedCell(m engine.ModuleInfo) string {
+	if !m.Replaced {
+		return "no"
+	}
+	return "yes (" + m.ReplacedBy + ")"
 }

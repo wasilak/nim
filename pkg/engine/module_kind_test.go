@@ -190,3 +190,38 @@ func TestPlanWithGitModule(t *testing.T) {
 		t.Fatalf("frozen plan with a pinned module: %v", err)
 	}
 }
+
+// modules.replace: the plan warns about a replaced module, and --frozen-lock
+// refuses to plan while one is active.
+func TestPlanWithReplacedModule(t *testing.T) {
+	dev := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dev, "resources"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dev, "resources", "tools.yaml"), []byte(brewManifest("tools", "from-dev")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// A git source that would need the network: the replace must bypass it.
+	manifest := "apiVersion: github.com/wasilak/nim/v1\nkind: Module\nmetadata:\n  name: corp\nspec:\n  source: git::https://example.invalid/m.git//certs\n"
+	e, _ := currentEngine(t, map[string]string{"module.yaml": manifest}, nil)
+	e.Config.Modules.Replace = map[string]string{"corp": dev}
+
+	result, err := e.Plan(t.Context(), PlanOptions{Namespace: "default"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := additionIDs(mergedPlan(result)); !slices.Equal(got, []string{"HomeBrewPackages/corp::tools[from-dev]"}) {
+		t.Errorf("additions = %v", got)
+	}
+	if want := "module.corp replaced by " + dev; !slices.Contains(result.Warnings, want) {
+		t.Errorf("warnings = %v, want %q", result.Warnings, want)
+	}
+	if _, statErr := os.Stat(versionlock.Path(e.Config.DotfilesRoot)); statErr == nil {
+		t.Error("a replaced module must not change nim.lock")
+	}
+
+	e.FrozenLock = true
+	if _, err := e.Plan(t.Context(), PlanOptions{Namespace: "default"}); err == nil || !strings.Contains(err.Error(), "--frozen-lock") || !strings.Contains(err.Error(), "module.corp replaced by") {
+		t.Errorf("frozen plan error = %v", err)
+	}
+}

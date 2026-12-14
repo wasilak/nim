@@ -202,3 +202,29 @@ func TestPullModulesNeedsPin(t *testing.T) {
 		t.Fatal("pull must report a module that nim.lock does not pin")
 	}
 }
+
+func TestModuleListShowsReplace(t *testing.T) {
+	repo := newModuleRepo(t)
+	repo.commit("one", brewYAML("openssl"))
+	dev := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dev, "resources"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cfgDir := filepath.Join(filepath.Dir(filepath.Dir(repo.root)), ".nim")
+	if err := os.MkdirAll(cfgDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	y := "modules:\n  replace:\n    corp-certs: " + dev + "\n"
+	if err := os.WriteFile(filepath.Join(cfgDir, "config.yaml"), []byte(y), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	infos := listJSON(t)
+	if !infos[0].Replaced || infos[0].ReplacedBy != dev || infos[0].SHA != "" || infos[1].Replaced {
+		t.Fatalf("list = %+v", infos)
+	}
+	out, err := captureOut(t, func() error { return runModuleList(t.Context(), "") })
+	if err != nil || !strings.Contains(out, "yes ("+dev+")") {
+		t.Fatalf("plain list = %v\n%s", err, out)
+	}
+}

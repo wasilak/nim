@@ -27,8 +27,10 @@ type ModuleInfo struct {
 	// Cached tells whether the pinned commit is in ~/.nim/modules.
 	Cached bool `json:"cached"`
 	// Replaced is true when a local override replaces the module.
-	Replaced bool   `json:"replaced"`
-	Origin   string `json:"origin,omitempty"`
+	Replaced bool `json:"replaced"`
+	// ReplacedBy is the directory that replaces the module.
+	ReplacedBy string `json:"replaced_by,omitempty"`
+	Origin     string `json:"origin,omitempty"`
 }
 
 // ModuleUpdate is the result of `nim module update` for one module.
@@ -58,6 +60,7 @@ func modulePathOf(m *resource.Module) string {
 func (e *Engine) loadModules(res *modsource.Resolver) ([]*resource.Module, []error) {
 	loader := resource.NewLoader(e.Config.DotfilesRoot, e.TemplateContext)
 	loader.SetModuleResolver(res)
+	loader.SetModuleReplace(e.Config.Modules.Replace)
 	all, _, errs := loader.LoadResourcesWithFiles()
 	var mods []*resource.Module
 	for _, r := range all {
@@ -100,8 +103,11 @@ func (e *Engine) moduleInfos(res *modsource.Resolver, mods []*resource.Module) [
 			Ref:     m.Spec.Ref,
 			Local:   strings.HasPrefix(m.Spec.Source, resource.ModuleSourcePathPrefix),
 			Origin:  m.GetOrigin().String(),
+
+			Replaced:   m.ReplacedBy != "",
+			ReplacedBy: m.ReplacedBy,
 		}
-		if !info.Local {
+		if !info.Local && !info.Replaced {
 			if sha, cached, err := res.Pinned(path, m.Spec.Source, m.Spec.Ref); err == nil {
 				info.SHA, info.Cached = sha, cached
 			}
@@ -190,4 +196,23 @@ func parseModuleName(n string) (string, error) {
 		}
 	}
 	return n, nil
+}
+
+// replacedModules returns one warning per module that modules.replace
+// replaces. With frozen (--frozen-lock) a replaced module is an error: the
+// plan would not match what nim.lock pins.
+func replacedModules(resources []resource.Resource, frozen bool) ([]string, error) {
+	var warnings []string
+	for _, r := range resources {
+		m, ok := r.(*resource.Module)
+		if !ok || m.ReplacedBy == "" {
+			continue
+		}
+		msg := fmt.Sprintf("%s replaced by %s", moduleAddress(modulePathOf(m)), m.ReplacedBy)
+		if frozen {
+			return nil, fmt.Errorf("--frozen-lock: %s (modules.replace in ~/.nim/config.yaml)", msg)
+		}
+		warnings = append(warnings, msg)
+	}
+	return warnings, nil
 }

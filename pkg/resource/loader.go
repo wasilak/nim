@@ -17,6 +17,7 @@ type Loader struct {
 	dotfilesPath string
 	engine       *config.TemplateEngine
 	resolver     ModuleResolver
+	replace      map[string]string
 }
 
 // NewLoader creates a new resource loader.

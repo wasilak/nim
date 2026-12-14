@@ -102,6 +102,10 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 			"excluded", len(resources)-len(filtered))
 	}
 
+	replaceWarnings, err := replacedModules(resources, e.FrozenLock)
+	if err != nil {
+		return nil, err
+	}
 	if err := checkConflicts(filtered); err != nil {
 		return nil, err
 	}
@@ -254,6 +258,7 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 		Warnings:        append(slices.Clone(handlerSet.Warnings), currentState.Machine.MismatchWarnings(e.machineIdentity())...),
 	}
 	result.Warnings = append(result.Warnings, lockWarnings...)
+	result.Warnings = append(result.Warnings, replaceWarnings...)
 
 	if len(unmatched) > 0 {
 		result.UnmatchedTargets = unmatched
@@ -485,6 +490,7 @@ func (e *Engine) LoadHandlers(ctx context.Context, activeNS string) (*handlers.S
 func (e *Engine) loadResources(ctx context.Context) ([]resource.Resource, error) {
 	loader := resource.NewLoader(e.Config.DotfilesRoot, e.TemplateContext)
 	loader.SetModuleResolver(e.moduleResolver(ctx))
+	loader.SetModuleReplace(e.Config.Modules.Replace)
 	return loader.LoadResources()
 }
 

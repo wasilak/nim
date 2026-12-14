@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/wasilak/nim/pkg/textregion"
 	"gopkg.in/yaml.v3"
@@ -87,6 +88,20 @@ type Config struct {
 
 	// Discover controls `nim discover`.
 	Discover DiscoverConfig `yaml:"discover,omitempty"`
+
+	// Modules controls how this machine resolves modules.
+	Modules ModulesConfig `yaml:"modules,omitempty"`
+}
+
+// ModulesConfig controls how this machine resolves modules.
+type ModulesConfig struct {
+	// Replace maps a module path ("corp-certs", or "team.git" for a nested
+	// module) to a local directory that is used instead of the module's
+	// source, like replace in go.mod. nim does not fetch it and does not
+	// change nim.lock. Paths may start with ~ or use ${HOME}. Use it to
+	// develop a module on a branch; plan warns about it, and --frozen-lock
+	// fails while a replace is active.
+	Replace map[string]string `yaml:"replace,omitempty"`
 }
 
 // DiscoverConfig controls `nim discover`.
@@ -149,8 +164,23 @@ func LoadConfig(path string) (*Config, error) {
 	// Expand environment variables in paths
 	cfg.DotfilesRoot = os.ExpandEnv(cfg.DotfilesRoot)
 	cfg.State.Path = os.ExpandEnv(cfg.State.Path)
+	for module, dir := range cfg.Modules.Replace {
+		cfg.Modules.Replace[module] = expandHome(os.ExpandEnv(dir))
+	}
 
 	return cfg, nil
+}
+
+// expandHome replaces a leading ~ with the home directory.
+func expandHome(path string) string {
+	if path != "~" && !strings.HasPrefix(path, "~/") {
+		return path
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return path
+	}
+	return home + path[1:]
 }
 
 // LoadConfigFromDefaultPath loads configuration from the default location (~/.nim/config.yaml).
