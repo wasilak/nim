@@ -94,7 +94,10 @@ type ManagedFileSpec struct {
 
 // GeneratorSpec defines how to generate multiple files from a values list.
 type GeneratorSpec struct {
-	// SourceKey is a dot-notation path into .Values resolving to a list (e.g. "skills" or "agents.skills")
+	// SourceKey is a dot-notation path into .Values resolving to a list (e.g. "skills" or "agents.skills").
+	// An item that is a map can have a "when" key with a fact condition (the syntax of metadata.when,
+	// for example {custom.role: work}). The item is skipped when the condition does not match this
+	// machine, so one list can hold the items of every machine. Items without "when" always apply.
 	SourceKey string `yaml:"sourceKey" validate:"required"`
 
 	// Template is a Go text/template used to render file content for each item.

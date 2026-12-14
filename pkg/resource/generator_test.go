@@ -2,10 +2,12 @@ package resource
 
 import (
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/wasilak/nim/pkg/config"
+	"github.com/wasilak/nim/pkg/facts"
 )
 
 func TestExpandTilde(t *testing.T) {
@@ -518,5 +520,103 @@ func TestRenderGeneratorTemplate(t *testing.T) {
 				t.Errorf("got %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestGeneratorItemWhen(t *testing.T) {
+	newCtx := func(role string) *config.TemplateContext {
+		f := facts.Facts{}
+		if role != "" {
+			f.Set("custom.role", role)
+		}
+		return &config.TemplateContext{
+			Values: map[string]any{
+				"skills": []any{
+					map[string]any{"name": "everywhere"},
+					map[string]any{"name": "work-only", "when": map[string]any{"custom.role": "work"}},
+					map[string]any{"name": "private-only", "when": map[string]any{"custom.role": "private"}},
+					"plain-string",
+				},
+			},
+			Env:   map[string]string{},
+			Facts: f,
+		}
+	}
+	newMF := func(tmpl string) *ManagedFile {
+		return &ManagedFile{
+			BaseResource: BaseResource{APIVersion: "github.com/wasilak/nim/v1", Kind: "ManagedFile", Metadata: Metadata{Name: "skills"}},
+			Spec: ManagedFileSpec{Generator: &GeneratorSpec{
+				SourceKey:          "skills",
+				Template:           tmpl,
+				DestinationPattern: "/out/{{ .Index }}.md",
+			}},
+		}
+	}
+
+	tests := []struct {
+		role        string
+		wantIndexes []int
+	}{
+		{"work", []int{0, 1, 3}},
+		{"private", []int{0, 2, 3}},
+		{"", []int{0, 3}}, // a missing fact never matches
+	}
+	for _, tt := range tests {
+		t.Run("role="+tt.role, func(t *testing.T) {
+			mf := newMF("x")
+			if err := expandGenerator(mf, newCtx(tt.role), ""); err != nil {
+				t.Fatal(err)
+			}
+			var got []int
+			for _, f := range mf.Spec.Files {
+				got = append(got, f.GeneratorIndex)
+			}
+			if !slices.Equal(got, tt.wantIndexes) {
+				t.Errorf("generated indexes = %v, want %v (the index stays the position in values.yaml)", got, tt.wantIndexes)
+			}
+		})
+	}
+
+	t.Run("a bad condition names the resource and the item", func(t *testing.T) {
+		ctx := newCtx("work")
+		ctx.Values["skills"] = []any{map[string]any{"name": "a", "when": "work"}}
+		err := expandGenerator(newMF("x"), ctx, "")
+		if err == nil || !strings.Contains(err.Error(), `"skills"`) || !strings.Contains(err.Error(), "item 0") || !strings.Contains(err.Error(), "when") {
+			t.Fatalf("want an error naming the resource, the item and when, got %v", err)
+		}
+	})
+}
+
+func TestGeneratorTemplateWhenFunc(t *testing.T) {
+	f := facts.Facts{}
+	f.Set("custom.role", "work")
+	ctx := &config.TemplateContext{
+		Values: map[string]any{"servers": []any{
+			map[string]any{"name": "always"},
+			map[string]any{"name": "wk", "only": map[string]any{"custom.role": "work"}},
+			map[string]any{"name": "pv", "only": map[string]any{"custom.role": "private"}},
+		}},
+		Env:   map[string]string{},
+		Facts: f,
+	}
+	mf := &ManagedFile{
+		BaseResource: BaseResource{APIVersion: "github.com/wasilak/nim/v1", Kind: "ManagedFile", Metadata: Metadata{Name: "t"}},
+		Spec: ManagedFileSpec{Generator: &GeneratorSpec{
+			SourceKey: "servers",
+			// "when" answers a condition in any template. No condition (nil) is true.
+			Template:           `{{ $.Item.name }}={{ if when $.Item.only }}on{{ else }}off{{ end }}`,
+			DestinationPattern: "/out/{{ .Index }}",
+		}},
+	}
+	if err := expandGenerator(mf, ctx, ""); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, fs := range mf.Spec.Files {
+		got = append(got, fs.Source)
+	}
+	want := []string{"always=on", "wk=on", "pv=off"}
+	if !slices.Equal(got, want) {
+		t.Errorf("rendered = %v, want %v", got, want)
 	}
 }

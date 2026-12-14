@@ -59,15 +59,30 @@ func (c *TemplateContext) SetProfile(r profiles.Result) {
 	c.Profiles = r.Active
 }
 
-// FuncMap returns the template functions: Sprig plus hasProfile.
+// FuncMap returns the template functions: Sprig, hasProfile and when.
 func (c *TemplateContext) FuncMap() template.FuncMap {
-	return FuncMapForProfiles(c.Profiles)
+	return FuncMapWithFacts(c.Profiles, c.Facts)
 }
 
 // FuncMapForProfiles returns Sprig plus hasProfile for the given active profiles.
 func FuncMapForProfiles(active []string) template.FuncMap {
 	fm := sprig.TxtFuncMap()
 	fm["hasProfile"] = func(name string) bool { return slices.Contains(active, name) }
+	return fm
+}
+
+// FuncMapWithFacts returns FuncMapForProfiles plus when: {{ if when .Item.when }}
+// is true when the condition matches the machine facts. The condition uses the
+// same syntax as metadata.when. A missing condition (nil) is true, so items
+// without one always pass. A malformed condition is a template error.
+func FuncMapWithFacts(active []string, f facts.Facts) template.FuncMap {
+	fm := FuncMapForProfiles(active)
+	fm["when"] = func(cond any) (bool, error) {
+		if cond == nil {
+			return true, nil
+		}
+		return profiles.Match(cond, f)
+	}
 	return fm
 }
 

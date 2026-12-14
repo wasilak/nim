@@ -37,7 +37,7 @@ func prepareTemplate(in Input, dest []byte) (*Result, error) {
 			return nil, fmt.Errorf("reading template %s: %w", fe.TemplateSource, err)
 		}
 		data := templateData(in.Context, fe.Vars)
-		r, patched, err := patchTemplate(in, fe.TemplateSource, string(src), config.FuncMapForProfiles(in.Context.Profiles), data, dest)
+		r, patched, err := patchTemplate(in, fe.TemplateSource, string(src), config.FuncMapWithFacts(in.Context.Profiles, in.Context.Facts), data, dest)
 		if err != nil || patched == "" {
 			return r, err
 		}
@@ -72,7 +72,7 @@ func prepareGeneratorTemplate(in Input, dest []byte) (*Result, error) {
 		"Facts": in.Context.Facts, "Profile": in.Context.Profile, "Profiles": in.Context.Profiles,
 	}
 	dir := filepath.Dir(manifest)
-	funcs := config.FuncMapForProfiles(in.Context.Profiles)
+	funcs := config.FuncMapWithFacts(in.Context.Profiles, in.Context.Facts)
 	funcs["readFile"] = func(p string) (string, error) {
 		if !filepath.IsAbs(p) {
 			p = filepath.Join(dir, p)

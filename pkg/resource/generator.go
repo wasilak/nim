@@ -8,6 +8,8 @@ import (
 	"text/template"
 
 	"github.com/wasilak/nim/pkg/config"
+	"github.com/wasilak/nim/pkg/facts"
+	"github.com/wasilak/nim/pkg/profiles"
 	"gopkg.in/yaml.v3"
 )
 
@@ -20,7 +22,7 @@ type generatorContext struct {
 	Values map[string]any
 	Env    map[string]string
 	OS     config.OSInfo
-	Facts  map[string]any
+	Facts  facts.Facts
 	// Profile and Profiles mirror TemplateContext.
 	Profile  string
 	Profiles []string
@@ -42,7 +44,7 @@ func renderGeneratorTemplate(name, tmplStr string, ctx generatorContext, dir str
 	}
 
 	tmpl, err := template.New(name).
-		Funcs(config.FuncMapForProfiles(ctx.Profiles)).
+		Funcs(config.FuncMapWithFacts(ctx.Profiles, ctx.Facts)).
 		Funcs(template.FuncMap{"readFile": readFile}).
 		Parse(tmplStr)
 	if err != nil {
@@ -76,6 +78,13 @@ func expandGenerator(mf *ManagedFile, ctx *config.TemplateContext, dir string) e
 	files := make([]FileSpec, 0, len(items))
 
 	for i, item := range items {
+		keep, err := itemWhen(item, ctx.Facts)
+		if err != nil {
+			return fmt.Errorf("resource %q: sourceKey %q item %d: when: %w", mf.Metadata.Name, gen.SourceKey, i, err)
+		}
+		if !keep {
+			continue
+		}
 		tctx := generatorContext{
 			Item:     item,
 			Index:    i,
@@ -119,6 +128,23 @@ func expandGenerator(mf *ManagedFile, ctx *config.TemplateContext, dir string) e
 	mf.Spec.Generator = nil
 
 	return nil
+}
+
+// itemWhen applies the optional "when" key of a generator item. An item that
+// is not a map, or has no "when" key, is always kept. The condition has the
+// syntax of metadata.when and is checked against the machine facts, so one
+// values list can hold items for every machine and each machine generates
+// only its own.
+func itemWhen(item any, f facts.Facts) (bool, error) {
+	m, ok := item.(map[string]any)
+	if !ok {
+		return true, nil
+	}
+	cond, has := m["when"]
+	if !has {
+		return true, nil
+	}
+	return profiles.Match(cond, f)
 }
 
 // resolveGeneratorContent produces the file content for one generator item.

@@ -85,7 +85,7 @@ The header fields (`apiVersion`, `kind`, `metadata.*`) are described in [Common 
 | `spec.files[].ignoreMarkers.disabled` | bool |  | Turns markers off: the whole file is managed. |
 | `spec.files[].notify` | list of string |  | Lists Handler names to run when this file changes. |
 | `spec.generator` | object |  | Expands a values list into multiple files at load time. Mutually exclusive with Source, SourceFile, and Files. |
-| `spec.generator.sourceKey` | string | yes | A dot-notation path into .Values resolving to a list (e.g. "skills" or "agents.skills") |
+| `spec.generator.sourceKey` | string | yes | A dot-notation path into .Values resolving to a list (e.g. "skills" or "agents.skills"). An item that is a map can have a "when" key with a fact condition (the syntax of metadata.when, for example &#123;custom.role: work&#125;). The item is skipped when the condition does not match this machine, so one list can hold the items of every machine. Items without "when" always apply. |
 | `spec.generator.template` | string |  | A Go text/template used to render file content for each item. Mutually exclusive with SourceFilePattern. |
 | `spec.generator.sourceFilePattern` | string |  | A Go text/template that renders to a file path (relative to the resource file's directory) whose content is used as-is for each item. Mutually exclusive with Template. |
 | `spec.generator.destinationPattern` | string | yes | A Go text/template used to render each file's destination path |
