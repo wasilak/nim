@@ -15,12 +15,12 @@ profiles:
     when:
       all:
         - mdm.enrolled: true
-        - mdm.server: "/stepstone/"
+        - mdm.server: "/corp/"
     also: [base]
   - name: private
     when:
       any:
-        - hostname: "/^piotrek-mbp/"
+        - hostname: "/^my-laptop/"
         - mdm.enrolled: false
     also: [base]
   - name: base          # no rule: only active through `also`, a flag or env
@@ -107,13 +107,13 @@ spec:
 warns when the state was last applied by another hostname or profile: a copied
 state file, a shared S3 key, or a run with the wrong profile.
 
-## Migrating from `PRIVATE_COMPUTER`
+## Migrating from `WORK_MACHINE`
 
 Before, templates read an environment variable loaded from `~/.env`. A shell
 without it silently rendered the work variant:
 
 ```
-{{- $private := eq (default "false" .Env.PRIVATE_COMPUTER) "true" -}}
+{{- $private := eq (default "false" .Env.WORK_MACHINE) "true" -}}
 ```
 
 After:
@@ -128,5 +128,5 @@ Steps:
    with `nim whoami` on each machine.
 2. List the templates that depend on the shell:
    `nim doctor --check-env-usage` (run it from a shell without `~/.env`).
-3. Replace each `.Env.PRIVATE_COMPUTER` with `hasProfile "private"`.
+3. Replace each `.Env.WORK_MACHINE` with `hasProfile "private"`.
 4. From a clean shell (no `~/.env`), run `nim plan`: it must show no changes.

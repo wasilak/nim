@@ -389,14 +389,14 @@ func TestPartialFileProvider_Apply_MergeExisting(t *testing.T) {
 
 func TestPatchTopLevelJSONKeyPreserveFormatting_ExistingKeyPreservesOtherBytes(t *testing.T) {
 	existing := []byte("{\n  \"projects\": {\"/tmp\": {\"seen\": true}},\n  \"mcpServers\": {\"taskmaster\": {\"command\": \"npx\"}},\n  \"tengu_cache\": [1, 2, 3]\n}\n")
-	newValue := []byte("{\"serena\":{\"command\":\"serena\"}}")
+	newValue := []byte("{\"zeta\":{\"command\":\"zeta\"}}")
 
 	got, err := PatchTopLevelJSONKeyPreserveFormatting(existing, "mcpServers", newValue)
 	if err != nil {
 		t.Fatalf("PatchTopLevelJSONKeyPreserveFormatting() error = %v", err)
 	}
 
-	want := "{\n  \"projects\": {\"/tmp\": {\"seen\": true}},\n  \"mcpServers\": {\"serena\":{\"command\":\"serena\"}},\n  \"tengu_cache\": [1, 2, 3]\n}\n"
+	want := "{\n  \"projects\": {\"/tmp\": {\"seen\": true}},\n  \"mcpServers\": {\"zeta\":{\"command\":\"zeta\"}},\n  \"tengu_cache\": [1, 2, 3]\n}\n"
 	if string(got) != want {
 		t.Fatalf("patched content mismatch\ngot:  %q\nwant: %q", string(got), want)
 	}
@@ -433,11 +433,11 @@ func TestPatchTopLevelJSONKeyPreserveFormatting_NestedValuesAndEscapedStrings(t 
 }
 
 func TestComputePatchedJSONContent_UsesRawFormattedObjectValue(t *testing.T) {
-	existing := []byte("{\n  \"mcpServers\": {\n    \"serena\": {\"args\": [\"start\"], \"command\": \"serena\"},\n    \"taskmaster\": {\"command\": \"npx\"},\n    \"obsidian\": {\"args\": [\"vault\"], \"command\": \"obsidian-mcp\"}\n  },\n  \"pluginUsage\": {\"x\": 1}\n}\n")
+	existing := []byte("{\n  \"mcpServers\": {\n    \"zeta\": {\"args\": [\"start\"], \"command\": \"zeta\"},\n    \"taskmaster\": {\"command\": \"npx\"},\n    \"alpha\": {\"args\": [\"vault\"], \"command\": \"alpha-mcp\"}\n  },\n  \"pluginUsage\": {\"x\": 1}\n}\n")
 	keys := []resource.PartialKey{
 		{
 			Key:   "mcpServers",
-			Value: "{\n  \"serena\": {\"command\": \"serena\", \"args\": [\"start\"]},\n  \"obsidian\": {\"command\": \"obsidian-mcp\", \"args\": [\"vault\"]}\n}",
+			Value: "{\n  \"zeta\": {\"command\": \"zeta\", \"args\": [\"start\"]},\n  \"alpha\": {\"command\": \"alpha-mcp\", \"args\": [\"vault\"]}\n}",
 		},
 	}
 
@@ -450,7 +450,7 @@ func TestComputePatchedJSONContent_UsesRawFormattedObjectValue(t *testing.T) {
 		t.Fatalf("taskmaster entry was not removed: %s", got)
 	}
 
-	want := "{\n  \"mcpServers\": {\n    \"serena\": {\"args\": [\"start\"], \"command\": \"serena\"},\n    \"obsidian\": {\"args\": [\"vault\"], \"command\": \"obsidian-mcp\"}\n  },\n  \"pluginUsage\": {\"x\": 1}\n}\n"
+	want := "{\n  \"mcpServers\": {\n    \"zeta\": {\"args\": [\"start\"], \"command\": \"zeta\"},\n    \"alpha\": {\"args\": [\"vault\"], \"command\": \"alpha-mcp\"}\n  },\n  \"pluginUsage\": {\"x\": 1}\n}\n"
 	if got != want {
 		t.Fatalf("patched content mismatch\ngot:  %q\nwant: %q", got, want)
 	}
@@ -460,7 +460,7 @@ func TestPartialFileProvider_Apply_JSONPreservesClaudeRuntimeFields(t *testing.T
 	p := NewPartialFileProvider()
 	tmpDir := t.TempDir()
 	path := filepath.Join(tmpDir, "claude.json")
-	existing := "{\n  \"projects\": {\"/repo\": {\"history\": [\"keep\"]}},\n  \"cachedExperimentData\": {\"exp\": true},\n  \"mcpServers\": {\n    \"serena\": {\"command\": \"serena\"},\n    \"taskmaster\": {\"command\": \"npx\", \"args\": [\"-y\", \"task-master-ai@latest\"], \"env\": {\"TASK_MASTER_TOOLS\": \"standard\"}},\n    \"obsidian\": {\"command\": \"obsidian-mcp\"}\n  },\n  \"pluginUsage\": {\"x\": 1},\n  \"tengu_runtime\": [\"do-not-touch\"]\n}\n"
+	existing := "{\n  \"projects\": {\"/repo\": {\"history\": [\"keep\"]}},\n  \"cachedExperimentData\": {\"exp\": true},\n  \"mcpServers\": {\n    \"zeta\": {\"command\": \"zeta\"},\n    \"taskmaster\": {\"command\": \"npx\", \"args\": [\"-y\", \"task-master-ai@latest\"], \"env\": {\"TASK_MASTER_TOOLS\": \"standard\"}},\n    \"alpha\": {\"command\": \"alpha-mcp\"}\n  },\n  \"pluginUsage\": {\"x\": 1},\n  \"tengu_runtime\": [\"do-not-touch\"]\n}\n"
 	if err := os.WriteFile(path, []byte(existing), 0644); err != nil {
 		t.Fatal(err)
 	}
@@ -472,7 +472,7 @@ func TestPartialFileProvider_Apply_JSONPreservesClaudeRuntimeFields(t *testing.T
 		RawSpec: resource.ManagedFilePartialSpec{
 			Path: path,
 			Keys: []resource.PartialKey{
-				{Key: "mcpServers", Value: `{"serena":{"command":"serena"},"obsidian":{"command":"obsidian-mcp"}}`},
+				{Key: "mcpServers", Value: `{"zeta":{"command":"zeta"},"alpha":{"command":"alpha-mcp"}}`},
 			},
 		},
 	}
@@ -520,7 +520,7 @@ func TestPartialFileProvider_Reconcile_DiffOnlyChangesManagedJSONKey(t *testing.
 			Items: []resource.ResourceItem{{Name: "mcpServers"}},
 			RawSpec: resource.ManagedFilePartialSpec{
 				Path: path,
-				Keys: []resource.PartialKey{{Key: "mcpServers", Value: `{"serena":{"command":"serena"}}`}},
+				Keys: []resource.PartialKey{{Key: "mcpServers", Value: `{"zeta":{"command":"zeta"}}`}},
 			},
 		},
 	}

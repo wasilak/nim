@@ -9,7 +9,7 @@ metadata:
   name: my-skills
 spec:
   packages:
-    - source: "Ar9av/obsidian-wiki"
+    - source: "owner/skills-repo"
       targets:
         - claude
         - opencode
@@ -26,7 +26,7 @@ spec:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `source` | string | yes | GitHub repo slug or full URL (e.g. `Ar9av/obsidian-wiki`) |
+| `source` | string | yes | GitHub repo slug or full URL (e.g. `owner/skills-repo`) |
 | `targets` | []string | no | Agent targets (e.g. `["claude", "opencode"]`). Default: all detected agents. |
 
 ## Provider details

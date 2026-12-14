@@ -81,7 +81,7 @@ func TestManifestRoundTrip(t *testing.T) {
 	cases := map[string][]provider.DiscoveredItem{
 		resource.KindHomeBrewPackages: {{Name: "ripgrep"}, {Name: "fd"}},
 		resource.KindHomeBrewCasks:    {{Name: "firefox"}},
-		resource.KindHomeBrewTaps:     {{Name: "stigoleg/tap"}},
+		resource.KindHomeBrewTaps:     {{Name: "tapowner/tap"}},
 		resource.KindNpmPackages:      {{Name: "@babel/core"}},
 		resource.KindCargoPackages:    {{Name: "cargo-sweep"}},
 		resource.KindGoPackages:       {{Name: "golang.org/x/tools/gopls"}},

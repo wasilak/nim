@@ -66,7 +66,7 @@ func TestScanEnvUsage(t *testing.T) {
 		}
 	}
 	write("values.yaml", "home: {{ .Env.HOME }}\n")
-	write("resources/files/CLAUDE.md", "{{- $private := eq (default \"false\" .Env.PRIVATE_COMPUTER) \"true\" -}}\nx {{ index .Env \"WORK_TOKEN\" }}\n")
+	write("resources/files/CLAUDE.md", "{{- $private := eq (default \"false\" .Env.WORK_MACHINE) \"true\" -}}\nx {{ index .Env \"CORP_TOKEN\" }}\n")
 	write("resources/files/bin", "\x00{{ .Env.IGNORED }}")
 	lookup := func(name string) (string, bool) {
 		if name == "HOME" {
@@ -78,7 +78,7 @@ func TestScanEnvUsage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 2 || got[0].Var != "PRIVATE_COMPUTER" || got[0].Line != 1 || got[1].Var != "WORK_TOKEN" || got[1].Line != 2 {
+	if len(got) != 2 || got[0].Var != "WORK_MACHINE" || got[0].Line != 1 || got[1].Var != "CORP_TOKEN" || got[1].Line != 2 {
 		t.Fatalf("usages = %+v", got)
 	}
 }

@@ -16,7 +16,7 @@ type AISkillPackagesSpec struct {
 
 // AISkillPackage represents a skill package from a GitHub repository.
 type AISkillPackage struct {
-	// Source is the GitHub repo slug or full URL (e.g. "Ar9av/obsidian-wiki")
+	// Source is the GitHub repo slug or full URL (e.g. "owner/skills-repo")
 	Source string `yaml:"source" validate:"required"`
 
 	// Targets lists which agents to install for (e.g. ["claude", "opencode"]).

@@ -9,9 +9,9 @@
 //	    when:
 //	      all:
 //	        - mdm.enrolled: true
-//	        - mdm.server: "/stepstone/"
+//	        - mdm.server: "/corp/"
 //	  - name: private
-//	    when: {hostname: "/^piotrek-mbp/"}
+//	    when: {hostname: "/^my-laptop/"}
 //	    also: [base]
 //	default: private
 //

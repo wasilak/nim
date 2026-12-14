@@ -35,4 +35,4 @@ spec:
 ## Notes
 
 - Taps must be installed before any formulae that reference them. Nim automatically orders taps before formulae and casks during apply.
-- Tap names with slashes (e.g. `stigoleg/tap`) are normalized — Homebrew strips the `homebrew-` prefix internally. Both forms are tracked.
+- Tap names with slashes (e.g. `tapowner/tap`) are normalized — Homebrew strips the `homebrew-` prefix internally. Both forms are tracked.

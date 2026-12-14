@@ -37,7 +37,7 @@ func ParseResourceID(id string) (ResourceID, error) {
 	}
 
 	// Extract the item part FIRST so that slashes inside [...] (e.g. tap names
-	// like "stigoleg/homebrew-tap") don't interfere with path splitting.
+	// like "tapowner/homebrew-tap") don't interfere with path splitting.
 	if idx := strings.IndexByte(id, '['); idx >= 0 {
 		if !strings.HasSuffix(id, "]") {
 			return rid, fmt.Errorf("unclosed '[' in id: %s", id)

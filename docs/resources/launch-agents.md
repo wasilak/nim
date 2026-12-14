@@ -9,7 +9,7 @@ metadata:
   name: backups
 spec:
   agents:
-    - label: com.piotrek.restic
+    - label: com.example.restic
       program: ["/opt/homebrew/bin/restic", "backup", "~/Documents"]   # ~ expanded
       startInterval: 3600                  # or startCalendarInterval: {Hour: 2, Minute: 0}
       runAtLoad: true
@@ -18,7 +18,7 @@ spec:
       stdout: ~/Library/Logs/restic.log
       stderr: ~/Library/Logs/restic.err
       restartOnChange: true                # default; false: reload without kickstart
-    - label: com.piotrek.custom
+    - label: com.example.custom
       plist: launchd/custom.plist          # full plist, relative to the manifest, used as-is
 ```
 

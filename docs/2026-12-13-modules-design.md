@@ -1,7 +1,7 @@
 # Modules: design (2026-12-13)
 
-Status: phases 1 to 6 are implemented (2026-12-14); Breaking changes are allowed in this release. User guide:
-`site/docs/modules.mdx`.
+Status: phases 1 to 6 are implemented (2026-12-14). Breaking changes are allowed
+in this release. User guide: `site/docs/modules.mdx`.
 
 Differences from this text, as built:
 

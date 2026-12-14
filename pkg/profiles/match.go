@@ -136,7 +136,7 @@ func matchValue(matcher, fact any, present bool) (bool, error) {
 	}
 }
 
-// Describe renders a condition compactly, e.g. `all(mdm.enrolled=true, mdm.server=/stepstone/)`.
+// Describe renders a condition compactly, e.g. `all(mdm.enrolled=true, mdm.server=/corp/)`.
 func Describe(cond any) string {
 	switch c := cond.(type) {
 	case map[string]any:

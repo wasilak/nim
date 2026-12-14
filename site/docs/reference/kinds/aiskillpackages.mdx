@@ -30,5 +30,5 @@ The header fields (`apiVersion`, `kind`, `metadata.*`) are described in [Common 
 |---|---|---|---|
 | `spec` | object | yes | Contains the AISkillPackages configuration. |
 | `spec.packages` | list of object | yes | To install |
-| `spec.packages[].source` | string | yes | The GitHub repo slug or full URL (e.g. "Ar9av/obsidian-wiki") |
+| `spec.packages[].source` | string | yes | The GitHub repo slug or full URL (e.g. "owner/skills-repo") |
 | `spec.packages[].targets` | list of string |  | Lists which agents to install for (e.g. ["claude", "opencode"]). If empty or omitted, installs for all detected agents. |

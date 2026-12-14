@@ -15,7 +15,7 @@ func testIndex() *targetindex.Index {
 	return &targetindex.Index{Entries: []targetindex.Entry{
 		{ID: "HomeBrewPackages/cli[fd]", Kind: "HomeBrewPackages", Group: "cli", Item: "fd", Status: targetindex.StatusInSync, Origin: "/d/brew.yaml:4"},
 		{ID: "HomeBrewPackages/cli[ripgrep]", Kind: "HomeBrewPackages", Group: "cli", Item: "ripgrep", Status: targetindex.StatusDrifted, Origin: "/d/brew.yaml:4"},
-		{ID: "HomeBrewTaps/taps[stigoleg/homebrew-tap]", Kind: "HomeBrewTaps", Group: "taps", Item: "stigoleg/homebrew-tap", Status: targetindex.StatusPending},
+		{ID: "HomeBrewTaps/taps[tapowner/homebrew-tap]", Kind: "HomeBrewTaps", Group: "taps", Item: "tapowner/homebrew-tap", Status: targetindex.StatusPending},
 		{ID: "ManagedFile/zsh[/Users/me/.zshrc]", Kind: "ManagedFile", Group: "zsh", Item: "/Users/me/.zshrc", Status: targetindex.StatusDrifted, Origin: "/d/zsh.yaml:4"},
 		{ID: "NpmPackages/old[left-pad]", Kind: "NpmPackages", Group: "old", Item: "left-pad", Status: targetindex.StatusOrphan},
 	}}
@@ -29,9 +29,9 @@ func TestExpandVirtualTargets(t *testing.T) {
 		wantErr bool
 	}{
 		{"drifted", []string{"@drifted"}, []string{"HomeBrewPackages/cli[ripgrep]", "ManagedFile/zsh[/Users/me/.zshrc]"}, false},
-		{"pending", []string{"@pending"}, []string{"HomeBrewTaps/taps[stigoleg/homebrew-tap]"}, false},
+		{"pending", []string{"@pending"}, []string{"HomeBrewTaps/taps[tapowner/homebrew-tap]"}, false},
 		{"orphan", []string{"@orphan"}, []string{"NpmPackages/old[left-pad]"}, false},
-		{"changed", []string{"@CHANGED"}, []string{"HomeBrewPackages/cli[ripgrep]", "HomeBrewTaps/taps[stigoleg/homebrew-tap]", "ManagedFile/zsh[/Users/me/.zshrc]", "NpmPackages/old[left-pad]"}, false},
+		{"changed", []string{"@CHANGED"}, []string{"HomeBrewPackages/cli[ripgrep]", "HomeBrewTaps/taps[tapowner/homebrew-tap]", "ManagedFile/zsh[/Users/me/.zshrc]", "NpmPackages/old[left-pad]"}, false},
 		{"mixed and dedup", []string{"HomeBrewPackages/cli[ripgrep]", "@drifted"}, []string{"HomeBrewPackages/cli[ripgrep]", "ManagedFile/zsh[/Users/me/.zshrc]"}, false},
 		{"unknown", []string{"@nope"}, nil, true},
 	}
@@ -68,7 +68,7 @@ func TestTargetCompletions(t *testing.T) {
 			"HomeBrewPackages/cli[fd]\tin-sync · /d/brew.yaml:4", "HomeBrewPackages/cli[ripgrep]\tdrifted · /d/brew.yaml:4",
 		}, false},
 		{"items", "HomeBrewPackages/cli[r", true, []string{"HomeBrewPackages/cli[ripgrep]\tdrifted · /d/brew.yaml:4"}, false},
-		{"item with slash", "HomeBrewTaps/taps[", true, []string{"HomeBrewTaps/taps[stigoleg/homebrew-tap]\tpending"}, false},
+		{"item with slash", "HomeBrewTaps/taps[", true, []string{"HomeBrewTaps/taps[tapowner/homebrew-tap]\tpending"}, false},
 		{"path item", "ManagedFile/zsh[", true, []string{"ManagedFile/zsh[/Users/me/.zshrc]\tdrifted · /d/zsh.yaml:4"}, false},
 	}
 	for _, tt := range tests {

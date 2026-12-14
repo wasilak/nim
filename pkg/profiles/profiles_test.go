@@ -21,10 +21,10 @@ func cond(t *testing.T, y string) any {
 
 func testFacts() facts.Facts {
 	f := facts.Facts{}
-	f.Set("hostname", "piotrek-mbp.local")
+	f.Set("hostname", "my-laptop.local")
 	f.Set("arch", "arm64")
 	f.Set("mdm.enrolled", true)
-	f.Set("mdm.server", "https://mdm.stepstone.example")
+	f.Set("mdm.server", "https://mdm.corp.example")
 	f.Set("custom.cores", 8)
 	return f
 }
@@ -41,7 +41,7 @@ func TestMatch(t *testing.T) {
 		{"bool", "mdm.enrolled: true", true, false},
 		{"bool false", "mdm.enrolled: false", false, false},
 		{"int", "custom.cores: 8", true, false},
-		{"regex", `hostname: "/^piotrek-mbp/"`, true, false},
+		{"regex", `hostname: "/^my-laptop/"`, true, false},
 		{"regex no match", `hostname: "/^work-/"`, false, false},
 		{"list any-of", "arch: [amd64, arm64]", true, false},
 		{"exists true", "mdm.server: {exists: true}", true, false},
@@ -50,9 +50,9 @@ func TestMatch(t *testing.T) {
 		{"value not", "arch: {not: amd64}", true, false},
 		{"condition not", "not: {arch: arm64}", false, false},
 		{"several keys are all", "arch: arm64\nmdm.enrolled: false", false, false},
-		{"all", "all:\n  - mdm.enrolled: true\n  - mdm.server: /stepstone/", true, false},
+		{"all", "all:\n  - mdm.enrolled: true\n  - mdm.server: /corp/", true, false},
 		{"any", "any:\n  - hostname: nope\n  - arch: arm64", true, false},
-		{"nested", "any:\n  - all:\n      - arch: arm64\n      - not: {mdm.enrolled: true}\n  - hostname: /^piotrek/", true, false},
+		{"nested", "any:\n  - all:\n      - arch: arm64\n      - not: {mdm.enrolled: true}\n  - hostname: /^my-/", true, false},
 		{"bad regex", `hostname: "/(/"`, false, true},
 		{"empty all", "all: []", false, true},
 		{"bad matcher map", "arch: {equals: x}", false, true},
@@ -77,12 +77,12 @@ profiles:
     when:
       all:
         - mdm.enrolled: true
-        - mdm.server: /stepstone/
+        - mdm.server: /corp/
     also: [base]
   - name: private
     when:
       any:
-        - hostname: /^piotrek-mbp/
+        - hostname: /^my-laptop/
         - mdm.enrolled: false
     also: [base, media]
   - name: base
@@ -156,7 +156,7 @@ func TestResolve(t *testing.T) {
 		t.Fatalf("no match without default: %v", err)
 	}
 	r, _ := Resolve(f, testFacts(), "", "")
-	if r.Rule != "all(mdm.enrolled=true, mdm.server=/stepstone/)" {
+	if r.Rule != "all(mdm.enrolled=true, mdm.server=/corp/)" {
 		t.Fatalf("rule = %q", r.Rule)
 	}
 }

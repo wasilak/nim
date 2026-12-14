@@ -107,7 +107,7 @@ func (p *BrewProvider) Reconcile(ctx context.Context,
 	installed, err := p.getInstalledPackagesFor(ctx, formulaNames, caskNames)
 	// Add installed taps so compareGroupItems can detect them as in-sync.
 	// Homebrew strips the "homebrew-" prefix from repo names in its output:
-	// "brew tap stigoleg/homebrew-tap" registers as "stigoleg/tap".
+	// "brew tap tapowner/homebrew-tap" registers as "tapowner/tap".
 	// Register both forms so lookups against user-specified names succeed.
 	for _, t := range p.listInstalledTaps(ctx) {
 		installed[t] = ""

@@ -41,8 +41,8 @@ manifest version that differs from the lock updates the lock on apply.
   "version": 1,
   "generatedBy": "nim v2.0.0",
   "entries": {
-    "HomeBrewPackages/cli[ripgrep]": {"version": "15.1.0", "source": "HomeBrewPackages", "mode": "record", "lockedAt": "2026-12-12T10:00:00Z", "machine": "piotrek-mbp"},
-    "NpmPackages/dev[typescript]": {"version": "5.9.3", "source": "NpmPackages", "lockedAt": "2026-12-12T10:00:00Z", "machine": "piotrek-mbp"}
+    "HomeBrewPackages/cli[ripgrep]": {"version": "15.1.0", "source": "HomeBrewPackages", "mode": "record", "lockedAt": "2026-12-12T10:00:00Z", "machine": "my-laptop"},
+    "NpmPackages/dev[typescript]": {"version": "5.9.3", "source": "NpmPackages", "lockedAt": "2026-12-12T10:00:00Z", "machine": "my-laptop"}
   }
 }
 ```

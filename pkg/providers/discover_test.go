@@ -42,11 +42,11 @@ func TestDiscoverProviders(t *testing.T) {
 		want    string
 	}{
 		{"brew", NewBrewProvider(), map[string]string{
-			"brew leaves --installed-on-request": "ripgrep\nstigoleg/tap/tool\n",
+			"brew leaves --installed-on-request": "ripgrep\ntapowner/tap/tool\n",
 			"brew list --formula --versions":     "ripgrep 15.1.0\ntool 1.0\npcre2 10.4\n",
 			"brew list --cask --versions":        "firefox 140.0\n",
-			"brew tap":                           "stigoleg/tap\n",
-		}, "HomeBrewCasks:firefox@140.0# HomeBrewPackages:ripgrep@15.1.0# HomeBrewPackages:stigoleg/tap/tool@1.0# HomeBrewTaps:stigoleg/tap@#"},
+			"brew tap":                           "tapowner/tap\n",
+		}, "HomeBrewCasks:firefox@140.0# HomeBrewPackages:ripgrep@15.1.0# HomeBrewPackages:tapowner/tap/tool@1.0# HomeBrewTaps:tapowner/tap@#"},
 		{"npm", NewNpmProvider(), map[string]string{
 			"npm list -g --depth=0 --json": `{"dependencies":{"typescript":{"version":"5.9.3"},"@babel/core":{"version":"7.0.0"}}}`,
 		}, "NpmPackages:@babel/core@7.0.0# NpmPackages:typescript@5.9.3#"},

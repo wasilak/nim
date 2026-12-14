@@ -25,10 +25,10 @@ func TestApply_ExecutableItem_RunsNpx(t *testing.T) {
 		Additions: []provider.GroupAddition{
 			{
 				Kind:  resource.KindNpmPackages,
-				Group: "aitmpl",
+				Group: "scaffold",
 				Items: []resource.ResourceItem{
 					{
-						Name:    "claude-code-templates",
+						Name:    "example-cli",
 						Version: "latest",
 						Metadata: map[string]string{
 							resource.MetaExecutable: "true",
@@ -50,7 +50,7 @@ func TestApply_ExecutableItem_RunsNpx(t *testing.T) {
 	if len(calls) != 1 {
 		t.Fatalf("expected exactly 1 command, got %d: %v", len(calls), calls)
 	}
-	want := "npx --yes claude-code-templates@latest --setting statusline/context-monitor --yes"
+	want := "npx --yes example-cli@latest --setting statusline/context-monitor --yes"
 	if calls[0] != want {
 		t.Fatalf("wrong npx invocation:\n got: %q\nwant: %q", calls[0], want)
 	}
@@ -79,7 +79,7 @@ func TestApply_MixedExecutableAndNormal(t *testing.T) {
 				Group: "tools",
 				Items: []resource.ResourceItem{
 					{Name: "typescript"},
-					{Name: "aitmpl", Metadata: map[string]string{resource.MetaExecutable: "true"}},
+					{Name: "scaffold", Metadata: map[string]string{resource.MetaExecutable: "true"}},
 				},
 			},
 		},
@@ -91,12 +91,12 @@ func TestApply_MixedExecutableAndNormal(t *testing.T) {
 
 	var sawNpx, sawInstall bool
 	for _, c := range calls {
-		if c == "npx --yes aitmpl" {
+		if c == "npx --yes scaffold" {
 			sawNpx = true
 		}
 		if strings.HasPrefix(c, "npm install -g") && strings.Contains(c, "typescript") {
 			sawInstall = true
-			if strings.Contains(c, "aitmpl") {
+			if strings.Contains(c, "scaffold") {
 				t.Fatalf("executable package leaked into npm install: %q", c)
 			}
 		}

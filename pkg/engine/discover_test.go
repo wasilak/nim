@@ -36,7 +36,7 @@ func TestDiscover(t *testing.T) {
 
 	brew := &discoverProvider{fakeProvider: *newFakeProvider("disc-brew"), items: []provider.DiscoveredItem{
 		{Kind: "HomeBrewPackages", Name: "ripgrep"},
-		{Kind: "HomeBrewPackages", Name: "stigoleg/tap/tool"}, // managed by short name
+		{Kind: "HomeBrewPackages", Name: "tapowner/tap/tool"}, // managed by short name
 		{Kind: "HomeBrewPackages", Name: "fd"},                // in state
 		{Kind: "HomeBrewPackages", Name: "python@3.13"},       // ignored
 	}}

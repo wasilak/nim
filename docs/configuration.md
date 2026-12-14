@@ -105,8 +105,8 @@ user: "{{ .Env.USER }}"
 home: "{{ .Env.HOME }}"
 hostname: "{{ .OS.Hostname }}"
 arch: "{{ .OS.GOARCH }}"
-full_name: Piotr
-email: piotr@example.com
+full_name: Ada
+email: ada@example.com
 editor: nvim
 ```
 

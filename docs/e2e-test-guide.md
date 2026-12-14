@@ -25,10 +25,10 @@ Create `~/.nim/config.yaml` (or any config path nim reads):
 
 ```yaml
 # Configure test environment
-dotfiles_root: /Users/piotrek/dotfiles-test
+dotfiles_root: /Users/me/dotfiles-test
 state:
   backend: local
-  path: /Users/piotrek/dotfiles-test/state.json
+  path: /Users/me/dotfiles-test/state.json
 ```
 
 ### Resource Definition Files

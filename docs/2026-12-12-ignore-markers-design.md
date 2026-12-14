@@ -105,7 +105,7 @@ func Mask(content []byte, m Markers) ([]byte, error)            // region bodies
 | `pkg/config/config.go` | `Files.IgnoreMarkers` global default |
 | `pkg/providers/file.go` | `desiredContent(fe)` helper; `compareGroupItems`, the `showDiff` block and `applyGroupAddition` use `Merge`; `hashFile` → masked hash |
 | `pkg/engine/apply.go`, `cmd/state.go` | Replace the 3 copies of inline `sha256` with one `providers.FileChecksum(path, markers)` |
-| `docs/resources.md`, `docs/configuration.md`, `pb-nim` skill | Document the markers |
+| `docs/resources.md`, `docs/configuration.md` | Document the markers |
 
 ## Tasks
 

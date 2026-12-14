@@ -168,7 +168,7 @@ See [resources/handler.md](resources/handler.md).
 |---|---|---|
 | `Kind` | `HomeBrewPackages` | every group of a kind |
 | `Kind/Group` | `ManagedFile/zsh` | one group |
-| `Kind/Group[Item]` | `'HomeBrewTaps/taps[stigoleg/homebrew-tap]'` | one item (brackets, because item names can contain `/`) |
+| `Kind/Group[Item]` | `'HomeBrewTaps/taps[tapowner/homebrew-tap]'` | one item (brackets, because item names can contain `/`) |
 | `/regex/` | `/Brew.*/` | IDs matching a case-insensitive regex |
 | `@changed` | `@drifted`, `@pending`, `@orphan` | items with that status in the last `nim plan` |
 

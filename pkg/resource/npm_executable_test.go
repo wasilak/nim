@@ -18,7 +18,7 @@ func TestNpmToGroup_ExecutableMetadata(t *testing.T) {
 		BaseResource: newBase(KindNpmPackages),
 		Spec: NpmPackagesSpec{Packages: []Package{
 			{Name: "typescript"},
-			{Name: "claude-code-templates", Version: "latest", Executable: true, Args: []string{"--setting", "statusline/context-monitor"}},
+			{Name: "example-cli", Version: "latest", Executable: true, Args: []string{"--setting", "statusline/context-monitor"}},
 		}},
 	}
 

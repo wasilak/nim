@@ -31,7 +31,7 @@ var darwinOutputs = map[string]string{
 	"sw_vers -buildVersion":                "27C55",
 	"sysctl -n hw.model":                   "Mac15,7",
 	"pmset -g batt":                        "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t74%",
-	"profiles status -type enrollment":     "Enrolled via DEP: Yes\nMDM enrollment: Yes (User Approved)\nMDM server: https://mdm.stepstone.example/mdm",
+	"profiles status -type enrollment":     "Enrolled via DEP: Yes\nMDM enrollment: Yes (User Approved)\nMDM server: https://mdm.corp.example/mdm",
 	"brew --prefix":                        "/opt/homebrew",
 	"ioreg -c IOPlatformExpertDevice -d 2": "    \"IOPlatformSerialNumber\" = \"ABC123\"",
 	"ipconfig getsummary en0":              "  SSID : home-wifi\n  BSSID : x",
@@ -46,7 +46,7 @@ func TestCollectDarwin(t *testing.T) {
 		"hardware.model":   "Mac15,7",
 		"hardware.chassis": "laptop",
 		"mdm.enrolled":     true,
-		"mdm.server":       "https://mdm.stepstone.example/mdm",
+		"mdm.server":       "https://mdm.corp.example/mdm",
 		"brew.prefix":      "/opt/homebrew",
 	}
 	for k, v := range want {
