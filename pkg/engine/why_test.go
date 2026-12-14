@@ -1,12 +1,14 @@
 package engine
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/wasilak/nim/pkg/config"
+	"github.com/wasilak/nim/pkg/facts"
 	"github.com/wasilak/nim/pkg/provider"
 	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/state"
@@ -107,5 +109,64 @@ spec:
 	r, _ = e.Why(t.Context(), "left-pad", "default")
 	if !r.Matches[0].OrphanOnly {
 		t.Fatal("state-only item must be reported as orphan")
+	}
+}
+
+func TestWhyShowsConditionAndMachineFacts(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	root := filepath.Join(home, "dotfiles")
+	res := filepath.Join(root, "resources")
+	if err := os.MkdirAll(res, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	manifest := "apiVersion: github.com/wasilak/nim/v1\nkind: HomeBrewPackages\nmetadata:\n  name: %s\n  when:\n    custom.role: %s\nspec:\n  formulae:\n    - name: ripgrep\n"
+	for name, role := range map[string]string{"private-tools": "private", "work-tools": "work"} {
+		if err := os.WriteFile(filepath.Join(res, name+".yaml"), []byte(fmt.Sprintf(manifest, name, role)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cfg := config.DefaultConfig()
+	cfg.DotfilesRoot = root
+
+	why := func(role string) map[string]WhyMatch {
+		tc := config.NewTemplateContext()
+		tc.Facts = facts.Facts{}
+		if role != "" {
+			tc.Facts.Set("custom.role", role)
+		}
+		e := &Engine{Config: cfg, TemplateContext: tc, StateBackend: &memStateBackend{saved: state.NewState()}}
+		r, err := e.Why(t.Context(), "ripgrep", "default")
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := map[string]WhyMatch{}
+		for _, m := range r.Matches {
+			out[m.Group] = m
+		}
+		return out
+	}
+
+	got := why("work")
+	priv, work := got["private-tools"], got["work-tools"]
+	if priv.Active || !work.Active {
+		t.Fatalf("active: private=%v work=%v, want false/true", priv.Active, work.Active)
+	}
+	if priv.When != "custom.role=private" || work.When != "custom.role=work" {
+		t.Errorf("when = %q / %q", priv.When, work.When)
+	}
+	if priv.MachineFacts["custom.role"] != "work" {
+		t.Errorf("machine facts = %v, want custom.role=work", priv.MachineFacts)
+	}
+	if !strings.Contains(priv.Inactive, "custom.role=private") || !strings.Contains(priv.Inactive, "custom.role=work") {
+		t.Errorf("inactive reason should say what is needed and what the machine has: %q", priv.Inactive)
+	}
+
+	none := why("")["private-tools"]
+	if none.MachineFacts["custom.role"] != NotSet {
+		t.Errorf("a missing fact is reported as %q, got %v", NotSet, none.MachineFacts)
+	}
+	if !strings.Contains(none.Inactive, "not set") {
+		t.Errorf("inactive reason = %q, want a hint that the fact is not set", none.Inactive)
 	}
 }

@@ -163,6 +163,40 @@ func Describe(cond any) string {
 	}
 }
 
+// Paths returns the fact paths a condition reads, sorted and without
+// duplicates. It returns nothing for a condition that is not a map.
+func Paths(cond any) []string {
+	set := map[string]bool{}
+	collectPaths(cond, set)
+	out := make([]string, 0, len(set))
+	for p := range set {
+		out = append(out, p)
+	}
+	slices.Sort(out)
+	return out
+}
+
+func collectPaths(cond any, set map[string]bool) {
+	m, ok := cond.(map[string]any)
+	if !ok {
+		return
+	}
+	for k, v := range m {
+		switch k {
+		case "all", "any":
+			if list, ok := v.([]any); ok {
+				for _, c := range list {
+					collectPaths(c, set)
+				}
+			}
+		case "not":
+			collectPaths(v, set)
+		default:
+			set[k] = true
+		}
+	}
+}
+
 func describeValue(v any) string {
 	switch m := v.(type) {
 	case []any:

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -26,6 +27,10 @@ var whyCmd = &cobra.Command{
 	Long: `why explains a managed item: the manifest and line that declare it, whether it
 is active on this machine, its source or template, dependencies, handlers,
 state and git history.
+
+When the item has a metadata.when condition, why shows the condition and the
+facts of this machine that it reads (for example custom.role=work), so you can
+see at once why an item is on or off here.
 
 The argument is a destination path (~ and symlinks are resolved), an item
 name (all kinds are searched) or a resource ID.`,
@@ -65,6 +70,20 @@ func init() {
 	rootCmd.AddCommand(whyCmd)
 }
 
+// whyMachineFacts renders the facts of this machine that a condition reads.
+func whyMachineFacts(mf map[string]string) string {
+	paths := make([]string, 0, len(mf))
+	for p := range mf {
+		paths = append(paths, p)
+	}
+	slices.Sort(paths)
+	parts := make([]string, 0, len(paths))
+	for _, p := range paths {
+		parts = append(parts, p+"="+mf[p])
+	}
+	return strings.Join(parts, ", ")
+}
+
 func printWhy(res *engine.WhyResult) {
 	if len(res.Matches) == 0 {
 		fmt.Printf("%s %s\n", style.Warning.Render(res.Query+":"), res.Hint)
@@ -91,6 +110,10 @@ func printWhy(res *engine.WhyResult) {
 			row("status", style.Warning.Render("not active: "+m.Inactive))
 		}
 		row("namespace", m.Namespace)
+		if m.When != "" {
+			row("needs", m.When)
+			row("this machine", whyMachineFacts(m.MachineFacts))
+		}
 		row("declared in", m.DeclaredIn)
 		row("generated from", m.GeneratedFrom)
 		row("template", m.TemplateSource)

@@ -10,8 +10,10 @@ import (
 	"time"
 
 	"github.com/wasilak/nim/pkg/cmdutil"
+	"github.com/wasilak/nim/pkg/facts"
 	"github.com/wasilak/nim/pkg/graph"
 	"github.com/wasilak/nim/pkg/handlers"
+	"github.com/wasilak/nim/pkg/profiles"
 	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/versionlock"
 )
@@ -26,6 +28,11 @@ type WhyMatch struct {
 	Active    bool   `json:"active"`
 	// Inactive explains why the item is not active on this machine.
 	Inactive string `json:"inactive_reason,omitempty"`
+	// When is the metadata.when condition the item needs (empty: none).
+	When string `json:"when,omitempty"`
+	// MachineFacts is what this machine has for each fact the condition
+	// reads. A fact the machine does not have shows as NotSet.
+	MachineFacts map[string]string `json:"machine_facts,omitempty"`
 
 	DeclaredIn     string `json:"declared_in,omitempty"`
 	GeneratedFrom  string `json:"generated_from,omitempty"`
@@ -46,6 +53,9 @@ type WhyMatch struct {
 	LockEntry  string `json:"lock,omitempty"`
 	OrphanOnly bool   `json:"orphan,omitempty"` // only in state, no manifest declares it
 }
+
+// NotSet is shown in place of a fact that this machine does not have.
+const NotSet = "(not set)"
 
 // WhyResult is the answer of Engine.Why.
 type WhyResult struct {
@@ -159,13 +169,28 @@ func (e *Engine) explain(ctx context.Context, c whyCandidate, all []resource.Res
 		Namespace:  meta.Namespace,
 		DeclaredIn: c.res.GetOrigin().String(),
 	}
+	if meta.When != nil {
+		m.When = profiles.Describe(meta.When)
+		m.MachineFacts = map[string]string{}
+		var fs facts.Facts
+		if e.TemplateContext != nil {
+			fs = e.TemplateContext.Facts
+		}
+		for _, path := range profiles.Paths(meta.When) {
+			if v, ok := fs.Get(path); ok {
+				m.MachineFacts[path] = fmt.Sprint(v)
+			} else {
+				m.MachineFacts[path] = NotSet
+			}
+		}
+	}
 	m.Active = e.isActive(c.res, activeNS)
 	if !m.Active {
 		switch {
 		case !resource.MatchesNamespaceFilter(c.res, activeNS):
 			m.Inactive = fmt.Sprintf("namespace %s does not match the active %s", meta.GetNamespace(), activeNS)
 		default:
-			m.Inactive = "metadata.when does not match this machine"
+			m.Inactive = fmt.Sprintf("metadata.when needs %s, this machine has %s", m.When, describeMachineFacts(m.MachineFacts))
 		}
 	}
 	if fe := c.item.FileExtra; fe != nil {
@@ -195,6 +220,29 @@ func (e *Engine) explain(ctx context.Context, c whyCandidate, all []resource.Res
 	}
 	m.GitAdded, m.GitLast = e.gitHistory(ctx, c.res.GetOrigin().File, c.item.Name)
 	return m
+}
+
+// describeMachineFacts renders machine facts as "path=value, ...". A fact that
+// is not set comes with the way to set one.
+func describeMachineFacts(mf map[string]string) string {
+	paths := make([]string, 0, len(mf))
+	for p := range mf {
+		paths = append(paths, p)
+	}
+	slices.Sort(paths)
+	var parts []string
+	hint := false
+	for _, p := range paths {
+		parts = append(parts, p+"="+mf[p])
+		if mf[p] == NotSet && strings.HasPrefix(p, "custom.") {
+			hint = true
+		}
+	}
+	out := strings.Join(parts, ", ")
+	if hint {
+		out += "; set it with facts.set in ~/.nim/config.yaml"
+	}
+	return out
 }
 
 // gitHistory returns the oldest commit that changed the occurrences of name

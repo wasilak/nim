@@ -9,6 +9,10 @@ why explains a managed item: the manifest and line that declare it, whether it
 is active on this machine, its source or template, dependencies, handlers,
 state and git history.
 
+When the item has a metadata.when condition, why shows the condition and the
+facts of this machine that it reads (for example custom.role=work), so you can
+see at once why an item is on or off here.
+
 The argument is a destination path (~ and symlinks are resolved), an item
 name (all kinds are searched) or a resource ID.
 

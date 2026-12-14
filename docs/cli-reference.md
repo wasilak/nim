@@ -92,8 +92,9 @@ nim why 'HomeBrewPackages/cli[ripgrep]'
 nim why ripgrep --output json
 ```
 
-For each match: whether it is active here (and why not), the manifest and line
-that declare it, the generator values entry, the template or source file,
+For each match: whether it is active here (and why not: for a `metadata.when`
+condition, `why` prints the condition and the facts of this machine that it
+reads), the manifest and line that declare it, the generator values entry, the template or source file,
 `dependsOn` and the resources that depend on it, notified handlers, state
 (version, checksum, last apply), the lock entry, and the git commit that added
 it plus the last commit touching the manifest (skipped outside a git repo).

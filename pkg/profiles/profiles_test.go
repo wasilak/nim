@@ -3,6 +3,7 @@ package profiles
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -188,5 +189,21 @@ func TestNamespaceFilter(t *testing.T) {
 	}
 	if got := (Result{Active: []string{"work", "base"}}).NamespaceFilter(); got != "/^(default|work|base)$/" {
 		t.Fatalf("filter = %q", got)
+	}
+}
+
+func TestPaths(t *testing.T) {
+	cond := map[string]any{"all": []any{
+		map[string]any{"custom.role": "work"},
+		map[string]any{"not": map[string]any{"os.name": "linux"}},
+		map[string]any{"any": []any{map[string]any{"custom.role": "private"}, map[string]any{"arch": "arm64"}}},
+	}}
+	got := Paths(cond)
+	want := []string{"arch", "custom.role", "os.name"}
+	if !slices.Equal(got, want) {
+		t.Errorf("Paths = %v, want %v (sorted, no duplicates)", got, want)
+	}
+	if got := Paths("not a map"); len(got) != 0 {
+		t.Errorf("Paths(non-map) = %v, want none", got)
 	}
 }
