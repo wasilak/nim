@@ -101,6 +101,106 @@ spec:
     - name: asitop
 ```
 
+## A simple way to split by machine: a role fact
+
+You do not need `profiles.yaml` to tell a work laptop from a private one. Give
+each machine a fact and filter on it.
+
+On each machine, in `~/.nim/config.yaml` (this file stays on the machine):
+
+```yaml
+facts:
+  set:
+    role: work        # or: private
+```
+
+Now `custom.role` is a fact. Use it in manifests and templates:
+
+```yaml
+kind: HomeBrewCasks
+metadata:
+  name: private-apps
+  when: {custom.role: private}      # only on private machines
+spec:
+  casks:
+    - name: vlc
+```
+
+```
+{{ if eq $.Facts.custom.role "work" }} ... {{ end }}
+```
+
+A machine without a role gets only the resources that have no condition. Run
+`nim whoami --facts` to see what a machine has.
+
+## One list, many machines: `when` inside a generator
+
+A generator makes one file per list item. An item can carry its own `when`, so
+one list can hold the items of every machine. Each machine generates only its own:
+
+```yaml
+# values.yaml
+skills:
+  - name: shell-tips                          # every machine
+  - name: team-reports
+    when: {custom.role: work}                 # work machines only
+  - name: home-lab
+    when: {custom.role: private}              # private machines only
+```
+
+```yaml
+kind: ManagedFile
+metadata:
+  name: skills
+spec:
+  generator:
+    sourceKey: skills
+    template: "# {{ .Item.name }}"
+    destinationPattern: "~/.skills/{{ .Item.name }}.md"
+```
+
+The condition has the same syntax as `metadata.when`. An item that is not a
+map, or has no `when`, always applies. A missing fact never matches. A wrong
+condition stops the plan with the resource name and the item number.
+
+`.Index` keeps the position of the item in `values.yaml`, also when earlier
+items are skipped.
+
+## The `when` function in templates
+
+Inside any template, `when` answers a condition. Use it to filter a list that
+you write into one file (for example a JSON file with a list of servers):
+
+```
+{{- range .Values.servers }}
+{{- if when .only }}
+  "{{ .name }}": {...},
+{{- end }}
+{{- end }}
+```
+
+A nil condition is true, so items without `only` stay. Use any key name; `when`
+is only the function.
+
+## Why is this item here (or not)?
+
+```bash
+nim why ~/.private-note
+```
+
+```
+ManagedFile/private-note[/Users/me/.private-note]
+  status:        not active: metadata.when needs custom.role=private, this machine has custom.role=work
+  needs:         custom.role=private
+  this machine:  custom.role=work
+  declared in:   /Users/me/.config/nim/resources/apps.yaml:4
+```
+
+`nim why` prints the condition and the facts of this machine that it reads. If a
+fact is missing you see `(not set)`, and for a `custom.` fact nim reminds you of
+`facts.set`. Items that a generator skipped with an item-level `when` are not
+declared at all, so `nim why` does not list them. Check the `when` in `values.yaml`.
+
 ## State check
 
 `nim apply` records the hostname and profile in the state file. `nim plan`
