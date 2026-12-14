@@ -246,6 +246,50 @@ func (s *State) MoveItem(srcKind, srcGroup, srcItem, dstKind, dstGroup, dstItem 
 	}, true
 }
 
+// MoveGroup moves every item of one resource group into another group of the
+// same kind. A missing destination group is created (the source is renamed);
+// an existing one receives the items. It fails when the source is missing,
+// source and destination are the same group, or an item name exists in both.
+// State is not changed on error. Returns the number of items moved.
+func (s *State) MoveGroup(kind, srcGroup, dstGroup string) (int, error) {
+	if srcGroup == dstGroup {
+		return 0, fmt.Errorf("source and destination are the same group: %s/%s", kind, srcGroup)
+	}
+	srcIndex, dstIndex := -1, -1
+	for i, r := range s.Resources {
+		switch {
+		case r.Kind == kind && r.Group == srcGroup:
+			srcIndex = i
+		case r.Kind == kind && r.Group == dstGroup:
+			dstIndex = i
+		}
+	}
+	if srcIndex == -1 {
+		return 0, fmt.Errorf("source group %s/%s not found in state", kind, srcGroup)
+	}
+	items := s.Resources[srcIndex].Items
+
+	if dstIndex == -1 {
+		s.Resources[srcIndex].Group = dstGroup
+		s.UpdatedAt = time.Now().UTC()
+		return len(items), nil
+	}
+
+	existing := make(map[string]bool, len(s.Resources[dstIndex].Items))
+	for _, it := range s.Resources[dstIndex].Items {
+		existing[it.Name] = true
+	}
+	for _, it := range items {
+		if existing[it.Name] {
+			return 0, fmt.Errorf("item %q exists in both %s/%s and %s/%s", it.Name, kind, srcGroup, kind, dstGroup)
+		}
+	}
+	s.Resources[dstIndex].Items = append(s.Resources[dstIndex].Items, items...)
+	s.Resources = append(s.Resources[:srcIndex], s.Resources[srcIndex+1:]...)
+	s.UpdatedAt = time.Now().UTC()
+	return len(items), nil
+}
+
 // GetResource retrieves a resource state by ID (legacy method, use GetResourceGroup).
 // Deprecated: Use GetResourceGroup(kind, group) instead.
 func (s *State) GetResource(id string) (provider.ResourceState, bool) {

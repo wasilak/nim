@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/wasilak/nim/pkg/resource"
+	"github.com/wasilak/nim/pkg/state"
 	"github.com/wasilak/nim/pkg/style"
 )
 
@@ -23,13 +24,17 @@ type StateMvResult struct {
 	DstKind  string
 	DstGroup string
 	DstItem  string
-	Success  bool
+	// Moved is the number of items moved when a whole group moved (SrcItem is empty).
+	Moved   int
+	Success bool
 }
 
 // Parsing of resource references is performed by resource.ParseResourceID
 
-// StateMv moves an item from one resource group to another in state only.
-// The source item must exist in state, and the destination group must exist in desired config.
+// StateMv moves an item, or a whole group when the source has no [Item], to
+// another resource group in state only. Source and destination may be module
+// addresses (module.cli.Kind/group). The source must exist in state, and the
+// destination group must exist in desired config.
 func (e *Engine) StateMv(ctx context.Context, opts StateMvOptions) (*StateMvResult, error) {
 	// Parse source
 	srcRID, err := resource.ParseResourceID(opts.Source)
@@ -55,6 +60,10 @@ func (e *Engine) StateMv(ctx context.Context, opts StateMvOptions) (*StateMvResu
 	resources, err := e.loadResources()
 	if err != nil {
 		return nil, fmt.Errorf("failed to load desired resources: %w", err)
+	}
+
+	if srcItem == "" {
+		return e.stateMvGroup(ctx, state, resources, srcRID, dstRID)
 	}
 
 	// Validate source item exists in state
@@ -89,21 +98,8 @@ func (e *Engine) StateMv(ctx context.Context, opts StateMvOptions) (*StateMvResu
 	}
 
 	// Validate destination group exists in desired config
-	dstGroupExists := false
-	var availableGroups []string
-	for _, res := range resources {
-		if res.GetKind() == dstKind {
-			groupName := res.GetMetadata().Name
-			availableGroups = append(availableGroups, groupName)
-			if groupName == dstGroup {
-				dstGroupExists = true
-				break
-			}
-		}
-	}
-	if !dstGroupExists {
-		return nil, fmt.Errorf("destination group %s/%s does not exist in desired configuration\n\nAvailable groups in %s:\n  %s",
-			dstKind, dstGroup, dstKind, strings.Join(availableGroups, "\n  "))
+	if err := requireDesiredGroup(resources, dstKind, dstGroup); err != nil {
+		return nil, err
 	}
 
 	// Validate destination group actually contains the item in desired config
@@ -159,11 +155,56 @@ func (e *Engine) StateMv(ctx context.Context, opts StateMvOptions) (*StateMvResu
 	}, nil
 }
 
+// requireDesiredGroup fails when no manifest declares the group.
+func requireDesiredGroup(resources []resource.Resource, kind, group string) error {
+	var available []string
+	for _, res := range resources {
+		if res.GetKind() != kind {
+			continue
+		}
+		name := res.GetMetadata().Name
+		if name == group {
+			return nil
+		}
+		available = append(available, resource.FormatAddress(kind, name, ""))
+	}
+	return fmt.Errorf("destination group %s does not exist in desired configuration\n\nAvailable groups in %s:\n  %s",
+		resource.FormatAddress(kind, group, ""), kind, strings.Join(available, "\n  "))
+}
+
+// stateMvGroup moves all items of the source group into the destination group.
+func (e *Engine) stateMvGroup(ctx context.Context, st *state.State, resources []resource.Resource, src, dst resource.ResourceID) (*StateMvResult, error) {
+	if dst.Item != "" {
+		return nil, fmt.Errorf("destination %q has an item; a group move needs a group as destination", resource.FormatAddress(dst.Kind, dst.Group, dst.Item))
+	}
+	if dst.Group == "" {
+		return nil, fmt.Errorf("destination must name a group: Kind/Group or module.<name>.Kind/Group")
+	}
+	if src.Kind != dst.Kind {
+		return nil, fmt.Errorf("cannot move between different kinds: %s → %s", src.Kind, dst.Kind)
+	}
+	if err := requireDesiredGroup(resources, dst.Kind, dst.Group); err != nil {
+		return nil, err
+	}
+	n, err := st.MoveGroup(src.Kind, src.Group, dst.Group)
+	if err != nil {
+		return nil, err
+	}
+	if err := e.StateBackend.Save(ctx, st); err != nil {
+		return nil, fmt.Errorf("failed to save state: %w", err)
+	}
+	return &StateMvResult{SrcKind: src.Kind, SrcGroup: src.Group, DstKind: dst.Kind, DstGroup: dst.Group, Moved: n, Success: true}, nil
+}
+
 // DisplayStateMvResult displays the result of a state move operation.
 func DisplayStateMvResult(result *StateMvResult) {
 	fmt.Println()
-	fmt.Println(style.Iconf(style.StyledIconSuccess, style.Success, "Successfully moved %s", result.DstItem))
-	fmt.Printf("  From: %s/%s\n", style.DimStyle.Render(result.SrcKind), style.DimStyle.Render(result.SrcGroup))
-	fmt.Printf("  To:   %s/%s\n", style.DimStyle.Render(result.DstKind), style.DimStyle.Render(result.DstGroup))
+	if result.SrcItem == "" {
+		fmt.Println(style.Iconf(style.StyledIconSuccess, style.Success, "Successfully moved %d item(s)", result.Moved))
+	} else {
+		fmt.Println(style.Iconf(style.StyledIconSuccess, style.Success, "Successfully moved %s", result.DstItem))
+	}
+	fmt.Printf("  From: %s\n", style.DimStyle.Render(resource.FormatAddress(result.SrcKind, result.SrcGroup, "")))
+	fmt.Printf("  To:   %s\n", style.DimStyle.Render(resource.FormatAddress(result.DstKind, result.DstGroup, "")))
 	fmt.Println()
 }

@@ -381,3 +381,78 @@ func TestMachineMismatchWarnings(t *testing.T) {
 		}
 	}
 }
+
+func TestState_MoveGroup(t *testing.T) {
+	kind := resource.KindHomeBrewPackages
+	group := func(name string, items ...string) provider.ResourceState {
+		var is []resource.ItemState
+		for _, n := range items {
+			is = append(is, resource.ItemState{Name: n, Version: "1"})
+		}
+		return provider.ResourceState{Kind: kind, Group: name, Items: is}
+	}
+	itemNames := func(s *State, grp string) []string {
+		g, ok := s.GetResourceGroup(kind, grp)
+		if !ok {
+			return nil
+		}
+		var out []string
+		for _, it := range g.Items {
+			out = append(out, it.Name)
+		}
+		return out
+	}
+
+	tests := []struct {
+		name      string
+		groups    []provider.ResourceState
+		src, dst  string
+		wantMoved int
+		wantErr   string
+		wantDst   []string // items of dst afterwards
+		wantSrc   bool     // source group still present
+	}{
+		{"rename to a new group", []provider.ResourceState{group("tools", "rg", "fd")}, "tools", "cli::tools", 2, "", []string{"rg", "fd"}, false},
+		{"merge into an existing group", []provider.ResourceState{group("tools", "rg"), group("cli::tools", "fd")}, "tools", "cli::tools", 1, "", []string{"fd", "rg"}, false},
+		{"item in both groups", []provider.ResourceState{group("tools", "rg", "fd"), group("cli::tools", "fd")}, "tools", "cli::tools", 0, `item "fd" exists in both`, []string{"fd"}, true},
+		{"source missing", []provider.ResourceState{group("other", "rg")}, "tools", "cli::tools", 0, "not found in state", nil, false},
+		{"same group", []provider.ResourceState{group("tools", "rg")}, "tools", "tools", 0, "same group", []string{"rg"}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := NewState()
+			for _, g := range tt.groups {
+				s.SetResourceGroup(g)
+			}
+			n, err := s.MoveGroup(kind, tt.src, tt.dst)
+			if tt.wantErr != "" {
+				if err == nil || !contains(err.Error(), tt.wantErr) {
+					t.Fatalf("MoveGroup() error = %v, want containing %q", err, tt.wantErr)
+				}
+			} else if err != nil {
+				t.Fatal(err)
+			}
+			if n != tt.wantMoved {
+				t.Errorf("moved = %d, want %d", n, tt.wantMoved)
+			}
+			if got := itemNames(s, tt.dst); !equalStrings(got, tt.wantDst) {
+				t.Errorf("destination items = %v, want %v", got, tt.wantDst)
+			}
+			if _, present := s.GetResourceGroup(kind, tt.src); present != tt.wantSrc {
+				t.Errorf("source present = %v, want %v", present, tt.wantSrc)
+			}
+		})
+	}
+}
+
+func equalStrings(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}

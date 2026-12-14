@@ -341,17 +341,28 @@ var stateMvCmd = &cobra.Command{
 	Use:          "move SOURCE DESTINATION",
 	Aliases:      []string{"mv"},
 	SilenceUsage: true,
-	Short:        "Move an item between resource groups in state",
-	Long: `mv moves an item from one resource group to another in state only.
-The actual system resource is not modified.
+	Short:        "Move an item or a whole group between resource groups in state",
+	Long: `mv moves an item, or a whole group, from one resource group to another in
+state only. The actual system resource is not modified.
 
-Source and destination format: Kind/Group[Item] or Kind/Group
-If destination item name is not provided, the source item name is used.
+Source and destination format: Kind/Group[Item] or Kind/Group.
+Resources of a module have the address module.<name>.Kind/Group[Item]; nested
+modules chain it: module.team.module.git.Kind/Group.
+
+A source without [Item] moves every item of the group. The destination must
+then be a group too. When the destination group already has state, the items
+are added to it; an item name that exists in both groups is an error.
+For one item, the destination item name defaults to the source item name.
+
+Use it to move a group into a module (or back) without an uninstall and
+reinstall: the plan sees the same items under the new group.
 Quote IDs that contain [ ] in zsh, for example 'Kind/Group[Item]'.
 
 The destination group must exist in the desired configuration.`,
 	Example: `  nim state mv 'HomeBrewPackages/core-tools[ripgrep]' 'HomeBrewPackages/homebrew-packages[ripgrep]'
-  nim state mv 'HomeBrewPackages/core-tools[ripgrep]' HomeBrewPackages/homebrew-packages`,
+  nim state mv 'HomeBrewPackages/core-tools[ripgrep]' HomeBrewPackages/homebrew-packages
+  nim state mv HomeBrewPackages/tools module.cli.HomeBrewPackages/tools
+  nim state mv module.cli.HomeBrewPackages/tools HomeBrewPackages/tools`,
 	Args: cobra.ExactArgs(2),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
 		if len(args) >= 2 {
