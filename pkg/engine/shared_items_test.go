@@ -272,3 +272,20 @@ func TestSharedManagedFile(t *testing.T) {
 		t.Errorf("file was deleted: %v", err)
 	}
 }
+
+// Removing one npx invocation group must not touch the others, and executable
+// items are never treated as shared: they are not installed.
+func TestSharedItemIndexSkipsExecutableItems(t *testing.T) {
+	groups := []resource.ResourceGroup[any]{
+		{Kind: resource.KindNpmPackages, Name: "a", Items: []resource.ResourceItem{{Name: "tpl", Metadata: map[string]string{resource.MetaExecutable: "true"}}}},
+		{Kind: resource.KindNpmPackages, Name: "b", Items: []resource.ResourceItem{{Name: "tpl", Metadata: map[string]string{resource.MetaExecutable: "true"}}}},
+		{Kind: resource.KindNpmPackages, Name: "c", Items: []resource.ResourceItem{{Name: "typescript"}}},
+	}
+	idx := sharedItemIndex(groups)
+	if _, ok := idx[resource.KindNpmPackages+"\x00tpl"]; ok {
+		t.Errorf("executable items are in the shared index: %v", idx)
+	}
+	if got := idx[resource.KindNpmPackages+"\x00typescript"]; len(got) != 1 {
+		t.Errorf("installed items must stay indexed: %v", idx)
+	}
+}

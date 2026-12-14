@@ -117,6 +117,16 @@ func TestCheckConflicts(t *testing.T) {
 			},
 		},
 		{
+			// npx runs: one package name, a different invocation per group.
+			name: "package: executable items with different args",
+			res: func(t *testing.T) []resource.Resource {
+				run := func(group, agent string) resource.Resource {
+					return mustResource(t, group+".yaml", "kind: NpmPackages\nmetadata:\n  name: "+group+"\nspec:\n  packages:\n    - name: example-cli\n      executable: true\n      args: [\"--agent\", \""+agent+"\"]\n")
+				}
+				return []resource.Resource{run("a", "backend"), run("b", "golang")}
+			},
+		},
+		{
 			name: "package: twice in one resource is not a cross-resource conflict",
 			res: func(t *testing.T) []resource.Resource {
 				return []resource.Resource{brewRes(t, "a.yaml", "a", rg+rg)}

@@ -31,12 +31,20 @@ func (d declaration) where() string {
 	return d.address()
 }
 
+// isExecutable reports an item that nim runs (npx) instead of installing. One
+// package name can then appear in many groups, once per invocation, so such
+// items are never "the same item".
+func isExecutable(it resource.ResourceItem) bool {
+	return it.Metadata[resource.MetaExecutable] == "true"
+}
+
 // checkConflicts finds items that more than one active resource declares and
 // that may not be shared:
 //   - a ManagedFile destination is owned by one resource;
 //   - a ManagedFilePartial key of one file is owned by one resource;
 //   - any other item (same kind and name) may be declared twice only when
-//     both declarations are identical (version, checksum, options).
+//     both declarations are identical (version, checksum, options); items
+//     that nim runs instead of installing (npx) are left out.
 //
 // It returns one error that lists every conflict with both manifests.
 func checkConflicts(resources []resource.Resource) error {
@@ -52,6 +60,9 @@ func checkConflicts(resources []resource.Resource) error {
 		kind := r.GetKind()
 		g := r.ToGroup()
 		for _, it := range g.Items {
+			if isExecutable(it) {
+				continue
+			}
 			d := declaration{res: r, group: g.Name, item: it}
 			if p, ok := r.(*resource.ManagedFilePartial); ok {
 				add(kind+"\x00"+filepath.Clean(p.Spec.Path)+"\x00"+it.Name, d)
@@ -108,6 +119,9 @@ func sharedItemIndex(groups []resource.ResourceGroup[any]) map[string][]string {
 			continue
 		}
 		for _, it := range g.Items {
+			if isExecutable(it) {
+				continue
+			}
 			k := g.Kind + "\x00" + it.Name
 			idx[k] = append(idx[k], g.Name)
 		}
