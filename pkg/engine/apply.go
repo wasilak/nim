@@ -165,7 +165,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 					continue
 				}
 				for _, it := range a.Items {
-					failures = append(failures, failureEntry{Resource: fmt.Sprintf("%s/%s/%s", kind, group, it.Name), Err: dummyErr})
+					failures = append(failures, failureEntry{Resource: failureID(kind, group, it.Name), Err: dummyErr})
 				}
 			}
 			return false
@@ -204,7 +204,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 				if opts.OnItemComplete != nil {
 					opts.OnItemComplete(kind, group, name, fatalErr)
 				}
-				failures = append(failures, failureEntry{Resource: fmt.Sprintf("%s/%s/%s", kind, group, name), Err: fatalErr})
+				failures = append(failures, failureEntry{Resource: failureID(kind, group, name), Err: fatalErr})
 			}
 			return false
 		}
@@ -215,7 +215,7 @@ func (e *Engine) Apply(ctx context.Context, result *PlanResult, opts ApplyOption
 				opts.OnItemComplete(r.Kind, r.Group, r.Item, r.Err)
 			}
 			if r.Err != nil {
-				failures = append(failures, failureEntry{Resource: fmt.Sprintf("%s/%s/%s", r.Kind, r.Group, r.Item), Err: r.Err})
+				failures = append(failures, failureEntry{Resource: failureID(r.Kind, r.Group, r.Item), Err: r.Err})
 				ok = false
 			} else {
 				succeededItems[fmt.Sprintf("%s/%s/%s", r.Kind, r.Group, r.Item)] = true
@@ -579,4 +579,10 @@ func (e *Engine) fileChecksum(fe *resource.FileItemExtra) string {
 		return ""
 	}
 	return sum
+}
+
+// failureID names a failed item in the apply report: "Kind/group/item", with
+// the module chain in front for a group in a module.
+func failureID(kind, group, item string) string {
+	return resource.FormatAddress(kind, group, "") + "/" + item
 }

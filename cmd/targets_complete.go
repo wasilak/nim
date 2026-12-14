@@ -3,11 +3,14 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"maps"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/wasilak/nim/pkg/config"
+	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/style"
 	"github.com/wasilak/nim/pkg/targetindex"
 )
@@ -139,27 +142,59 @@ func targetCompletions(idx *targetindex.Index, toComplete string, withVirtual bo
 	switch {
 	case slash < 0:
 		counts := map[string]int{}
+		modKinds := map[string]int{} // "certs\x00Kind" -> items
+		modules := map[string]int{}  // "certs" -> items, nested modules included
 		for _, e := range idx.Entries {
-			counts[e.Kind]++
+			mp, _ := resource.SplitGroupKey(e.Group)
+			if mp == "" {
+				counts[e.Kind]++
+				continue
+			}
+			modKinds[mp+"\x00"+e.Kind]++
+			for p := mp; p != ""; {
+				modules["module."+strings.ReplaceAll(p, ".", ".module.")]++
+				i := strings.LastIndex(p, ".")
+				if i < 0 {
+					break
+				}
+				p = p[:i]
+			}
 		}
 		for _, k := range idx.Kinds() {
-			if hasPrefix(k) {
+			if counts[k] > 0 && hasPrefix(k) {
 				out = append(out, cobra.CompletionWithDesc(k+"/", fmt.Sprintf("%d items", counts[k])))
+			}
+		}
+		for _, m := range slices.Sorted(maps.Keys(modules)) {
+			if hasPrefix(m) {
+				out = append(out, cobra.CompletionWithDesc(m, fmt.Sprintf("%d items", modules[m])))
+			}
+		}
+		for _, mk := range slices.Sorted(maps.Keys(modKinds)) {
+			mp, kind, _ := strings.Cut(mk, "\x00")
+			if addr := resource.FormatAddress(kind, resource.GroupKey(mp, ""), "") + "/"; hasPrefix(addr) {
+				out = append(out, cobra.CompletionWithDesc(addr, fmt.Sprintf("%d items", modKinds[mk])))
 			}
 		}
 		return out, cobra.ShellCompDirectiveNoSpace | cobra.ShellCompDirectiveNoFileComp
 	case bracket < 0:
-		kind := toComplete[:slash]
+		modulePath, kind, err := resource.SplitModuleChain(toComplete[:slash])
+		if err != nil {
+			return nil, cobra.ShellCompDirectiveNoFileComp
+		}
 		counts := map[string]int{}
 		var realKind string
 		for _, e := range idx.Entries {
-			if strings.EqualFold(e.Kind, kind) {
+			if mp, _ := resource.SplitGroupKey(e.Group); strings.EqualFold(e.Kind, kind) && mp == modulePath {
 				counts[e.Group]++
 				realKind = e.Kind
 			}
 		}
 		for _, g := range idx.Groups(kind) {
-			id := realKind + "/" + g
+			if counts[g] == 0 {
+				continue
+			}
+			id := resource.FormatAddress(realKind, g, "")
 			if strings.EqualFold(id, toComplete) {
 				// The group is already complete: offer its items next.
 				return targetCompletions(idx, id+"[", false)

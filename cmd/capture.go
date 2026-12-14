@@ -90,7 +90,7 @@ func captureTargets(resources []resource.Resource, query string) ([]capture.Inpu
 		}
 		g := r.ToGroup()
 		for _, it := range g.Items {
-			id := fmt.Sprintf("%s/%s[%s]", g.Kind, g.Name, it.Name)
+			id := resource.FormatAddress(g.Kind, g.Name, it.Name)
 			match := false
 			if path != "" {
 				dest := it.Name

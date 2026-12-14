@@ -57,9 +57,11 @@ type Index struct {
 	Entries []Entry `json:"entries"`
 }
 
-// ItemID returns the canonical "Kind/Group[Item]" identifier.
+// ItemID returns the user-facing address: "Kind/Group[Item]", or
+// "module.<name>.Kind/Group[Item]" for a group in a module (group is the
+// internal key, "<module>::<name>").
 func ItemID(kind, group, item string) string {
-	return fmt.Sprintf("%s/%s[%s]", kind, group, item)
+	return resource.FormatAddress(kind, group, item)
 }
 
 // Build merges manifest resources (already filtered to the active namespace)

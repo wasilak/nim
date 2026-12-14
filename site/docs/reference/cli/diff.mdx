@@ -28,6 +28,6 @@ nim diff -t 'ManagedFile/dotfiles[zshrc]'
 | `-i`, `--interactive` | bool |  | Pick targets interactively (built-in fzf below the prompt); also -t '?' |
 | `-n`, `--namespace` | string |  | Active namespace for this invocation (overrides NIM_NAMESPACE env var) |
 | `-o`, `--output` | string |  | Output format (plain, tree, json) |
-| `-t`, `--target` | stringArray |  | Target specific resources (Kind, Kind/Group, Kind/Group[Item], /regex/, or @changed\|@drifted\|@pending\|@orphan) |
+| `-t`, `--target` | stringArray |  | Target specific resources (Kind, Kind/Group, Kind/Group[Item], module.&lt;name&gt;[.Kind/Group], /regex/, or @changed\|@drifted\|@pending\|@orphan) |
 
 Global flags: see [CLI commands](index.mdx#global-flags).

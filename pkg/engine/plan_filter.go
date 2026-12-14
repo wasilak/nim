@@ -21,10 +21,7 @@ func filterResourceGroupsByTargets(groups []resource.ResourceGroup[any], targets
 			}
 
 			// Literal targets: check kind/group first, then items if needed.
-			if t.Kind != "" && !strings.EqualFold(t.Kind, g.Kind) {
-				continue
-			}
-			if t.Group != "" && !strings.EqualFold(t.Group, g.Name) {
+			if !t.MatchesGroup(g.Kind, g.Name) {
 				continue
 			}
 

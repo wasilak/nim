@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/wasilak/nim/pkg/provider"
@@ -112,5 +113,104 @@ func TestFilterPlanByTargetsKeepsContents(t *testing.T) {
 	}
 	if len(out.Removals) != 1 || out.Removals[0].Contents["c"] != "C" {
 		t.Fatalf("removals = %+v", out.Removals)
+	}
+}
+
+func TestParseTargets_Modules(t *testing.T) {
+	tests := []struct {
+		raw  string
+		want TargetMatch
+	}{
+		{"module.certs", TargetMatch{Module: "certs"}},
+		{"module.team.module.git", TargetMatch{Module: "team.git"}},
+		{"module.certs.HomeBrewPackages", TargetMatch{Module: "certs", Kind: "HomeBrewPackages"}},
+		{"module.certs.HomeBrewPackages/tools", TargetMatch{Module: "certs", Kind: "HomeBrewPackages", Group: "tools"}},
+		{"module.certs.HomeBrewPackages/tools[openssl]", TargetMatch{Module: "certs", Kind: "HomeBrewPackages", Group: "tools", Item: "openssl"}},
+		{"module.team.module.git.ManagedFile/gitconfig", TargetMatch{Module: "team.git", Kind: "ManagedFile", Group: "gitconfig"}},
+	}
+	for _, tt := range tests {
+		got, err := ParseTargets([]string{tt.raw})
+		if err != nil || len(got) != 1 || got[0] != tt.want {
+			t.Errorf("ParseTargets(%q) = %+v, %v, want %+v", tt.raw, got, err, tt.want)
+		}
+	}
+	for _, bad := range []string{"module.", "module..Kind", "module.Bad_Name"} {
+		if _, err := ParseTargets([]string{bad}); err == nil {
+			t.Errorf("ParseTargets(%q): expected error", bad)
+		}
+	}
+}
+
+func TestTargetMatch_Modules(t *testing.T) {
+	groups := []struct{ kind, group string }{
+		{"HomeBrewPackages", "tools"},           // root
+		{"HomeBrewPackages", "certs::tools"},    // module certs
+		{"ManagedFile", "certs::ca"},            // module certs
+		{"HomeBrewPackages", "team.git::tools"}, // nested module
+		{"HomeBrewPackages", "certs2::tools"},   // another module with a similar name
+	}
+	tests := []struct {
+		target string
+		want   []string // "kind/group" of the matching groups
+	}{
+		{"module.certs", []string{"HomeBrewPackages/certs::tools", "ManagedFile/certs::ca"}},
+		{"module.team", []string{"HomeBrewPackages/team.git::tools"}},
+		{"module.team.module.git", []string{"HomeBrewPackages/team.git::tools"}},
+		{"module.certs.HomeBrewPackages", []string{"HomeBrewPackages/certs::tools"}},
+		{"module.certs.HomeBrewPackages/tools", []string{"HomeBrewPackages/certs::tools"}},
+		{"module.certs.HomeBrewPackages/other", nil},
+		{"HomeBrewPackages/tools", []string{"HomeBrewPackages/tools"}}, // root only
+		{"HomeBrewPackages", []string{"HomeBrewPackages/tools", "HomeBrewPackages/certs::tools", "HomeBrewPackages/team.git::tools", "HomeBrewPackages/certs2::tools"}},
+		{"/module\\.certs\\./", []string{"HomeBrewPackages/certs::tools", "ManagedFile/certs::ca"}}, // regex sees the address
+	}
+	for _, tt := range tests {
+		t.Run(tt.target, func(t *testing.T) {
+			targets, err := ParseTargets([]string{tt.target})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got []string
+			for _, g := range groups {
+				if targets[0].MatchesGroup(g.kind, g.group) {
+					got = append(got, g.kind+"/"+g.group)
+				}
+			}
+			if strings.Join(got, ",") != strings.Join(tt.want, ",") {
+				t.Errorf("matched %v, want %v", got, tt.want)
+			}
+		})
+	}
+
+	one, _ := ParseTargets([]string{"module.certs.HomeBrewPackages/tools[openssl]"})
+	if !one[0].Matches("HomeBrewPackages", "certs::tools", "openssl") || one[0].Matches("HomeBrewPackages", "certs::tools", "curl") || one[0].Matches("HomeBrewPackages", "tools", "openssl") {
+		t.Error("item target must match only that item of that module group")
+	}
+}
+
+// A module target trims the plan to the groups of that module.
+func TestFilterPlanByModuleTarget(t *testing.T) {
+	plan := provider.GroupPlan{Additions: []provider.GroupAddition{
+		{Kind: "HomeBrewPackages", Group: "tools", Items: []resource.ResourceItem{{Name: "fd"}}},
+		{Kind: "HomeBrewPackages", Group: "certs::tools", Items: []resource.ResourceItem{{Name: "openssl"}}},
+		{Kind: "HomeBrewPackages", Group: "team.git::tools", Items: []resource.ResourceItem{{Name: "git-lfs"}}},
+	}}
+	tests := map[string][]string{
+		"module.certs":                        {"certs::tools"},
+		"module.team":                         {"team.git::tools"},
+		"module.certs.HomeBrewPackages/tools": {"certs::tools"},
+		"module.nope":                         nil,
+	}
+	for raw, want := range tests {
+		targets, err := ParseTargets([]string{raw})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, a := range filterPlanByTargets(plan, targets).Additions {
+			got = append(got, a.Group)
+		}
+		if strings.Join(got, ",") != strings.Join(want, ",") {
+			t.Errorf("%s: groups = %v, want %v", raw, got, want)
+		}
 	}
 }

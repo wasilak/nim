@@ -178,3 +178,12 @@ func TestCacheDirXDG(t *testing.T) {
 		t.Fatalf("CacheDir = %q", d)
 	}
 }
+
+func TestItemIDModuleAddress(t *testing.T) {
+	if got := ItemID("HomeBrewPackages", "cli", "fd"); got != "HomeBrewPackages/cli[fd]" {
+		t.Errorf("root ItemID = %q", got)
+	}
+	if got := ItemID("HomeBrewPackages", "team.git::tools", "fd"); got != "module.team.module.git.HomeBrewPackages/tools[fd]" {
+		t.Errorf("module ItemID = %q", got)
+	}
+}

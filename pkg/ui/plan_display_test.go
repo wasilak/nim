@@ -9,6 +9,7 @@ import (
 	"github.com/wasilak/nim/pkg/engine"
 	"github.com/wasilak/nim/pkg/output"
 	"github.com/wasilak/nim/pkg/provider"
+	"github.com/wasilak/nim/pkg/resource"
 )
 
 // Test that DisplayPlanResult renders provider warnings into stdout
@@ -159,5 +160,39 @@ func TestDisplayPlanResult_TreeIncludesWarnings(t *testing.T) {
 	// tolerant to terminal colouring.
 	if !bytes.Contains([]byte(out), []byte("ManagedFile/myfiles")) {
 		t.Fatalf("expected tree output to contain group id, got:\n%s", out)
+	}
+}
+
+// A group in a module shows its module address in the plan table and in warnings.
+func TestDisplayPlanResult_ModuleAddress(t *testing.T) {
+	pr := &engine.PlanResult{
+		HasChanges:     true,
+		TotalAdditions: 1,
+		ProviderPlans: map[string]provider.GroupPlan{
+			"homebrew": {
+				Additions: []provider.GroupAddition{{Kind: "HomeBrewPackages", Group: "c::t", Items: []resource.ResourceItem{{Name: "fd"}}}},
+				Warnings:  []provider.PlanWarning{{GroupID: "HomeBrewPackages/c::t", ItemID: "fd", Severity: "warning", Message: "careful"}},
+			},
+		},
+	}
+
+	old := os.Stdout
+	r, w, _ := os.Pipe()
+	os.Stdout = w
+	err := DisplayPlanResult(pr, output.FormatPlain, false)
+	_ = w.Close()
+	var buf bytes.Buffer
+	_, _ = buf.ReadFrom(r)
+	os.Stdout = old
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	out := buf.String()
+	if !bytes.Contains([]byte(out), []byte("module.c.HomeBrewPackages/t[fd]")) {
+		t.Errorf("plan table does not show the module address:\n%s", out)
+	}
+	if !bytes.Contains([]byte(out), []byte("module.c.HomeBrewPackages/t/fd")) {
+		t.Errorf("warning does not show the module address:\n%s", out)
 	}
 }

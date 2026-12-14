@@ -30,7 +30,7 @@ var diffDetailedExitFlag bool
 
 func init() {
 	diffCmd.Flags().StringVarP(&diffOutputFlag, "output", "o", "", "Output format (plain, tree, json)")
-	diffCmd.Flags().StringArrayVarP(&diffTargetFlags, "target", "t", nil, "Target specific resources (Kind, Kind/Group, Kind/Group[Item], /regex/, or @changed|@drifted|@pending|@orphan)")
+	diffCmd.Flags().StringArrayVarP(&diffTargetFlags, "target", "t", nil, "Target specific resources (Kind, Kind/Group, Kind/Group[Item], module.<name>[.Kind/Group], /regex/, or @changed|@drifted|@pending|@orphan)")
 	diffCmd.Flags().StringVarP(&diffNamespaceFlag, "namespace", "n", "", "Active namespace for this invocation (overrides NIM_NAMESPACE env var)")
 
 	diffCmd.Flags().BoolVarP(&diffInteractiveFlag, "interactive", "i", false, "Pick targets interactively (built-in fzf below the prompt); also -t '?'")

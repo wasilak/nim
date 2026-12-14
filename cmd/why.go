@@ -10,6 +10,7 @@ import (
 	"github.com/wasilak/nim/pkg/config"
 	"github.com/wasilak/nim/pkg/engine"
 	"github.com/wasilak/nim/pkg/output"
+	"github.com/wasilak/nim/pkg/resource"
 	"github.com/wasilak/nim/pkg/style"
 )
 
@@ -81,7 +82,7 @@ func printWhy(res *engine.WhyResult) {
 		if i > 0 {
 			fmt.Println()
 		}
-		fmt.Println(style.Bold.Render(m.ID))
+		fmt.Println(style.Bold.Render(resource.FormatAddress(m.Kind, m.Group, m.Item)))
 		if m.OrphanOnly {
 			row("status", style.Warning.Render("only in state: no manifest declares it (next apply removes it)"))
 		} else if m.Active {

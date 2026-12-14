@@ -73,10 +73,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 				fmt.Println()
 				fmt.Println(style.Header.Render(pname + " warnings"))
 				for _, w := range plan.Warnings {
-					id := w.GroupID
-					if w.ItemID != "" {
-						id = id + "/" + w.ItemID
-					}
+					id := warningID(w.GroupID, w.ItemID)
 					icon := style.Warning.Render("⚠")
 					// id bolded, message in warning colour
 					fmt.Printf("  %s %s: %s\n", icon, style.Bold.Render(id), style.Warning.Render(w.Message))
@@ -138,10 +135,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 			fmt.Println(style.Header.Render("Warnings"))
 			for _, w := range allWarnings {
 				icon := style.Warning.Render("⚠")
-				id := w.GroupID
-				if w.ItemID != "" {
-					id = id + "/" + w.ItemID
-				}
+				id := warningID(w.GroupID, w.ItemID)
 				fmt.Printf("  %s %s: %s\n", icon, style.Bold.Render(id), style.Warning.Render(w.Message))
 				if w.Suggestion != "" {
 					fmt.Printf("    %s %s\n", style.Info.Render("Suggestion:"), style.DimStyle.Render(w.Suggestion))
@@ -227,9 +221,9 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 		for _, it := range flatItems {
 			var id string
 			if it.Kind != "" && it.Region != "" && it.Name != "" {
-				id = fmt.Sprintf("%s/%s[%s]", it.Kind, it.Region, it.Name)
+				id = resource.FormatAddress(it.Kind, it.Region, it.Name)
 			} else if it.Kind != "" && it.Region != "" {
-				id = fmt.Sprintf("%s/%s", it.Kind, it.Region)
+				id = resource.FormatAddress(it.Kind, it.Region, "")
 			} else {
 				id = it.Name
 			}
@@ -267,7 +261,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 					for _, ch := range mod.Changes {
 						filePath := ch.ItemName
 						if mod.Kind != "" && mod.Group != "" {
-							filePath = fmt.Sprintf("%s/%s[%s]", mod.Kind, mod.Group, ch.ItemName)
+							filePath = resource.FormatAddress(mod.Kind, mod.Group, ch.ItemName)
 						}
 
 						if ch.Diff == "mode changed" {
@@ -310,7 +304,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 				for _, add := range plan.Additions {
 					for _, item := range add.Items {
 						if add.Contents != nil && add.Contents[item.Name] != "" {
-							filePath := fmt.Sprintf("%s/%s[%s]", add.Kind, add.Group, item.Name)
+							filePath := resource.FormatAddress(add.Kind, add.Group, item.Name)
 							printDiffHeader("add", filePath, providerName)
 							diffText, err := styled.GenerateUnifiedDiff("/dev/null", filePath, "", ensureTrailingNewline(add.Contents[item.Name]))
 							if err != nil {
@@ -326,7 +320,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 				for _, rem := range plan.Removals {
 					for _, item := range rem.Items {
 						if rem.Contents != nil && rem.Contents[item.Name] != "" {
-							filePath := fmt.Sprintf("%s/%s[%s]", rem.Kind, rem.Group, item.Name)
+							filePath := resource.FormatAddress(rem.Kind, rem.Group, item.Name)
 							printDiffHeader("remove", filePath, providerName)
 							diffText, err := styled.GenerateUnifiedDiff(filePath, "/dev/null", ensureTrailingNewline(rem.Contents[item.Name]), "")
 							if err != nil {
@@ -418,4 +412,17 @@ func printPendingHandlers(result *engine.PlanResult) {
 		fmt.Printf("  %s %s  %s\n", style.Info.Render("↻"), style.Bold.Render(t.Name), style.DimStyle.Render("("+strings.Join(t.IDs, ", ")+")"))
 	}
 	fmt.Println()
+}
+
+// warningID shows a warning's "Kind/group" id with the module chain in front
+// for a group in a module, then the item.
+func warningID(groupID, itemID string) string {
+	id := groupID
+	if kind, group, ok := strings.Cut(groupID, "/"); ok {
+		id = resource.FormatAddress(kind, group, "")
+	}
+	if itemID != "" {
+		id += "/" + itemID
+	}
+	return id
 }

@@ -192,3 +192,37 @@ func TestFlagValueCompletions(t *testing.T) {
 		}
 	}
 }
+
+func TestTargetCompletionsModules(t *testing.T) {
+	idx := &targetindex.Index{Entries: []targetindex.Entry{
+		{ID: "HomeBrewPackages/cli[fd]", Kind: "HomeBrewPackages", Group: "cli", Item: "fd", Status: targetindex.StatusInSync},
+		{ID: "module.certs.HomeBrewPackages/tools[openssl]", Kind: "HomeBrewPackages", Group: "certs::tools", Item: "openssl", Status: targetindex.StatusPending},
+		{ID: "module.certs.ManagedFile/ca[/etc/ca.pem]", Kind: "ManagedFile", Group: "certs::ca", Item: "/etc/ca.pem", Status: targetindex.StatusPending},
+		{ID: "module.team.module.git.ManagedFile/gitconfig[/tmp/g]", Kind: "ManagedFile", Group: "team.git::gitconfig", Item: "/tmp/g", Status: targetindex.StatusPending},
+	}}
+	tests := []struct {
+		name       string
+		toComplete string
+		want       []string
+	}{
+		{"root kinds only count root groups", "", []string{
+			"HomeBrewPackages/\t1 items",
+			"module.certs\t2 items", "module.team\t1 items", "module.team.module.git\t1 items",
+			"module.certs.HomeBrewPackages/\t1 items", "module.certs.ManagedFile/\t1 items", "module.team.module.git.ManagedFile/\t1 items",
+		}},
+		{"root groups do not list module groups", "HomeBrewPackages/", []string{"HomeBrewPackages/cli\t1 items"}},
+		{"module prefix", "module.c", []string{"module.certs\t2 items", "module.certs.HomeBrewPackages/\t1 items", "module.certs.ManagedFile/\t1 items"}},
+		{"module groups", "module.certs.HomeBrewPackages/", []string{"module.certs.HomeBrewPackages/tools\t1 items"}},
+		{"nested module groups", "module.team.module.git.ManagedFile/", []string{"module.team.module.git.ManagedFile/gitconfig\t1 items"}},
+		{"module items", "module.certs.HomeBrewPackages/tools[", []string{"module.certs.HomeBrewPackages/tools[openssl]\tpending"}},
+		{"complete module group lists items", "module.certs.HomeBrewPackages/tools", []string{"module.certs.HomeBrewPackages/tools[openssl]\tpending"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, _ := targetCompletions(idx, tt.toComplete, false)
+			if strings.Join(got, "\n") != strings.Join(tt.want, "\n") {
+				t.Fatalf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(tt.want, "\n"))
+			}
+		})
+	}
+}

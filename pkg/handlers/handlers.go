@@ -96,8 +96,8 @@ func Build(all, active []resource.Resource) (*Set, error) {
 			case s.Handlers[n].Name != "":
 				ok = append(ok, n)
 			case known[n]:
-				s.Warnings = append(s.Warnings, fmt.Sprintf("%s/%s notifies handler %q, which is not active in this namespace; it will not run",
-					r.GetKind(), r.GetMetadata().Name, n))
+				s.Warnings = append(s.Warnings, fmt.Sprintf("%s notifies handler %q, which is not active in this namespace; it will not run",
+					resource.FormatAddress(r.GetKind(), r.GetMetadata().Name, ""), n))
 			default:
 				return nil
 			}
@@ -112,7 +112,7 @@ func Build(all, active []resource.Resource) (*Set, error) {
 		groupID := r.GetKind() + "/" + meta.Name
 		names := meta.Notify
 		if unknown := firstUnknown(names, s.Handlers, known); unknown != "" {
-			return nil, fmt.Errorf("%s (%s): notify: unknown handler %q", groupID, r.GetOrigin(), unknown)
+			return nil, fmt.Errorf("%s (%s): notify: unknown handler %q", resource.FormatAddress(r.GetKind(), meta.Name, ""), r.GetOrigin(), unknown)
 		}
 		notified := check(r, names, groupID)
 		if meta.OnChange != "" {
@@ -129,7 +129,7 @@ func Build(all, active []resource.Resource) (*Set, error) {
 				continue
 			}
 			if unknown := firstUnknown(it.Notify, s.Handlers, known); unknown != "" {
-				return nil, fmt.Errorf("%s[%s] (%s): notify: unknown handler %q", groupID, it.Name, r.GetOrigin(), unknown)
+				return nil, fmt.Errorf("%s (%s): notify: unknown handler %q", resource.FormatAddress(r.GetKind(), meta.Name, it.Name), r.GetOrigin(), unknown)
 			}
 			if itemNames := check(r, it.Notify, groupID); len(itemNames) > 0 {
 				s.ItemNotify[fmt.Sprintf("%s/%s[%s]", g.Kind, g.Name, it.Name)] = itemNames

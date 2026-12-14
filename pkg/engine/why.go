@@ -91,6 +91,9 @@ func (e *Engine) Why(ctx context.Context, query, activeNS string) (*WhyResult, e
 			return kind == resource.KindManagedFile && samePath(item, path)
 		}
 		if rid, err := resource.ParseResourceID(query); err == nil && strings.Contains(query, "/") {
+			if mp, _ := resource.SplitGroupKey(group); rid.Module != "" && mp != rid.Module {
+				return false
+			}
 			return strings.EqualFold(rid.Kind, kind) && (rid.Group == "" || strings.EqualFold(rid.Group, group)) &&
 				(rid.Item == "" || rid.Item == item)
 		}

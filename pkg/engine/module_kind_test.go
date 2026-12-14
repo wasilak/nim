@@ -121,3 +121,12 @@ func TestSharedItemAcrossModuleBoundary(t *testing.T) {
 		t.Errorf("apply ran brew uninstall: %v", *calls)
 	}
 }
+
+func TestFailureID(t *testing.T) {
+	if got := failureID("HomeBrewPackages", "tools", "fd"); got != "HomeBrewPackages/tools/fd" {
+		t.Errorf("root = %q", got)
+	}
+	if got := failureID("HomeBrewPackages", "team.git::tools", "fd"); got != "module.team.module.git.HomeBrewPackages/tools/fd" {
+		t.Errorf("module = %q", got)
+	}
+}

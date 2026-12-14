@@ -624,7 +624,7 @@ func displayStateTable(currentState *state.State) error {
 			if status == "" {
 				status = "sync"
 			}
-			id := fmt.Sprintf("%s/%s[%s]", kind, group, it.Name)
+			id := resource.FormatAddress(kind, group, it.Name)
 			rows = append(rows, ui.ResourceRow{
 				Status: status,
 				ID:     id,

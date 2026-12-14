@@ -57,26 +57,38 @@ func FormatAddress(kind, groupKey, item string) string {
 	return b.String()
 }
 
-// splitModuleChain strips a leading "module.<name>." chain from the kind
-// part of an address. It returns the dot-joined module path and the kind.
-func splitModuleChain(kindPart string) (modulePath, kind string, err error) {
-	if !strings.HasPrefix(kindPart, modulePrefix+".") {
-		return "", kindPart, nil
+// SplitModuleChain strips a leading "module.<name>" chain from s. It returns
+// the dot-joined module path and what follows the chain ("" when s is only a
+// chain, as in the target "module.certs"). s without the prefix is returned
+// unchanged with an empty path.
+func SplitModuleChain(s string) (modulePath, rest string, err error) {
+	if !strings.HasPrefix(s, modulePrefix+".") {
+		return "", s, nil
 	}
-	tokens := strings.Split(kindPart, ".")
+	tokens := strings.Split(s, ".")
 	var names []string
 	for len(tokens) > 0 && tokens[0] == modulePrefix {
-		if len(tokens) < 3 {
-			return "", "", fmt.Errorf("module address %q: expected module.<name>.<Kind>", kindPart)
+		if len(tokens) < 2 {
+			return "", "", fmt.Errorf("module address %q: expected module.<name>", s)
 		}
 		if !ModuleNameRe.MatchString(tokens[1]) {
-			return "", "", fmt.Errorf("module address %q: invalid module name %q (want %s)", kindPart, tokens[1], ModuleNameRe)
+			return "", "", fmt.Errorf("module address %q: invalid module name %q (want %s)", s, tokens[1], ModuleNameRe)
 		}
 		names = append(names, tokens[1])
 		tokens = tokens[2:]
 	}
-	if len(tokens) != 1 {
-		return "", "", fmt.Errorf("module address %q: expected a single kind after the module chain", kindPart)
+	if len(tokens) > 1 {
+		return "", "", fmt.Errorf("module address %q: expected a single kind after the module chain", s)
 	}
-	return strings.Join(names, "."), tokens[0], nil
+	return strings.Join(names, "."), strings.Join(tokens, "."), nil
+}
+
+// splitModuleChain strips a leading "module.<name>." chain from the kind
+// part of an address and requires a kind after it.
+func splitModuleChain(kindPart string) (modulePath, kind string, err error) {
+	modulePath, kind, err = SplitModuleChain(kindPart)
+	if err == nil && modulePath != "" && kind == "" {
+		err = fmt.Errorf("module address %q: expected module.<name>.<Kind>", kindPart)
+	}
+	return modulePath, kind, err
 }

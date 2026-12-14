@@ -166,7 +166,7 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 
 			// Check desired groups (kind and group first; the item below)
 			for _, g := range resourceGroups {
-				if (t.Kind == "" || strings.EqualFold(t.Kind, g.Kind)) && (t.Group == "" || strings.EqualFold(t.Group, g.Name)) {
+				if t.MatchesGroup(g.Kind, g.Name) {
 					if t.Item == "" {
 						found = true
 						break
@@ -189,7 +189,7 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 
 			// Check state resources
 			for _, s := range currentState.Resources {
-				if (t.Kind == "" || strings.EqualFold(t.Kind, s.Kind)) && (t.Group == "" || strings.EqualFold(t.Group, s.Group)) {
+				if t.MatchesGroup(s.Kind, s.Group) {
 					if t.Item == "" {
 						found = true
 					} else {
