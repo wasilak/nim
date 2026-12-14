@@ -129,6 +129,9 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 		}
 
 		fmt.Println(style.Header.Render("Plan Summary"))
+		if result.RootNote != "" {
+			fmt.Printf("%s\n", style.DimStyle.Render(fmt.Sprintf("Root: %s (%s)", result.Root, result.RootNote)))
+		}
 		fmt.Println()
 
 		if len(allWarnings) > 0 {

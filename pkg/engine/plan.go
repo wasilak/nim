@@ -59,6 +59,12 @@ type PlanResult struct {
 	// by another machine or profile).
 	Warnings []string
 
+	// Root is the dotfiles root the plan was computed from. RootNote says
+	// when it is not on its default branch or has uncommitted changes
+	// ("" otherwise, and for a root that is not a git repository).
+	Root     string
+	RootNote string
+
 	// LockPending lists items whose nim.lock entry an apply would create or
 	// change (used by --frozen-lock). Empty when there is no nim.lock.
 	LockPending []string
@@ -254,6 +260,8 @@ func (e *Engine) Plan(ctx context.Context, opts PlanOptions) (*PlanResult, error
 		DependencyOrder: dependencyOrder,
 		DAG:             dag,
 		Namespace:       activeNS,
+		Root:            e.Config.DotfilesRoot,
+		RootNote:        e.rootNote(ctx),
 		Handlers:        handlerSet,
 		Warnings:        append(slices.Clone(handlerSet.Warnings), currentState.Machine.MismatchWarnings(e.machineIdentity())...),
 	}

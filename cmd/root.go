@@ -91,6 +91,7 @@ func init() {
 	// Add persistent flag for log level which overrides config
 	rootCmd.PersistentFlags().String("log-level", "", "Log level (debug, info, warn, error)")
 	rootCmd.PersistentFlags().String("profile", "", "Active profile (overrides NIM_PROFILE and profiles.yaml rules)")
+	rootCmd.PersistentFlags().String("root", "", "Dotfiles root for this run, for example a git worktree (overrides NIM_ROOT and dotfiles_root)")
 
 	// Register plan command (restored)
 	rootCmd.AddCommand(planCmd)
@@ -103,6 +104,11 @@ func init() {
 		// --profile beats NIM_PROFILE and profiles.yaml rules.
 		if p, _ := cmd.Flags().GetString("profile"); p != "" {
 			config.SetProfileFlag(p)
+		}
+
+		// --root beats NIM_ROOT and dotfiles_root.
+		if r, _ := cmd.Flags().GetString("root"); r != "" {
+			config.SetRootFlag(r)
 		}
 
 		// Load config to read configured log_level (if present)

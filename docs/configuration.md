@@ -51,6 +51,27 @@ ui:
   output: plain        # default output format: plain, tree or json
 ```
 
+### Another dotfiles root: `--root` and `NIM_ROOT`
+
+`--root <dir>` and `NIM_ROOT` set the dotfiles root for one run. Use them to
+plan a branch without touching your main checkout, for example a
+`git worktree`:
+
+```bash
+git -C ~/.config/nim worktree add /tmp/nim-wt my-branch
+nim plan --root /tmp/nim-wt
+```
+
+The order is: `--root`, then `NIM_ROOT`, then `dotfiles_root` in
+`~/.nim/config.yaml`, then `~/.config/nim`. State stays in the state backend of
+this machine; `nim.lock`, `values.yaml` and `profiles.yaml` come from the root
+you pass.
+
+When the root is a git repository, the plan header shows its branch if that is
+not the default branch, and `dirty` when it has uncommitted changes:
+`Root: /tmp/nim-wt (branch my-branch, dirty)`. It shows nothing for a clean
+root on its default branch. nim never switches branches in the root.
+
 ### Develop a module: `modules.replace`
 
 `modules.replace` works like `replace` in `go.mod`. The key is the module path

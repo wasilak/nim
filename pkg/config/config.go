@@ -138,9 +138,44 @@ func DefaultConfig() *Config {
 	}
 }
 
+// rootFlag is the --root value set by the CLI (see SetRootFlag).
+var rootFlag string
+
+// SetRootFlag records the --root flag. The CLI calls it before any config load.
+func SetRootFlag(dir string) { rootFlag = dir }
+
+// overrideRoot applies the dotfiles root precedence: --root, then NIM_ROOT,
+// then the configured value (dotfiles_root, or the default). ~ and ${VAR} are
+// expanded and an override is made absolute, so a relative worktree path works.
+func overrideRoot(configured string) string {
+	dir := rootFlag
+	if dir == "" {
+		dir = os.Getenv("NIM_ROOT")
+	}
+	if dir == "" {
+		return configured
+	}
+	dir = expandHome(os.ExpandEnv(dir))
+	if abs, err := filepath.Abs(dir); err == nil {
+		return abs
+	}
+	return dir
+}
+
 // LoadConfig loads the nim configuration from the specified path.
 // If the file doesn't exist, it returns a default configuration.
+// The dotfiles root can be overridden by --root and NIM_ROOT.
 func LoadConfig(path string) (*Config, error) {
+	cfg, err := loadConfigFile(path)
+	if err != nil {
+		return nil, err
+	}
+	cfg.DotfilesRoot = overrideRoot(cfg.DotfilesRoot)
+	return cfg, nil
+}
+
+// loadConfigFile reads the config file at path without the root override.
+func loadConfigFile(path string) (*Config, error) {
 	// Start with defaults
 	cfg := DefaultConfig()
 

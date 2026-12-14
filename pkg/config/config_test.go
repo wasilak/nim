@@ -202,3 +202,46 @@ func TestLoadConfig_ModulesReplace(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadConfig_RootPrecedence(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	cfgPath := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(cfgPath, []byte("dotfiles_root: /from/config\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	missing := filepath.Join(t.TempDir(), "none.yaml") // defaults
+	cwd, _ := os.Getwd()
+
+	tests := []struct {
+		name string
+		path string
+		env  string
+		flag string
+		want string
+	}{
+		{"config only", cfgPath, "", "", "/from/config"},
+		{"env beats config", cfgPath, "/from/env", "", "/from/env"},
+		{"flag beats env and config", cfgPath, "/from/env", "/from/flag", "/from/flag"},
+		{"flag without config file", missing, "", "/from/flag", "/from/flag"},
+		{"env without config file", missing, "/from/env", "", "/from/env"},
+		{"default without overrides", missing, "", "", filepath.Join(home, ".config/nim")},
+		{"tilde", cfgPath, "~/wt", "", filepath.Join(home, "wt")},
+		{"env var", cfgPath, "${HOME}/wt2", "", filepath.Join(home, "wt2")},
+		{"relative flag becomes absolute", cfgPath, "", "wt3", filepath.Join(cwd, "wt3")},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("NIM_ROOT", tt.env)
+			SetRootFlag(tt.flag)
+			t.Cleanup(func() { SetRootFlag("") })
+			cfg, err := LoadConfig(tt.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.DotfilesRoot != tt.want {
+				t.Errorf("DotfilesRoot = %q, want %q", cfg.DotfilesRoot, tt.want)
+			}
+		})
+	}
+}

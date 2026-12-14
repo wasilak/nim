@@ -196,3 +196,32 @@ func TestDisplayPlanResult_ModuleAddress(t *testing.T) {
 		t.Errorf("warning does not show the module address:\n%s", out)
 	}
 }
+
+func TestDisplayPlanResult_RootNote(t *testing.T) {
+	render := func(note string) string {
+		pr := &engine.PlanResult{
+			HasChanges: true, TotalAdditions: 1, Root: "/work/nim-wt", RootNote: note,
+			ProviderPlans: map[string]provider.GroupPlan{"homebrew": {
+				Additions: []provider.GroupAddition{{Kind: "HomeBrewPackages", Group: "t", Items: []resource.ResourceItem{{Name: "fd"}}}},
+			}},
+		}
+		old := os.Stdout
+		r, w, _ := os.Pipe()
+		os.Stdout = w
+		err := DisplayPlanResult(pr, output.FormatPlain, false)
+		_ = w.Close()
+		var buf bytes.Buffer
+		_, _ = buf.ReadFrom(r)
+		os.Stdout = old
+		if err != nil {
+			t.Fatal(err)
+		}
+		return buf.String()
+	}
+	if out := render("branch feature-x, dirty"); !bytes.Contains([]byte(out), []byte("Root: /work/nim-wt (branch feature-x, dirty)")) {
+		t.Errorf("header does not show the root note:\n%s", out)
+	}
+	if out := render(""); bytes.Contains([]byte(out), []byte("Root:")) {
+		t.Errorf("header shows a root line for a default clean root:\n%s", out)
+	}
+}
