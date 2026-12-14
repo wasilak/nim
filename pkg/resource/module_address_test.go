@@ -98,3 +98,16 @@ func TestMetadataNameRejectsModuleSep(t *testing.T) {
 		t.Fatal("Validate() accepted a name with ::")
 	}
 }
+
+func TestDisplayGroup(t *testing.T) {
+	tests := []struct{ key, want string }{
+		{"tools", "tools"},
+		{"team::gitconfig", "gitconfig (module.team)"},
+		{"team.git::gitconfig", "gitconfig (module.team.module.git)"},
+	}
+	for _, tt := range tests {
+		if got := DisplayGroup(tt.key); got != tt.want {
+			t.Errorf("DisplayGroup(%q) = %q, want %q", tt.key, got, tt.want)
+		}
+	}
+}

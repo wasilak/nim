@@ -589,7 +589,7 @@ func displayStateTree(currentState *state.State) error {
 		}
 		resources = append(resources, diff.StateResource{
 			Kind:   res.Kind,
-			Group:  res.Group,
+			Group:  resource.DisplayGroup(res.Group),
 			Items:  items,
 			Status: "managed",
 		})
@@ -629,7 +629,7 @@ func displayStateTable(currentState *state.State) error {
 				Status: status,
 				ID:     id,
 				Kind:   kind,
-				Group:  group,
+				Group:  resource.DisplayGroup(group),
 				Name:   it.Name,
 				Info:   it.Version,
 			})

@@ -242,7 +242,7 @@ func DisplayPlanResult(result *engine.PlanResult, outputFormat output.Format, sh
 				Status: it.Action,
 				ID:     id,
 				Kind:   it.Kind,
-				Group:  it.Region,
+				Group:  resource.DisplayGroup(it.Region),
 				Name:   displayName,
 				Info:   info,
 			})

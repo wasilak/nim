@@ -36,6 +36,17 @@ func SplitGroupKey(key string) (modulePath, group string) {
 	return "", key
 }
 
+// DisplayGroup returns a group key for a table column: the group name, then
+// the module in parentheses for a group in a module ("gitconfig (module.team)").
+// The internal "<module>::<group>" key stays out of the output.
+func DisplayGroup(groupKey string) string {
+	modulePath, group := SplitGroupKey(groupKey)
+	if modulePath == "" {
+		return group
+	}
+	return group + " (module." + strings.ReplaceAll(modulePath, ".", ".module.") + ")"
+}
+
 // FormatAddress returns the user-facing address of a group or item.
 // groupKey is the internal key (see GroupKey); item is optional.
 // Root: "Kind/group[item]". Module: "module.team.module.git.Kind/group[item]".
