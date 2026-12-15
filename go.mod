@@ -8,7 +8,7 @@ require (
 	github.com/aquasecurity/table v1.11.0
 	github.com/briandowns/spinner v1.23.2
 	github.com/go-playground/validator/v10 v10.30.6
-	github.com/junegunn/fzf v0.75.0
+	github.com/junegunn/fzf v0.76.0
 	github.com/martinohmann/go-difflib v1.1.0
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/spf13/cobra v1.10.2
