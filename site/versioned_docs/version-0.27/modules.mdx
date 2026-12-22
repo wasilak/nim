@@ -1,0 +1,466 @@
+---
+title: Modules
+description: Split your nim setup into small parts that you can share, pin to a version and switch on for the right machines.
+sidebar_position: 1
+---
+
+A **module** is a folder of nim manifests. You plug it into your setup with one
+small file. nim reads the module together with the rest of your config and shows
+you one plan.
+
+Think of a book with chapters. Each chapter has one topic: your git settings,
+your company certificates, your editor. The book is still one book.
+
+## Do you need modules?
+
+Modules help when:
+
+- your config grows and one folder feels crowded;
+- a part belongs to a team or a company, and you want to share it in a git
+  repository;
+- a part belongs on your work laptop only.
+
+If one folder is still easy to read, you can skip modules. Your existing config
+keeps working. Nothing in this guide is required.
+
+## Your first module in five minutes
+
+We move your git settings into a module called `git`.
+
+**1. Make the folder.**
+
+```bash
+mkdir -p ~/.config/nim/modules/git/resources
+```
+
+**2. Put a manifest in it.** It is a normal manifest. Save it as
+`~/.config/nim/modules/git/resources/gitconfig.yaml`:
+
+```yaml
+apiVersion: github.com/wasilak/nim/v1
+kind: ManagedFile
+metadata:
+  name: gitconfig
+spec:
+  files:
+    - destination: ~/.gitconfig
+      template: true
+      source: |
+        [user]
+          email = {{ .Values.git.email }}
+        [core]
+          editor = {{ .Values.git.editor }}
+```
+
+**3. Tell nim about the module.** Save this as
+`~/.config/nim/resources/git-module.yaml`:
+
+```yaml
+apiVersion: github.com/wasilak/nim/v1
+kind: Module
+metadata:
+  name: git
+spec:
+  source: path:modules/git
+```
+
+**4. Give the module its settings.** Add to `~/.config/nim/values.yaml`:
+
+```yaml
+git:
+  email: me@example.com
+  editor: nvim
+```
+
+**5. Look at the plan.**
+
+```bash
+nim plan
+```
+
+You see one new file. Its address starts with `module.git.`:
+
+```
+add  module.git.ManagedFile/gitconfig[/Users/you/.gitconfig]
+Plan: 1 to add, 0 to change, 0 to destroy
+```
+
+Your terminal shows a wider table. The `ID` column holds the address.
+
+**6. Apply it.**
+
+```bash
+nim apply --confirm
+nim module list
+```
+
+```
+MODULE      SOURCE            REF  LOCKED  CACHED  REPLACED
+module.git  path:modules/git  -    -       -       no
+```
+
+`REF`, `LOCKED` and `CACHED` are for git modules. You meet them below.
+
+A module is a folder, plus one `Module` manifest that points to it.
+
+## What is inside a module
+
+A module has the same layout as your dotfiles folder:
+
+```
+modules/git/
+  values.yaml          # default settings for this module (optional)
+  resources/**.yaml    # manifests
+  files/...            # source files, relative to the manifest that uses them
+```
+
+Your dotfiles folder is the **root module**. Only the root keeps `profiles.yaml`
+and `nim.lock`.
+
+A `Module` manifest is a normal manifest. You can give it `metadata.namespace`
+or `metadata.when`, and everything inside the module follows. All fields are in
+the [Module reference](reference/kinds/module.mdx).
+
+## Where a module can live
+
+| Source | Example | Use it for |
+|---|---|---|
+| A folder | `path:modules/git` | Your own parts, in the same repository |
+| A git repository | `git::https://git.example.com/it/nim-modules.git//certs` | Parts that a team or a company shares |
+
+A relative `path:` starts at the folder of the module that declares it.
+Absolute paths and `~` work too. nim never downloads or changes a local module.
+
+## Share a module through git
+
+Put the module in a git repository and point to it:
+
+```yaml
+apiVersion: github.com/wasilak/nim/v1
+kind: Module
+metadata:
+  name: certs
+spec:
+  source: git::https://git.example.com/it/nim-modules.git//certs
+  ref: v1.4.0
+```
+
+The part after `//` is the folder inside the repository. `ref` is a tag, a
+branch or a commit. Without `ref`, nim uses the default branch of the remote.
+
+nim uses the `git` that is installed on your machine, so your normal
+credentials work.
+
+### How nim keeps a git module safe
+
+nim pins a git module to one exact commit. It writes the commit to `nim.lock`,
+next to your manifests.
+
+1. The first `nim plan` resolves the ref, downloads that commit to
+   `~/.nim/modules` and writes it to `nim.lock`.
+2. After that, nim uses the pinned commit. A branch does not move on its own.
+3. On a new machine, run `nim pull`. It downloads the pinned commits. It never
+   changes `nim.lock`.
+4. To take a newer version, run `nim module update`. Then commit `nim.lock`.
+
+```bash
+nim module list                       # ref, pinned commit and cache state
+nim module update                     # move every pin to the tip of its ref
+nim module update module.certs        # one module
+```
+
+`nim module update` shows the new commits before you commit the pin:
+
+```
+module.certs: 8977c74 -> cc80b13
+  cc80b13 certs: second change
+```
+
+Read that log. A module runs code on your machine (handlers, `brew install`,
+scripts), so a changed module repository is a change to your machine.
+
+:::tip
+Use tags for company and team modules. A tag is easy to review and easy to
+roll back.
+:::
+
+### Scripts and CI: `--frozen-lock`
+
+`nim apply --frozen-lock` fails when it would have to change `nim.lock`. Use it
+where nobody should pin anything by accident:
+
+```
+Error: plan failed: ... module is not pinned in nim.lock, and this command does
+not write nim.lock (--frozen-lock); run nim module update to pin it
+```
+
+## Settings for modules
+
+A module sees the settings of the module that declares it. It can add its own
+and change them. nim merges three layers. The last one wins:
+
+1. the settings of the module that declares it (for a top-level module, the
+   `values.yaml` of your root);
+2. the `values.yaml` inside the module;
+3. `spec.values` in the `Module` manifest.
+
+Maps merge key by key. Lists and single values are replaced.
+
+```yaml
+# values.yaml in your root
+git:
+  email: me@example.com
+  editor: vim
+```
+
+```yaml
+# modules/team/values.yaml
+git:
+  editor: nvim
+  signing: true
+```
+
+```yaml
+# resources/team.yaml in your root
+kind: Module
+metadata:
+  name: team
+spec:
+  source: path:modules/team
+  values:
+    git:
+      signing: false
+```
+
+Inside the module, `.Values.git` is `email: me@example.com`, `editor: nvim`
+and `signing: false`.
+
+`.Facts`, `.Profile`, `.Env` and `.OS` are the same everywhere.
+
+:::caution
+A module can read all settings of its parent. Do not keep secrets in
+`values.yaml`. Read them from the environment with `.Env`.
+:::
+
+## One setup, many machines
+
+Say you have a private laptop and a work laptop. Some things go on both
+(`common`), some only on one (`private`, `work`). You do not need separate
+repositories.
+
+**1. Give each machine a role.** On each machine, add this to
+`~/.nim/config.yaml`. That file stays on the machine and is not in git:
+
+```yaml
+facts:
+  set:
+    role: work        # or: private
+```
+
+**2. Switch on a whole module for one role.** Add `when` to the `Module`
+manifest. Everything inside follows:
+
+```yaml
+apiVersion: github.com/wasilak/nim/v1
+kind: Module
+metadata:
+  name: team
+  when: {custom.role: work}
+spec:
+  source: path:modules/team
+```
+
+**3. Or switch on one manifest.** `metadata.when` works on every kind:
+
+```yaml
+kind: HomeBrewCasks
+metadata:
+  name: private-apps
+  when: {custom.role: private}
+spec:
+  casks:
+    - name: vlc
+```
+
+**4. Or switch on one item of a list.** A generator makes one file per list
+item. An item can carry its own `when`. One list then holds the items of every
+machine, and each machine builds only its own:
+
+```yaml
+# values.yaml
+skills:
+  - name: shell-tips                    # every machine
+  - name: team-reports
+    when: {custom.role: work}           # work machines only
+  - name: home-lab
+    when: {custom.role: private}        # private machines only
+```
+
+**5. Or decide inside a template.** Read the role, or use the `when` function
+with any condition:
+
+```
+{{ if eq $.Facts.custom.role "work" }} ... {{ end }}
+
+{{- range .Values.servers }}
+{{- if when .only }}"{{ .name }}": {},{{ end }}
+{{- end }}
+```
+
+`when` is true when the condition matches this machine. An item without a
+condition passes.
+
+A machine without a role gets only the things that have no condition. That is
+your `common` part. A fact that a machine does not have never matches.
+
+The `when` conditions have more options than a single fact: `all`, `any`,
+`not`, regular expressions and lists. They are the same as in
+[profiles](https://github.com/wasilak/nim/blob/main/docs/profiles.md).
+
+**6. Ask nim why.** `nim why` shows the condition and what this machine has:
+
+```bash
+nim why ~/.gitconfig
+```
+
+```
+module.team.ManagedFile/gitconfig[/Users/you/.gitconfig]
+  status:        not active: metadata.when needs custom.role=work, this machine has custom.role=(not set); set it with facts.set in ~/.nim/config.yaml
+  needs:         custom.role=work
+  this machine:  custom.role=(not set)
+  declared in:   /Users/you/.config/nim/modules/team/resources/git.yaml:4
+```
+
+:::note
+A list item that a generator skips is not declared at all, so `nim why` has
+nothing to show for it. If a generated file is missing, check the `when` of the
+item in `values.yaml`.
+:::
+
+## Names you will see
+
+A resource in the root keeps its address: `HomeBrewPackages/tools[ripgrep]`.
+A resource in a module gets a prefix:
+
+```
+module.certs.HomeBrewPackages/tools[openssl]
+module.team.module.git.ManagedFile/gitconfig
+```
+
+`nim plan`, `nim apply`, `nim why`, `nim state` and shell completion show these
+addresses. You can use them with `-t`:
+
+```bash
+nim plan -t module.certs                          # the whole module, nested modules too
+nim plan -t module.certs.HomeBrewPackages/tools   # one group
+nim plan -t 'module.certs.HomeBrewPackages/tools[openssl]'
+```
+
+`-t HomeBrewPackages/tools` selects only the group in the root.
+
+Module names use lowercase letters, digits and `-`. The state file and
+`nim.lock` store a group of a module as `<module>::<group>`, for example
+`team.git::gitconfig`. You rarely see that form.
+
+## When two modules want the same thing
+
+All modules share one machine, so nim checks what they declare before it
+changes anything:
+
+| Case | What nim does |
+|---|---|
+| Two manifests write the same file | The plan fails and lists both |
+| Two `ManagedFilePartial` write different keys of one file | Allowed |
+| Two `ManagedFilePartial` write the same key | The plan fails |
+| The same package in two groups, declared the same way | Allowed, both own it |
+| The same package, declared differently (two versions) | The plan fails and lists both |
+| You remove a package from one group, another group still has it | nim keeps it on the machine and drops it from the state of the first group |
+
+The error for a double file looks like this:
+
+```
+Error: plan failed: conflict: /Users/you/.gitconfig is managed by two resources:
+ManagedFile/my-gitconfig[/Users/you/.gitconfig] (/Users/you/.config/nim/resources/dup.yaml:4)
+and module.team.ManagedFile/gitconfig[/Users/you/.gitconfig] (/Users/you/.config/nim/modules/team/resources/git.yaml:4)
+```
+
+Open the two files from the error. Keep one of them, or turn both into
+`ManagedFilePartial` with different keys. The same rules apply to groups in the
+root.
+
+## Move your existing config into a module
+
+If you move a manifest into a module, the plan sees "remove from root, add to
+module". For packages that means an uninstall and an install. You can avoid
+that. `nim state mv` moves the state and leaves the machine alone:
+
+```bash
+# 1. Declare the module and move the manifest into it.
+# 2. Move the state of the group.
+nim state mv HomeBrewPackages/tools module.cli.HomeBrewPackages/tools
+# 3. The plan shows no changes for the moved items.
+nim plan
+```
+
+The new group has to exist in your config before you run `state mv`. To move
+one item, use `nim state mv 'Kind/group[item]' 'module.x.Kind/group[item]'`.
+
+`nim.lock` stores items by group. After the move, run `nim lock` to record the
+items under their new address. Back up `state.json` before the first move.
+
+## Work on a module on your laptop
+
+You change a module in a repository. You want to test it before you push.
+Point the module to your working copy in `~/.nim/config.yaml`:
+
+```yaml
+modules:
+  replace:
+    certs: ~/git/nim-modules/certs      # any branch you have checked out there
+```
+
+nim uses that folder. It downloads nothing and does not touch `nim.lock`.
+`nim plan` warns about every replaced module, and `nim apply --frozen-lock`
+fails while a replace is active, so you cannot forget it in a script.
+
+## Try a branch of your dotfiles
+
+nim reads the folder that is checked out. It never switches branches there.
+To plan another branch without touching your work, use a git worktree and
+`--root`:
+
+```bash
+git -C ~/.config/nim worktree add /tmp/nim-wt my-branch
+nim plan --root /tmp/nim-wt
+```
+
+`--root` also works as the environment variable `NIM_ROOT`. The order is:
+`--root`, then `NIM_ROOT`, then `dotfiles_root` in `~/.nim/config.yaml`.
+
+When the root is not on its default branch, or has uncommitted changes, the plan
+header says so:
+
+```
+Root: /tmp/nim-wt (branch my-branch, dirty)
+```
+
+## Something went wrong?
+
+| You see | Why | What to do |
+|---|---|---|
+| `source directory: ... no such file or directory` | The `path:` of the module points to a missing folder | Check the path. A relative path starts at the folder of the declaring module |
+| `name must match ^[a-z0-9][a-z0-9-]*$` | The module name has capital letters, `_` or spaces | Use lowercase, digits and `-` |
+| `module is not pinned in nim.lock` | A git module has no pin and you used `--frozen-lock` | Run `nim module update`, then commit `nim.lock` |
+| `couldn't find remote ref` | The tag or branch in `ref` does not exist | Check `ref` in the `Module` manifest |
+| `conflict: ... is managed by two resources` | Two manifests write the same file | See [When two modules want the same thing](#when-two-modules-want-the-same-thing) |
+| `module.x replaced by ...` | A `modules.replace` entry is active | Remove it from `~/.nim/config.yaml` when you are done |
+| A file or package is missing on one machine | A `when` does not match this machine | Run `nim why <name>` and `nim whoami --facts` |
+
+If you are stuck, `nim module list` and `nim why` answer most questions.
+
+## Limits
+
+- Modules can nest up to 5 levels. A cycle stops the plan.
+- State stays on each machine. Modules do not share state.
+- The same git source pinned to two different commits in one tree is not
+  checked yet.
