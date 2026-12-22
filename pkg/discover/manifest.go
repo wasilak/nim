@@ -17,14 +17,15 @@ import (
 // specBuilders turn discovered items into the spec of a manifest, per kind.
 // A kind without a builder cannot be written as YAML.
 var specBuilders = map[string]func(items []provider.DiscoveredItem, home string) map[string]any{
-	resource.KindHomeBrewPackages: listSpec("formulae", "name"),
-	resource.KindHomeBrewCasks:    listSpec("casks", "name"),
-	resource.KindHomeBrewTaps:     listSpec("taps", "name"),
-	resource.KindNpmPackages:      listSpec("packages", "name"),
-	resource.KindCargoPackages:    listSpec("packages", "name"),
-	resource.KindGoPackages:       listSpec("packages", "module"),
-	resource.KindUvTools:          listSpec("tools", "name"),
-	resource.KindHerdrPlugins:     listSpec("plugins", "source"),
+	resource.KindHomeBrewPackages:  listSpec("formulae", "name"),
+	resource.KindHomeBrewCasks:     listSpec("casks", "name"),
+	resource.KindHomeBrewTaps:      listSpec("taps", "name"),
+	resource.KindNpmPackages:       listSpec("packages", "name"),
+	resource.KindCargoPackages:     listSpec("packages", "name"),
+	resource.KindGoPackages:        listSpec("packages", "module"),
+	resource.KindUvTools:           listSpec("tools", "name"),
+	resource.KindHerdrPlugins:      listSpec("plugins", "source"),
+	resource.KindHerdrIntegrations: listSpec("integrations", "target"),
 	resource.KindAppStoreApps: func(items []provider.DiscoveredItem, _ string) map[string]any {
 		var apps []map[string]any
 		for _, it := range items {

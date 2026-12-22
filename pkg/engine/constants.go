@@ -15,4 +15,5 @@ const (
 	providerEditor      = "editor"
 	providerUv          = "uv"
 	providerHerdr       = "herdr"
+	providerHerdrInt    = "herdr-integration"
 )

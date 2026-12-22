@@ -515,6 +515,7 @@ func TestValidResourceKinds(t *testing.T) {
 		"EditorExtensions",
 		"UvTools",
 		"HerdrPlugins",
+		"HerdrIntegrations",
 	}
 
 	if len(kinds) != len(expected) {

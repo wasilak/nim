@@ -638,6 +638,76 @@
       },
       "type": "object"
     },
+    "HerdrIntegration": {
+      "additionalProperties": false,
+      "description": "HerdrIntegration is one integration.",
+      "properties": {
+        "notify": {
+          "description": "Lists Handler names to run when this integration changes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "description": "The agent name, e.g. claude.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "type": "object"
+    },
+    "HerdrIntegrations": {
+      "additionalProperties": false,
+      "description": "HerdrIntegrations installs Herdr's built-in agent integrations with `herdr integration install`. An outdated integration (after a Herdr upgrade) is installed again; removing one from the list uninstalls it.",
+      "properties": {
+        "apiVersion": {
+          "description": "Always github.com/wasilak/nim/v1.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Selects the resource type and its spec.",
+          "type": "string"
+        },
+        "metadata": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Metadata"
+            }
+          ],
+          "description": "Names the resource and controls when and in which order it applies."
+        },
+        "spec": {
+          "$ref": "#/$defs/HerdrIntegrationsSpec"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "kind",
+        "metadata",
+        "spec"
+      ],
+      "type": "object"
+    },
+    "HerdrIntegrationsSpec": {
+      "additionalProperties": false,
+      "description": "HerdrIntegrationsSpec contains the integrations.",
+      "properties": {
+        "integrations": {
+          "description": "The agent targets of `herdr integration install`, such as claude, codex or opencode. `herdr integration install --help` lists the targets of the installed Herdr.",
+          "items": {
+            "$ref": "#/$defs/HerdrIntegration"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "integrations"
+      ],
+      "type": "object"
+    },
     "HerdrPlugin": {
       "additionalProperties": false,
       "description": "HerdrPlugin is one plugin.",
@@ -1641,6 +1711,21 @@
       "if": {
         "properties": {
           "kind": {
+            "const": "HerdrIntegrations"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/HerdrIntegrations"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
             "const": "HerdrPlugins"
           }
         },
@@ -1817,6 +1902,7 @@
         "GitRepositories",
         "GoPackages",
         "Handler",
+        "HerdrIntegrations",
         "HerdrPlugins",
         "HomeBrewCasks",
         "HomeBrewPackages",

@@ -40,7 +40,7 @@ spec:
 
 Item-level `notify` works on `ManagedFile` `files[]` entries, on `generator`,
 and on package items of `HomeBrewPackages`, `HomeBrewCasks`, `NpmPackages`,
-`GoPackages`, `CargoPackages` and `HerdrPlugins`.
+`GoPackages`, `CargoPackages`, `HerdrPlugins` and `HerdrIntegrations`.
 
 Shorthand: `metadata.onChange` creates an anonymous handler named
 `<Kind>/<name>#onChange`.

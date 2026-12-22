@@ -325,6 +325,9 @@ func ensureProvidersRegistered() {
 	if _, err := provider.Get("herdr"); err != nil {
 		provider.Register("herdr", providers.NewHerdrProvider(), resource.KindHerdrPlugins)
 	}
+	if _, err := provider.Get("herdr-integration"); err != nil {
+		provider.Register("herdr-integration", providers.NewHerdrIntegrationProvider(), resource.KindHerdrIntegrations)
+	}
 	if _, err := provider.Get("editor"); err != nil {
 		provider.Register("editor", providers.NewEditorProvider(), resource.KindEditorExtensions)
 	}

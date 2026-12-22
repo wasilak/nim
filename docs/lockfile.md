@@ -27,6 +27,7 @@ keeps the item entries up to date.
 | HomeBrewPackages, HomeBrewCasks | record | records the version; plan warns on a mismatch; never downgrades |
 | AppStoreApps | record | records only |
 | GitRepositories | enforce | checks out the recorded commit, only for repos with `lock: true` |
+| HerdrIntegrations | not locked | the integration version follows the installed Herdr |
 | HerdrPlugins | not locked | pin a branch, tag or commit with `ref` in the manifest |
 
 Precedence: an explicit `version` in the manifest > the lock > latest. A

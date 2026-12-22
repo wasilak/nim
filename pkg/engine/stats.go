@@ -48,6 +48,7 @@ var allKinds = []string{
 	resource.KindEditorExtensions,
 	resource.KindUvTools,
 	resource.KindHerdrPlugins,
+	resource.KindHerdrIntegrations,
 }
 
 // coverageKinds are the kinds for which coverage is reported with --all.

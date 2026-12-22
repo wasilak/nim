@@ -97,6 +97,10 @@ func NewEngine(ctx context.Context) (*Engine, error) {
 	providerMap[providerHerdr] = herdrProvider
 	provider.Register(providerHerdr, herdrProvider, resource.KindHerdrPlugins)
 
+	herdrIntProvider := providers.NewHerdrIntegrationProvider()
+	providerMap[providerHerdrInt] = herdrIntProvider
+	provider.Register(providerHerdrInt, herdrIntProvider, resource.KindHerdrIntegrations)
+
 	editorProvider := providers.NewEditorProvider()
 	providerMap[providerEditor] = editorProvider
 	provider.Register(providerEditor, editorProvider, resource.KindEditorExtensions)

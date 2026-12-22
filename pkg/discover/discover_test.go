@@ -79,18 +79,19 @@ func TestFiles(t *testing.T) {
 func TestManifestRoundTrip(t *testing.T) {
 	home := "/Users/me"
 	cases := map[string][]provider.DiscoveredItem{
-		resource.KindHomeBrewPackages: {{Name: "ripgrep"}, {Name: "fd"}},
-		resource.KindHomeBrewCasks:    {{Name: "firefox"}},
-		resource.KindHomeBrewTaps:     {{Name: "tapowner/tap"}},
-		resource.KindNpmPackages:      {{Name: "@babel/core"}},
-		resource.KindCargoPackages:    {{Name: "cargo-sweep"}},
-		resource.KindGoPackages:       {{Name: "golang.org/x/tools/gopls"}},
-		resource.KindAppStoreApps:     {{Name: "497799835", Detail: "Xcode"}},
-		resource.KindManagedFile:      {{Name: "/Users/me/.zshrc"}},
-		resource.KindGitRepositories:  {{Name: "/Users/me/git/nim", Detail: "git@github.com:wasilak/nim.git"}},
-		resource.KindUvTools:          {{Name: "ruff"}},
-		resource.KindHerdrPlugins:     {{Name: "owner/herdr-plugin"}},
-		resource.KindEditorExtensions: {{Name: "code:golang.go"}},
+		resource.KindHomeBrewPackages:  {{Name: "ripgrep"}, {Name: "fd"}},
+		resource.KindHomeBrewCasks:     {{Name: "firefox"}},
+		resource.KindHomeBrewTaps:      {{Name: "tapowner/tap"}},
+		resource.KindNpmPackages:       {{Name: "@babel/core"}},
+		resource.KindCargoPackages:     {{Name: "cargo-sweep"}},
+		resource.KindGoPackages:        {{Name: "golang.org/x/tools/gopls"}},
+		resource.KindAppStoreApps:      {{Name: "497799835", Detail: "Xcode"}},
+		resource.KindManagedFile:       {{Name: "/Users/me/.zshrc"}},
+		resource.KindGitRepositories:   {{Name: "/Users/me/git/nim", Detail: "git@github.com:wasilak/nim.git"}},
+		resource.KindUvTools:           {{Name: "ruff"}},
+		resource.KindHerdrPlugins:      {{Name: "owner/herdr-plugin"}},
+		resource.KindHerdrIntegrations: {{Name: "claude"}},
+		resource.KindEditorExtensions:  {{Name: "code:golang.go"}},
 	}
 	for kind, items := range cases {
 		t.Run(kind, func(t *testing.T) {
