@@ -13,6 +13,7 @@ Nim manages system resources through a declarative YAML interface. Each resource
 | `GitRepositories` | Git checkouts (clone, fetch, fast-forward) | `git` | `git` |
 | `GoPackages` | Go CLI tools | `go` | `go` |
 | `Handler` | Command run once after apply when a notifying resource changed | — | — |
+| `HerdrPlugins` | Herdr plugins from GitHub | `herdr` | `herdr` |
 | `HomeBrewCasks` | Homebrew casks (GUI apps) | `homebrew` | `brew` |
 | `HomeBrewPackages` | Homebrew formulae (CLI tools) | `homebrew` | `brew` |
 | `HomeBrewTaps` | Homebrew taps (repos) | `homebrew` | `brew` |
@@ -64,6 +65,7 @@ See [../namespaces.md](namespaces.md) for full details.
 - [GitRepositories](resources/git-repositories.md)
 - [GoPackages](resources/go-packages.md)
 - [Handler](resources/handler.md)
+- [HerdrPlugins](resources/herdr-plugins.md)
 - [HomeBrewCasks](resources/homebrew-casks.md)
 - [HomeBrewPackages](resources/homebrew-packages.md)
 - [HomeBrewTaps](resources/homebrew-taps.md)

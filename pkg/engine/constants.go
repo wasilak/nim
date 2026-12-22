@@ -14,4 +14,5 @@ const (
 	providerDefaults    = "defaults"
 	providerEditor      = "editor"
 	providerUv          = "uv"
+	providerHerdr       = "herdr"
 )

@@ -89,6 +89,7 @@ func TestManifestRoundTrip(t *testing.T) {
 		resource.KindManagedFile:      {{Name: "/Users/me/.zshrc"}},
 		resource.KindGitRepositories:  {{Name: "/Users/me/git/nim", Detail: "git@github.com:wasilak/nim.git"}},
 		resource.KindUvTools:          {{Name: "ruff"}},
+		resource.KindHerdrPlugins:     {{Name: "owner/herdr-plugin"}},
 		resource.KindEditorExtensions: {{Name: "code:golang.go"}},
 	}
 	for kind, items := range cases {

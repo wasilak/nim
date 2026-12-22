@@ -78,6 +78,7 @@ in `nim.lock`, shared between machines and teams. See the
 | `GitRepositories` | Git checkouts | [→](https://wasilak.github.io/nim/docs/reference/kinds/gitrepositories) |
 | `GoPackages` | Go CLI tools | [→](https://wasilak.github.io/nim/docs/reference/kinds/gopackages) |
 | `Handler` | Command run after apply when a notifying resource changed | [→](https://wasilak.github.io/nim/docs/reference/kinds/handler) |
+| `HerdrPlugins` | Herdr plugins from GitHub | [→](https://wasilak.github.io/nim/docs/reference/kinds/herdrplugins) |
 | `HomeBrewCasks` | Homebrew casks | [→](https://wasilak.github.io/nim/docs/reference/kinds/homebrewcasks) |
 | `HomeBrewPackages` | Homebrew formulae | [→](https://wasilak.github.io/nim/docs/reference/kinds/homebrewpackages) |
 | `HomeBrewTaps` | Homebrew taps | [→](https://wasilak.github.io/nim/docs/reference/kinds/homebrewtaps) |

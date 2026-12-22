@@ -322,6 +322,9 @@ func ensureProvidersRegistered() {
 	if _, err := provider.Get("uv"); err != nil {
 		provider.Register("uv", providers.NewUvProvider(), resource.KindUvTools)
 	}
+	if _, err := provider.Get("herdr"); err != nil {
+		provider.Register("herdr", providers.NewHerdrProvider(), resource.KindHerdrPlugins)
+	}
 	if _, err := provider.Get("editor"); err != nil {
 		provider.Register("editor", providers.NewEditorProvider(), resource.KindEditorExtensions)
 	}

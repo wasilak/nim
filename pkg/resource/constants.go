@@ -17,6 +17,7 @@ const (
 	KindEditorExtensions   = "EditorExtensions"
 	KindMacOSDefaults      = "MacOSDefaults"
 	KindLaunchAgents       = "LaunchAgents"
+	KindHerdrPlugins       = "HerdrPlugins"
 	// KindHandler is a command that runs once after an apply when a resource
 	// that notifies it changed. It has no provider and no state.
 	KindHandler = "Handler"

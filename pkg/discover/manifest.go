@@ -24,6 +24,7 @@ var specBuilders = map[string]func(items []provider.DiscoveredItem, home string)
 	resource.KindCargoPackages:    listSpec("packages", "name"),
 	resource.KindGoPackages:       listSpec("packages", "module"),
 	resource.KindUvTools:          listSpec("tools", "name"),
+	resource.KindHerdrPlugins:     listSpec("plugins", "source"),
 	resource.KindAppStoreApps: func(items []provider.DiscoveredItem, _ string) map[string]any {
 		var apps []map[string]any
 		for _, it := range items {

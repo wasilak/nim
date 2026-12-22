@@ -125,6 +125,7 @@ nim discover --write resources/90-discovered  # discovered-<kind>.yaml + copied 
 | GoPackages | binaries in `go env GOBIN` / `GOPATH/bin` |
 | AppStoreApps | `mas list` |
 | UvTools | `uv tool list` (or `pipx list --json`) |
+| HerdrPlugins | `herdr plugin list --json` (GitHub-installed plugins) |
 | EditorExtensions | `<cli> --list-extensions --show-versions` for code, cursor, codium, … |
 | LaunchAgents | plists in `~/Library/LaunchAgents` |
 | GitRepositories | repos with an `origin` under `discover.gitRoots` (default `~/git`) |

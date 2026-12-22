@@ -638,6 +638,80 @@
       },
       "type": "object"
     },
+    "HerdrPlugin": {
+      "additionalProperties": false,
+      "description": "HerdrPlugin is one plugin.",
+      "properties": {
+        "notify": {
+          "description": "Lists Handler names to run when this plugin changes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ref": {
+          "description": "The branch, tag or commit to install (herdr plugin install --ref). Default: the repository's default branch. Changing it reinstalls the plugin.",
+          "type": "string"
+        },
+        "source": {
+          "description": "The GitHub repository: owner/repo, or owner/repo/subdir for a plugin in a subdirectory.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "HerdrPlugins": {
+      "additionalProperties": false,
+      "description": "HerdrPlugins installs Herdr plugins from GitHub with `herdr plugin install`. Removing a plugin from the list uninstalls it.",
+      "properties": {
+        "apiVersion": {
+          "description": "Always github.com/wasilak/nim/v1.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Selects the resource type and its spec.",
+          "type": "string"
+        },
+        "metadata": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Metadata"
+            }
+          ],
+          "description": "Names the resource and controls when and in which order it applies."
+        },
+        "spec": {
+          "$ref": "#/$defs/HerdrPluginsSpec"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "kind",
+        "metadata",
+        "spec"
+      ],
+      "type": "object"
+    },
+    "HerdrPluginsSpec": {
+      "additionalProperties": false,
+      "description": "HerdrPluginsSpec contains the plugins.",
+      "properties": {
+        "plugins": {
+          "description": "The Herdr plugins to install from GitHub.",
+          "items": {
+            "$ref": "#/$defs/HerdrPlugin"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "plugins"
+      ],
+      "type": "object"
+    },
     "HomeBrewCasks": {
       "additionalProperties": false,
       "description": "HomeBrewCasks defines Homebrew casks (GUI applications).",
@@ -1567,6 +1641,21 @@
       "if": {
         "properties": {
           "kind": {
+            "const": "HerdrPlugins"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/HerdrPlugins"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
             "const": "HomeBrewCasks"
           }
         },
@@ -1728,6 +1817,7 @@
         "GitRepositories",
         "GoPackages",
         "Handler",
+        "HerdrPlugins",
         "HomeBrewCasks",
         "HomeBrewPackages",
         "HomeBrewTaps",

@@ -64,6 +64,7 @@ func ValidResourceKinds() []string {
 		KindMacOSDefaults,
 		KindEditorExtensions,
 		KindUvTools,
+		KindHerdrPlugins,
 	}
 }
 
@@ -86,6 +87,7 @@ var constructors = map[string]func() Resource{
 	KindEditorExtensions:   func() Resource { return &EditorExtensions{} },
 	KindUvTools:            func() Resource { return &UvTools{} },
 	KindGitRepositories:    func() Resource { return &GitRepositories{} },
+	KindHerdrPlugins:       func() Resource { return &HerdrPlugins{} },
 }
 
 // New returns an empty resource of the given kind.

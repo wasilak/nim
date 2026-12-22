@@ -93,6 +93,10 @@ func NewEngine(ctx context.Context) (*Engine, error) {
 	providerMap[providerUv] = uvProvider
 	provider.Register(providerUv, uvProvider, resource.KindUvTools)
 
+	herdrProvider := providers.NewHerdrProvider()
+	providerMap[providerHerdr] = herdrProvider
+	provider.Register(providerHerdr, herdrProvider, resource.KindHerdrPlugins)
+
 	editorProvider := providers.NewEditorProvider()
 	providerMap[providerEditor] = editorProvider
 	provider.Register(providerEditor, editorProvider, resource.KindEditorExtensions)

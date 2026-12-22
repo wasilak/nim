@@ -47,6 +47,7 @@ var allKinds = []string{
 	resource.KindMacOSDefaults,
 	resource.KindEditorExtensions,
 	resource.KindUvTools,
+	resource.KindHerdrPlugins,
 }
 
 // coverageKinds are the kinds for which coverage is reported with --all.
